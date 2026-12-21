@@ -1,0 +1,88 @@
+# Glossário — mHBOS
+
+| Termo | Definição | Origem |
+|---|---|---|
+| **mHBOS** | Harness Business Operating System: o sistema descrito neste pacote, para qualquer empresa (o "m" é de Marcos). Até a versão 1.63 se chamava InovaClínicas. Os exemplos usam uma agência; no protótipo, a **Agência Exemplo**, fictícia. | Versão 1.64 |
+| **Modelo de Processo** | Template reutilizável da biblioteca: uma sequência de Modelos de Tarefa intercalada por pontos de ancoragem. É a "imagem-base" (como uma AMI). | D-013, D-014 |
+| **Processo Aplicado** | Cópia (snapshot) de uma versão de um Modelo de Processo, com um **dono** (um cliente ou a empresa), projeto opcional e as personalizações (ajustes). Tem estado próprio. Mudanças no Modelo não o afetam. | D-013, D-014, D-037 |
+| **Modelo de Tarefa** | Tarefa padronizada da biblioteca, reutilizável em vários Modelos de Processo ou de forma avulsa. | Marco 01, D-014 |
+| **Tarefa** | Unidade de trabalho em uso (dentro de um Processo Aplicado ou avulsa). Produz algo e tem status. | D-014 |
+| **Ponto de ancoragem** | Ponto de controle entre tarefas. É acionado quando todas as tarefas do trecho estão concluídas e trava as tarefas seguintes até ser liberado pelo usuário ou, se você configurou testes e `liberar_sozinho` num ponto sem itens manuais, pelo sistema (D-042). É o único lugar onde você decide (D-048). O prazo é opcional; com ou sem prazo, o agente revisa todos os pontos em aberto todo dia (D-053). | D-013, D-042, D-048, D-053 |
+| **Trecho** | O conjunto de tarefas coberto por um ponto de ancoragem: as que vêm desde o ponto anterior, ou desde o início do processo, no caso do primeiro ponto. | D-013 |
+| **Item de validação** | Cada verificação que o usuário faz dentro de um ponto de ancoragem (revisar, aprovar, conferir). Todos precisam ser cumpridos para liberar o ponto. | D-014 |
+| **Hook (teste do ponto)** | Um grupo de testes automáticos configurado num ponto de ancoragem. **Desligado por padrão**: só existe se você configurar. Diz quais tarefas do trecho confere; se falha, só essas voltam, com o motivo. Não é reprovação. | D-042 |
+| **Refazer** | Reabrir as tarefas escolhidas de um trecho reprovado e submeter o ponto de novo. | D-013 |
+| **Sessão de ajuste** | Conversa com o Claude, aberta com o contexto do trecho reprovado, para trabalhar até chegar à aprovação. | D-013 |
+| **Ajuste do processo aplicado** | Qualquer desvio em relação ao Modelo (adicionar ou remover tarefas ou pontos, liberação forçada), feito por editor, texto, prompt ou JSON, com justificativa registrada. | D-013 |
+| **Sugestão** | Conjunto de mudanças preparado pelo Claude (sozinho ou numa reunião) ou pelo usuário, que só é aplicado depois de aprovado, item a item. Antes se chamava "pacote de alterações". | D-005, D-037 |
+| **Proposta** | Só a proposta **comercial** enviada a um lead ou cliente (itens, parcelas, versões). Não é usada para as mudanças do Claude (ver Sugestão). | D-031, D-037 |
+| **Contrato da tarefa** | Descrição de uma tarefa independente de quem a executa: objetivo, entradas, saídas, critérios de qualidade, instruções para pessoa e para IA. Cada versão do Modelo de Tarefa guarda um. | D-016 (direção validada) |
+| **Contexto do processo** | Termo antigo (D-017). Hoje é o **Dono (do trabalho)**: um cliente ou a empresa, com área (D-037). | D-017, D-037 |
+| **Processo recorrente** | Rotina que aplica um Modelo de Processo em intervalo diário, semanal ou mensal. Cada ocorrência é um Processo Aplicado. | D-017 |
+| **Roteiro guiado** | Como a tarefa manual é mostrada à pessoa: o sistema conduz a execução passo a passo (em que ferramenta entrar, o que copiar, o que fazer e o que trazer de volta). | D-018 (validado na D-031) |
+| **Entrada obrigatória** | Algo que a tarefa precisa receber para começar. Se faltar, a tarefa fica `aguardando_entrada` e o sistema indica o processo ou cadastro que produz essa entrada. | D-018 (validado na D-031), D-027 |
+| **Catálogo de ferramentas** | Cadastro das ferramentas usadas nos passos (nome, tipo, link, conector, se houver). Adicionar uma ferramenta não exige código. | D-019 (proposta) |
+| **Fila de execução de IA** | As tarefas `pronta` em modo `ia`, que o Claude reserva, executa e entrega. | D-020, D-029 |
+| **Executor local** | Sessão do Claude Code aberta no computador do usuário processando a fila de IA, acionada pelo canal próprio (o `/loop` é só paliativo). Um executor que chame o Claude Code e o Codex por tarefa, numa VPS, está em estudo (Q-090). | D-021, D-023, D-052 |
+| **Modo de execução (da tarefa)** | `manual` ou `ia`, escolhido por tarefa no Processo Aplicado (padrão vindo do Modelo), alterável em lote e depois. Define se a tarefa entra na fila de IA. Os três modos da D-016 (manual, assistida, automatizada) foram substituídos por estes dois. | D-029 |
+| **Painel de contexto** | Apresentação, para a pessoa, das entradas resolvidas da tarefa: links clicáveis, textos copiáveis, prompt pronto. A IA recebe os mesmos dados via MCP. | D-029 |
+| **Publicação** | O complemento de rede social de um entregável: rede, perfil, tipo de conteúdo, pilar, legenda, descrição do visual, link e métricas opcionais. As datas e a situação são do entregável. | D-030, D-038 |
+| **Regra de alternância** | Regra configurável por marca sobre a distribuição de tipos e pilares de conteúdo (por exemplo, não repetir o mesmo tipo em dias seguidos). | D-030 |
+| **Lead** | Contato no início do cadastro único (contato → oportunidade → cliente). Pode ser muito incompleto: basta um identificador. | D-031 |
+| **Marca** | Identidade comercial de um cliente (posicionamento, tom, identidade visual, publicações). Um cliente pode ter várias. | D-031 |
+| **Modelo de condições comerciais** | Atalho configurável que você aplica para preencher itens e parcelas de uma proposta ou contrato, editável caso a caso. | D-031 |
+| **Parcela** | Uma parcela a receber, cadastrada à mão ou por JSON no contrato: descrição, valor, prazo, paga (sim ou não) e data do pagamento. Vence por data; num contrato sem recorrência, depois de uma medição de entrega. Nada é gerado sozinho. É todo o financeiro do sistema. | D-041, D-043 |
+| **Entrada por JSON** | Um LLM (o Claude pelo MCP, ou outro, com o JSON colado por você) prepara mudanças em JSON; o sistema valida como o formulário e cria uma sugestão, que você aprova item a item. Vale para qualquer cadastro. | D-043 (P14) |
+| **Campo personalizado** | Campo adicional configurável em cliente, proposta ou contrato, com os tipos de valor do sistema. | D-031 |
+| **Skill** | Pasta reutilizável com `SKILL.md` e arquivos de apoio, guardada na pasta `skills/` do repositório e cadastrada no sistema, associado a todo Modelo de Tarefa. Serve à pessoa (painel de contexto) e à IA (contexto da tarefa). | D-032 |
+| **Âncora (de agendamento)** | Data de referência de um Processo Aplicado: início, entrega ou nenhuma. Vem de entrada manual, de um evento, de uma recorrência ou de um campo de registro. | D-033 |
+| **Direção de agendamento** | Para frente (soma as durações a partir do início) ou para trás (subtrai as durações a partir da entrega). | D-033 |
+| **Tipo de prazo** | Rígido (compromisso externo, atraso gera alerta de risco) ou flexível (compromisso interno, atraso reagenda). | D-033 |
+| **Backlog interno** | Fila de processos sem âncora, com prioridade e data-meta opcional, fora do calendário. | D-033 |
+| **Área do cliente** | App separado (mesma API) com tudo o que o cliente vê: propostas, cópias de contratos, entregas e aprovações. Uma conta por cliente, com link único e revogável. **Fora do MVP do sistema principal**, que só deixa a interface pronta. | D-034 |
+| **Execução** | O registro de cada vez que alguém (o usuário ou o Claude) trabalha numa tarefa: quem, quando, com que ferramenta e prompt, e o resultado; quando foi o agente, também a ferramenta de IA (Claude Code ou Codex), o modelo e o consumo (D-051, D-055). Uma tarefa pode ter várias. A antiga tela "Rotinas e Execuções" do Marco 01 passou a se chamar "Rotinas" para evitar a confusão. | §5, D-037 |
+| **Dispensado** | Status que o usuário dá a um processo ou tarefa que não será feito naquele período (por exemplo, uma ocorrência de rotina numa semana de feriado), com motivo. | I-39, D-037 |
+| **Dono (do trabalho)** | O contato a quem um processo, tarefa ou rotina pertence: um cliente (trabalho externo) ou a própria empresa (trabalho interno, com área). O projeto é opcional. | D-037 |
+| **Etiqueta** | Marcação livre de um contato (por exemplo, `parceiro`: cliente que recebe um projeto sem dinheiro envolvido, como vitrine). A lista fica nas Configurações. | D-037 |
+| **Entregável** | A unidade comum de tudo o que a empresa produz, para clientes e para ela mesma (post, carrossel, vídeo, logo, site, peça de papelaria…), com o mesmo ciclo: previsto, em produção, pronto, entregue (ou cancelado). | D-038 |
+| **Reserva** | Entregáveis prontos e sem data (por exemplo, posts atemporais), à espera de um dia para sair. Podem ter "válido até". | D-038 |
+| **Tipo de entregável** | Cadastro livre do usuário (imagem, carrossel, vídeo, logo, site…). Opcional em cada entregável. | D-038 |
+| **Pacote** | Previsão de entregáveis por período num item do contrato (por exemplo, por mês, 6 imagens, 4 carrosséis e 2 vídeos). | D-038 |
+| **Extra** | Entregável fora do previsto no pacote, sempre com um motivo (cortesia, cobrado à parte, reposição, adiantado ou "Outro"). | D-038 |
+| **Medição** | **De período:** o fechamento de um pacote (previsto × entregue × extras), com as suas decisões registradas como ajustes. **De entrega:** num contrato sem recorrência, a medição numa data do contrato ou depois de entregas, parciais ou totais; a parcela vence depois dela. | RC-05, D-038, D-043 |
+| **Modelo lógico** | O dicionário de dados: cada tabela e coluna com tipo, obrigatoriedade, regras e índices, independente de banco. Fica entre o modelo conceitual (negócio) e o físico (SQL do D1). | D-044 |
+| **Versão do registro** | Número que sobe a cada alteração. Quem grava diz qual versão leu; se o registro mudou nesse meio-tempo, a gravação não passa por cima: a tela avisa, mostra as duas versões e você escolhe qual fica (concorrência otimista). | D-044 (L-06) |
+| **Tabela só de inclusão** | Tabela cujos registros nunca mudam nem são excluídos: versões de Modelos, ajustes, eventos do sistema, aberturas de proposta, resultados de teste. | D-044 (L-05) |
+| **Modelo físico** | O banco de verdade no D1: o esquema do Drizzle (gerado do modelo lógico), as migrações SQL que criam e mudam o banco, e as medidas das consultas. | D-045 |
+| **Migração** | Arquivo SQL numerado que muda o banco de um jeito registrado e repetível. Aplicada num banco de verdade, nunca muda; cada mudança nova é uma migração nova. | D-045 (F-03) |
+| **Linhas lidas** | O que o D1 conta (e cobra) por consulta: todas as linhas que ele percorre, não só as que devolve. O plano gratuito permite 5 milhões por dia. | D-003, D-045 |
+| **Índice parcial** | Índice só das linhas que cumprem uma condição (por exemplo, só os entregáveis abertos). Fica pequeno mesmo com anos de histórico. | D-045 (F-07) |
+| **Teto de linhas** | O máximo de linhas que uma consulta-chave pode ler com três anos de histórico. Passar dele quebra o teste. | D-045 (F-11) |
+| **Fechamento mensal de indicadores** | Na data de fechamento (padrão: dia 1º), o sistema calcula uma vez os números estratégicos do mês anterior (comercial, financeiro, produção) e guarda numa tabela pequena (`indicador_mensal`). As análises de meses passados leem dessa tabela; o mês em andamento é calculado na hora. Produção conta pela data da entrega; financeiro, pela data em que o dinheiro chegou. | D-046 |
+| **Contrato (de dados)** | O formato exato de um dado que entra ou sai do sistema: que campos tem, de que tipo, o que é obrigatório. Escrito em Zod, no pacote `contracts`. Não confundir com o **contrato** com o cliente (comercial) nem com o **contrato da tarefa**. | D-047 |
+| **Esquema** | A definição de um formato, campo por campo, que o sistema usa para conferir um dado. Um contrato de dados é feito de esquemas. | D-047 |
+| **JSON Schema** | O jeito padrão de publicar um formato para outros programas. A API e o MCP publicam os contratos assim; o Claude lê dali o que cada ferramenta aceita. | D-047 |
+| **Objeto fechado** | Formato que recusa chaves que não conhece. Uma chave digitada errado é barrada, em vez de ser guardada em silêncio. | CT-05 |
+| **Referência (`{{ }}`)** | O jeito de apontar um dado: `{{t1.saidas.pauta}}` (a saída de uma tarefa anterior), `{{parametros.entregavel}}` (um parâmetro do processo) ou `{{marca.tom_de_voz}}` (uma fonte de dados). O sistema troca a referência pelo valor quando a tarefa é liberada. | CT-16 |
+| **Estrutura efetiva** | O processo aplicado como ele é de fato: a cópia congelada do Modelo mais os ajustes, na ordem. É conferida de novo depois de cada ajuste. | CT-20 |
+| **Efeito (de tarefa)** | Uma operação que o sistema faz quando a tarefa termina, ou depois do ponto do trecho dela: criar a proposta, planejar os entregáveis, aplicar outro processo. | D-024, CT-19, CT-21 |
+| **Versão atual (de um modelo)** | A única versão de um Modelo de Tarefa ou de Processo que vale para o que é novo. As anteriores são histórico: dá para ver, comparar e restaurar. O que já está rodando guarda a versão com que nasceu. | Q-088, D-027 |
+| **Harness** | O próprio sistema: guarda a memória (o banco), as tarefas e os dados, controla os estados, monta as listas e lembra os prazos. Não é o agente: o agente trabalha ao lado dele. | D-048 |
+| **Agente** | O modelo de IA que trabalha ao lado do harness (hoje o Claude Code). Tem dois papéis: executar as tarefas em modo IA e cuidar dos pontos de ancoragem em aberto, preparando cada um. **Hoje o agente é o Claude**, por isso o pacote diz "o Claude" e "o agente" para a mesma coisa. Se o Codex entrar (Q-090), os textos que valem para os dois passam a dizer "o agente". | D-048, D-053, Q-090 |
+| **Camada rasa** | A regra de que processos que organizam outros processos têm no máximo dois níveis: o trabalho e quem organiza o trabalho. No banco, cada processo aplicado tem um **nível** (0 = trabalho; sobe 1 quando nasce de efeito ou ligação de outro processo), até o máximo das Configurações (`profundidade_max_processos`, padrão 2). | D-048, L-24 |
+| **Gatilho** | O que começa um processo. São quatro: horário (rotina), manual, ligação com outro processo e mudança nos dados (gatilho por evento). | D-049 |
+| **Ligação entre processos** | Dependência entre dois processos no padrão do MS Project: término → início, início → início, término → término ou início → término, com folga em dias. | D-049 |
+| **Folga** | Os dias somados (ou tirados, se negativa) a uma ligação entre processos. Ex.: "término → início, +2 dias". | D-049 |
+| **Fila em duas origens** | A fila tem itens que nascem por regra do banco e itens estratégicos propostos pelo modelo; estes só entram depois que você aprova no ponto. | D-050 |
+| **Processo de oportunidade** | Processo estratégico, disparado por horário ou gatilho, em que o modelo olha o negócio como um todo e, se acha uma oportunidade, a transforma em algo concreto para você avaliar. Por horário, roda dentro das rotinas das 7h ou das 19h, sem rotina própria. | D-050, D-053 |
+| **Scrum diário** | A revisão do dia: a rotina das 7h prepara os pontos em aberto, o sistema monta as listas (suas tarefas, decisões, pontos, falhas) e você resolve com o agente pelo chat. As decisões voltam ao banco. É um dos quatro ritmos dos pontos. | D-050, D-010, D-053 |
+| **Retrospectiva** | Processo que olha execuções, falhas e decisões passadas e propõe ajustes nas skills e nos Modelos. Mudança de skill sempre passa pela sua aprovação. Roda dentro da rotina das 19h, sem rotina própria. | D-050, D-053 |
+| **Ritmos dos pontos** | As quatro formas de ver os pontos em aberto: na hora (quando o ponto fecha), manual (você pede a lista), varredura (o sistema lista e avisa nos horários configurados, sem modelo) e Scrum diário (preparado pela rotina das 7h). Só o Scrum usa rotina. | D-053 |
+| **Contexto da tarefa** | O que o modelo recebe numa tarefa: `novo` (sessão limpa, só o que a tarefa precisa; padrão), `continua` (segue a sessão da tarefa anterior) e, opcionalmente, `incluir` (o resultado de tarefas anteriores escolhidas). Escolhido por tarefa. | D-051 |
+| **Consumo** | O uso de modelo que cada execução de IA grava (tokens ou a unidade que a ferramenta informar), com a ferramenta e o modelo. É a base do controle de cota. | D-051 |
+| **Preparo do ponto** | O que o agente grava num ponto em aberto: o contexto resumido, as opções e a recomendação, para você decidir em um minuto. Não libera nada. | D-053 |
+| **Ponto vencido** | Ponto em aberto que tem prazo e passou dele. É condição derivada; aparece primeiro na lista, na varredura e no Scrum. | D-053 |
+| **Tentativas da IA** | Quantas vezes uma tarefa volta à fila em modo IA depois de uma falha, antes de seguir como manual. Fica no Modelo; padrão 1. | D-054 |
+| **Sessão do agente** | Um período de trabalho do agente na fila, com a ferramenta de IA usada (Claude Code ou Codex). Até a versão 1.64 se chamava "Sessão do Claude" (`sessao_claude`). | D-052, D-055 |
+| **Ferramenta de IA** | A ferramenta com que o agente fez uma execução: `claude_code` ou `codex`. O banco já guarda as duas; quem escolhe a ferramenta de cada tarefa está em aberto (Q-090). | D-052, D-055 |
+| **Processos ligados** | A lista, no Modelo de Processo, dos processos que nascem ligados a ele quando ele é aplicado: o modelo de cada um, o tipo de ligação, a folga e os parâmetros. | D-049, CT-28 |

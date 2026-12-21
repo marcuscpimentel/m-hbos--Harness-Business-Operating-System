@@ -1,0 +1,1141 @@
+{
+ "perguntas": [
+  {
+   "id": "P01",
+   "pergunta": "O que eu tenho para hoje?",
+   "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(json_extract(p.agendamento, '$.tipo_prazo'),\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT 'Tarefa' AS tipo, ctx.tarefa || coalesce(' — ' || ctx.processo, '') AS o_que, ctx.dono AS de_quem,\n       ctx.prazo AS quando, CASE WHEN ctx.prazo < '2027-01-20' THEN 'atrasada' ELSE 'hoje' END AS situacao,\n       CASE ctx.modo WHEN 'ia' THEN 'Claude' ELSE 'você' END AS quem_faz\nFROM ctx LEFT JOIN projeto pj ON pj.id = ctx.projeto_id\nWHERE ctx.estado IN ('pronta','em_andamento','aguardando_entrada') AND ctx.prazo <= '2027-01-20'\n  AND (pj.estado IS NULL OR pj.estado NOT IN ('pausado','finalizado'))\nUNION ALL\nSELECT 'Ponto de ancoragem', mp.nome || ' — ' || pt.apelido, coalesce(c.empresa, c.instagram), pt.prazo_validacao,\n       CASE WHEN pt.prazo_validacao < '2027-01-20' THEN 'atrasado' ELSE 'esperando você' END, 'você'\nFROM ponto_ancoragem pt JOIN processo_aplicado p ON p.id = pt.processo_id JOIN contato c ON c.id = p.dono_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nWHERE pt.estado = 'aguardando_validacao'\nUNION ALL\nSELECT 'Compromisso', k.titulo, coalesce(c.empresa, '—'), substr(k.inicio, 12, 5), 'hoje', 'você'\nFROM compromisso k LEFT JOIN contato c ON c.id = k.contato_id\nWHERE substr(k.inicio, 1, 10) = '2027-01-20' AND k.recorrencia IS NULL\nORDER BY 5 DESC, 4",
+   "colunas": [
+    "tipo",
+    "o_que",
+    "de_quem",
+    "quando",
+    "situacao",
+    "quem_faz"
+   ],
+   "linhas": [
+    [
+     "Compromisso",
+     "Conversa com a Bem Viver",
+     "Clínica Bem Viver",
+     "11:00",
+     "hoje",
+     "você"
+    ],
+    [
+     "Compromisso",
+     "Apresentação do layout — Clínica X",
+     "Clínica X Odontologia",
+     "14:00",
+     "hoje",
+     "você"
+    ],
+    [
+     "Compromisso",
+     "Gravação de vídeos para o Instagram",
+     "—",
+     "16:00",
+     "hoje",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Publicar e registrar — Gerar post",
+     "Clínica Y",
+     "2027-01-20",
+     "hoje",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Gerar legenda — Gerar post",
+     "Agência Exemplo",
+     "2027-01-20",
+     "hoje",
+     "Claude"
+    ],
+    [
+     "Tarefa",
+     "Responder mensagens do Instagram",
+     "Agência Exemplo",
+     "2027-01-20",
+     "hoje",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Follow-up",
+     "Derma Sul",
+     "2027-01-20",
+     "hoje",
+     "você"
+    ],
+    [
+     "Ponto de ancoragem",
+     "Gerar post — pA",
+     "Clínica Y",
+     "2027-01-21",
+     "esperando você",
+     "você"
+    ],
+    [
+     "Ponto de ancoragem",
+     "Identidade visual — pB",
+     "Clínica X Odontologia",
+     "2027-01-19",
+     "atrasado",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Pesquisar referências — Identidade visual",
+     "Laboratório Vita",
+     "2027-01-13",
+     "atrasada",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Follow-up",
+     "Odonto Prime",
+     "2027-01-15",
+     "atrasada",
+     "você"
+    ],
+    [
+     "Tarefa",
+     "Contatar prospects — Prospecção semanal",
+     "Agência Exemplo",
+     "2027-01-19",
+     "atrasada",
+     "você"
+    ]
+   ],
+   "tabelas": [
+    "compromisso",
+    "contato",
+    "modelo_processo",
+    "modelo_tarefa",
+    "ponto_ancoragem",
+    "processo_aplicado",
+    "projeto",
+    "tarefa",
+    "versao_modelo_processo",
+    "versao_modelo_tarefa"
+   ],
+   "ok": false,
+   "falhas": [
+    "falta 'Layout do logo'"
+   ],
+   "nota": "A tarefa do projeto pausado (wireframe da Bem Viver, vencida em 18/01) não aparece, como manda o Marco 01 (I-35); a conversa com a Bem Viver aparece, porque compromissos não somem com o status do projeto. **Limite encontrado:** a \"Reunião diária com o Claude\" é recorrente e não aparece: o SQL não expande recorrências. Isso fica no núcleo (achado A-5)."
+  },
+  {
+   "id": "P02",
+   "pergunta": "O que está na fila do Claude agora?",
+   "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(json_extract(p.agendamento, '$.tipo_prazo'),\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT ctx.tarefa, ctx.processo, ctx.dono, ctx.prazo, ctx.contexto, ctx.tipo_prazo,\n       CASE WHEN t.reservada_ate IS NOT NULL THEN 'reserva venceu às ' || substr(t.reservada_ate, 12, 5) ELSE 'livre' END AS reserva\nFROM ctx JOIN tarefa t ON t.id = ctx.id\nWHERE ctx.estado = 'pronta' AND ctx.modo = 'ia' AND (t.reservada_ate IS NULL OR t.reservada_ate < '2027-01-20T10:30:00')\nORDER BY (ctx.contexto = 'externo' AND ctx.tipo_prazo = 'rigido') DESC, ctx.prazo",
+   "colunas": [
+    "tarefa",
+    "processo",
+    "dono",
+    "prazo",
+    "contexto",
+    "tipo_prazo",
+    "reserva"
+   ],
+   "linhas": [
+    [
+     "Gerar legenda",
+     "Gerar post",
+     "Agência Exemplo",
+     "2027-01-20",
+     "interno",
+     "rigido",
+     "livre"
+    ],
+    [
+     "Planejar agenda do mês",
+     "Agenda mensal de conteúdos",
+     "Clínica Y",
+     "2027-01-22",
+     "externo",
+     "flexivel",
+     "reserva venceu às 09:50"
+    ]
+   ],
+   "tabelas": [
+    "contato",
+    "modelo_processo",
+    "modelo_tarefa",
+    "processo_aplicado",
+    "tarefa",
+    "versao_modelo_processo",
+    "versao_modelo_tarefa"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A agenda de fevereiro da Clínica Y voltou para a fila porque a reserva do Claude venceu às 09:50. A legenda do post de 25/01, que o Claude está fazendo agora (reserva até 10:40), não aparece. A ordem segue a regra do D-033 (externo e rígido primeiro), mas o tipo de prazo está dentro do JSON de agendamento (achado A-4)."
+  },
+  {
+   "id": "P03",
+   "pergunta": "Que pontos de ancoragem esperam a minha validação?",
+   "sql": "SELECT mp.nome || ' — ' || pt.apelido AS ponto, coalesce(c.empresa, c.instagram) AS de_quem, pt.prazo_validacao AS prazo,\n       sum(iv.cumprido) || ' de ' || count(iv.id) AS itens_ok,\n       group_concat(CASE WHEN iv.cumprido = 0 THEN iv.texto || CASE iv.origem WHEN 'cliente' THEN ' (cliente)' ELSE '' END END, '; ') AS falta,\n       CASE WHEN pt.prazo_validacao < '2027-01-20' THEN 'atrasado' ELSE 'no prazo' END AS situacao\nFROM ponto_ancoragem pt JOIN processo_aplicado p ON p.id = pt.processo_id JOIN contato c ON c.id = p.dono_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nLEFT JOIN item_validacao iv ON iv.ponto_id = pt.id\nWHERE pt.estado = 'aguardando_validacao' GROUP BY pt.id ORDER BY pt.prazo_validacao",
+   "colunas": [
+    "ponto",
+    "de_quem",
+    "prazo",
+    "itens_ok",
+    "falta",
+    "situacao"
+   ],
+   "linhas": [
+    [
+     "Identidade visual — pB",
+     "Clínica X Odontologia",
+     "2027-01-19",
+     "1 de 3",
+     "Versões colorida e monocromática; Aprovação do cliente (cliente)",
+     "atrasado"
+    ],
+    [
+     "Gerar post — pA",
+     "Clínica Y",
+     "2027-01-21",
+     "0 de 2",
+     "Legenda no tom da marca; Arte aprovada",
+     "no prazo"
+    ]
+   ],
+   "tabelas": [
+    "contato",
+    "item_validacao",
+    "modelo_processo",
+    "ponto_ancoragem",
+    "processo_aplicado",
+    "versao_modelo_processo"
+   ],
+   "ok": false,
+   "falhas": [
+    "falta 'Layout do logo'",
+    "falta 'Revisão do post'"
+   ],
+   "nota": "O item \"Aprovação do cliente\" tem origem `cliente`: é o lugar onde a Área do cliente vai responder no futuro, sem liberar o ponto sozinha."
+  },
+  {
+   "id": "P04",
+   "pergunta": "Como estão os funis de vendas e de parcerias?",
+   "sql": "SELECT f.nome AS funil,\n       sum(o.situacao = 'aberta') AS abertas, coalesce(sum(CASE WHEN o.situacao = 'aberta' THEN o.valor_estimado END), 0) AS valor_em_aberto,\n       sum(o.situacao = 'ganha') AS ganhas, sum(o.situacao = 'perdida') AS perdidas,\n       CASE WHEN sum(o.situacao IN ('ganha','perdida')) > 0 THEN CAST(round(100.0 * sum(o.situacao = 'ganha') / sum(o.situacao IN ('ganha','perdida'))) AS INT) || '%' END AS taxa_fechamento,\n       group_concat(CASE WHEN o.situacao = 'aberta' AND julianday('2027-01-20') - julianday(o.ultima_atividade) > e.dias_ate_parado\n                         THEN coalesce(c.empresa, c.instagram) || ' (' || CAST(julianday('2027-01-20') - julianday(o.ultima_atividade) AS INT) || ' dias em ' || e.nome || ')' END, '; ') AS paradas\nFROM funil f JOIN oportunidade o ON o.funil_id = f.id JOIN contato c ON c.id = o.contato_id LEFT JOIN etapa_funil e ON e.id = o.etapa_id\nGROUP BY f.id ORDER BY f.ordem",
+   "colunas": [
+    "funil",
+    "abertas",
+    "valor_em_aberto",
+    "ganhas",
+    "perdidas",
+    "taxa_fechamento",
+    "paradas"
+   ],
+   "linhas": [
+    [
+     "Vendas",
+     3,
+     5800.0,
+     2,
+     1,
+     "67%",
+     "Derma Sul (6 dias em Proposta enviada); Odonto Prime (23 dias em Diagnóstico)"
+    ],
+    [
+     "Parcerias",
+     1,
+     0,
+     2,
+     0,
+     "100%",
+     null
+    ]
+   ],
+   "tabelas": [
+    "contato",
+    "etapa_funil",
+    "funil",
+    "oportunidade"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "As colunas do quadro são só as etapas em andamento; ganhas e perdidas ficam fora delas (Q-062). \"Paradas\" usa os dias configurados em cada etapa."
+  },
+  {
+   "id": "P05",
+   "pergunta": "Quanto entra e quanto sai em janeiro?",
+   "sql": "SELECT CASE tipo WHEN 'receber' THEN 'Entra' ELSE 'Sai' END AS movimento,\n       sum(CASE WHEN situacao = 'pago' THEN valor_pago ELSE 0 END) AS realizado,\n       sum(CASE WHEN situacao = 'previsto' AND vencimento BETWEEN '2027-01-01' AND '2027-01-31' THEN valor ELSE 0 END) AS ainda_previsto_em_janeiro,\n       group_concat(CASE WHEN situacao = 'previsto' AND vencimento IS NULL THEN descricao || ' (R$ ' || valor || ', sem data: depende de um gatilho)' END, '; ') AS sem_data\nFROM lancamento\nWHERE (coalesce(pago_em, vencimento) BETWEEN '2027-01-01' AND '2027-01-31') OR (situacao = 'previsto' AND vencimento IS NULL)\nGROUP BY tipo\nUNION ALL\nSELECT 'Saldo hoje', (SELECT sum(saldo_inicial) FROM conta_financeira)\n       + (SELECT coalesce(sum(CASE tipo WHEN 'receber' THEN valor_pago ELSE -valor_pago END), 0) FROM lancamento WHERE situacao = 'pago'), NULL, NULL",
+   "colunas": [
+    "movimento",
+    "realizado",
+    "ainda_previsto_em_janeiro",
+    "sem_data"
+   ],
+   "linhas": [
+    [
+     "Sai",
+     625.0,
+     1296.0,
+     null
+    ],
+    [
+     "Entra",
+     6600.0,
+     0,
+     "Clínica X — parcela 2 (R$ 3300.0, sem data: depende de um gatilho)"
+    ],
+    [
+     "Saldo hoje",
+     10975.0,
+     null,
+     null
+    ]
+   ],
+   "tabelas": [
+    "conta_financeira",
+    "lancamento"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A 2ª parcela da Clínica X (R$ 3.300) aparece sem data porque vence quando o layout for aprovado (gatilho)."
+  },
+  {
+   "id": "P06",
+   "pergunta": "Qual a margem do projeto Identidade visual da Clínica X?",
+   "sql": "SELECT pj.nome AS projeto,\n       coalesce(sum(CASE WHEN l.tipo = 'receber' THEN l.valor END), 0) AS receita,\n       coalesce(sum(CASE WHEN l.tipo = 'pagar' THEN l.valor END), 0) AS custos,\n       coalesce(sum(CASE WHEN l.tipo = 'receber' THEN l.valor END), 0) - coalesce(sum(CASE WHEN l.tipo = 'pagar' THEN l.valor END), 0) AS margem\nFROM projeto pj LEFT JOIN lancamento l ON l.projeto_id = pj.id WHERE pj.id = 'pj_x_iv' GROUP BY pj.id",
+   "colunas": [
+    "projeto",
+    "receita",
+    "custos",
+    "margem"
+   ],
+   "linhas": [
+    [
+     "Identidade visual",
+     0,
+     900.0,
+     -900.0
+    ]
+   ],
+   "tabelas": [
+    "lancamento",
+    "projeto"
+   ],
+   "ok": false,
+   "falhas": [
+    "falta '4500'",
+    "falta '3600'",
+    "falta '80%'"
+   ],
+   "nota": "**Não funciona como está.** A receita da Clínica X está nas parcelas do contrato, e um contrato com dois projetos (identidade e site) não diz quanto da receita é de cada projeto. A consulta mostra receita zero e margem negativa (achado A-1)."
+  },
+  {
+   "id": "P07",
+   "pergunta": "Quanto investi em parcerias?",
+   "sql": "SELECT coalesce(c.empresa, c.instagram) AS parceiro, pj.nome AS projeto, pj.estado,\n       coalesce(sum(CASE WHEN l.tipo = 'pagar' THEN l.valor END), 0) AS investido,\n       coalesce(sum(CASE WHEN l.tipo = 'receber' THEN l.valor END), 0) AS recebido\nFROM contato c JOIN projeto pj ON pj.contato_id = c.id LEFT JOIN lancamento l ON l.projeto_id = pj.id\nWHERE EXISTS (SELECT 1 FROM json_each(c.etiquetas) WHERE value = 'parceiro')\nGROUP BY pj.id ORDER BY investido DESC",
+   "colunas": [
+    "parceiro",
+    "projeto",
+    "estado",
+    "investido",
+    "recebido"
+   ],
+   "linhas": [
+    [
+     "Laboratório Vita",
+     "Identidade visual (parceria)",
+     "em_andamento",
+     450.0,
+     0
+    ],
+    [
+     "Clínica Bem Viver",
+     "Landing page (parceria)",
+     "pausado",
+     60.0,
+     0
+    ]
+   ],
+   "tabelas": [
+    "contato",
+    "lancamento",
+    "projeto"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "Funciona com a etiqueta `parceiro` (D-037). Total investido: R$ 510; recebido: zero, como esperado."
+  },
+  {
+   "id": "P08",
+   "pergunta": "A Clínica Y está recebendo os 12 posts contratados?",
+   "sql": "SELECT cm.nome AS medicao, m.periodo, m.contratado,\n       (SELECT count(*) FROM publicacao pb WHERE pb.marca_id = json_extract(cm.o_que_contar, '$.marca')\n          AND pb.estado = json_extract(cm.o_que_contar, '$.estado') AND substr(pb.data_publicada, 1, 7) = m.periodo) AS entregues_ate_hoje,\n       (SELECT count(*) FROM publicacao pb WHERE pb.marca_id = json_extract(cm.o_que_contar, '$.marca')\n          AND pb.estado IN ('planejada','aprovada') AND substr(pb.data_planejada, 1, 7) = m.periodo) AS ainda_planejados\nFROM medicao m JOIN configuracao_medicao cm ON cm.id = m.configuracao_id WHERE m.periodo = '2027-01'",
+   "colunas": [
+    "medicao",
+    "periodo",
+    "contratado",
+    "entregues_ate_hoje",
+    "ainda_planejados"
+   ],
+   "linhas": [
+    [
+     "Posts publicados no mês",
+     "2027-01",
+     12.0,
+     7,
+     5
+    ]
+   ],
+   "tabelas": [
+    "configuracao_medicao",
+    "medicao",
+    "publicacao"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A regra de contagem vem da configuração da medição (o que contar, de qual marca, em que estado). 7 publicados até hoje, 5 ainda planejados: o mês fecha com 12 se tudo sair."
+  },
+  {
+   "id": "P09",
+   "pergunta": "Que posts quebram a regra de alternância de tipos?",
+   "sql": "WITH seq AS (\n  SELECT pb.id, mc.nome AS marca, pb.data_planejada, tc.nome AS tipo,\n         lag(tc.nome) OVER (PARTITION BY pb.marca_id ORDER BY pb.data_planejada) AS tipo_anterior,\n         lag(pb.data_planejada) OVER (PARTITION BY pb.marca_id ORDER BY pb.data_planejada) AS data_anterior\n  FROM publicacao pb JOIN marca mc ON mc.id = pb.marca_id JOIN tipo_conteudo tc ON tc.id = pb.tipo_id\n  WHERE pb.estado <> 'cancelada')\nSELECT s.marca, s.data_anterior || ' e ' || s.data_planejada AS posts, s.tipo AS tipo_repetido, ra.tipo_regra AS regra\nFROM seq s JOIN publicacao pb ON pb.id = s.id JOIN regra_alternancia ra ON ra.marca_id = pb.marca_id AND ra.ativa = 1\nWHERE ra.tipo_regra = 'nao_repetir_tipo_seguido' AND s.tipo = s.tipo_anterior",
+   "colunas": [
+    "marca",
+    "posts",
+    "tipo_repetido",
+    "regra"
+   ],
+   "linhas": [
+    [
+     "Agência Exemplo",
+     "2027-01-12 e 2027-01-14",
+     "Educativo",
+     "nao_repetir_tipo_seguido"
+    ]
+   ],
+   "tabelas": [
+    "marca",
+    "publicacao",
+    "regra_alternancia",
+    "tipo_conteudo"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "O sistema avisa; quem decide trocar o tipo é você (ou o Claude sugere)."
+  },
+  {
+   "id": "P10",
+   "pergunta": "O que está atrasado? (externo com prazo rígido primeiro)",
+   "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(json_extract(p.agendamento, '$.tipo_prazo'),\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT * FROM (\nSELECT 'Tarefa' AS tipo, ctx.tarefa AS o_que, ctx.dono AS de_quem, ctx.prazo, ctx.contexto, ctx.tipo_prazo,\n       CAST(julianday('2027-01-20') - julianday(ctx.prazo) AS INT) AS dias_de_atraso\nFROM ctx LEFT JOIN projeto pj ON pj.id = ctx.projeto_id\nWHERE ctx.estado IN ('pronta','em_andamento','aguardando_entrada','bloqueada') AND ctx.prazo < '2027-01-20'\n  AND (pj.estado IS NULL OR pj.estado NOT IN ('pausado','finalizado'))\nUNION ALL\nSELECT 'Ponto', mp.nome || ' — ' || pt.apelido, coalesce(c.empresa, c.instagram), pt.prazo_validacao, c.tipo,\n       coalesce(json_extract(p.agendamento, '$.tipo_prazo'), 'rigido'), CAST(julianday('2027-01-20') - julianday(pt.prazo_validacao) AS INT)\nFROM ponto_ancoragem pt JOIN processo_aplicado p ON p.id = pt.processo_id JOIN contato c ON c.id = p.dono_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nWHERE pt.estado = 'aguardando_validacao' AND pt.prazo_validacao < '2027-01-20')\nORDER BY (contexto = 'externo' AND tipo_prazo = 'rigido') DESC, dias_de_atraso DESC",
+   "colunas": [
+    "tipo",
+    "o_que",
+    "de_quem",
+    "prazo",
+    "contexto",
+    "tipo_prazo",
+    "dias_de_atraso"
+   ],
+   "linhas": [
+    [
+     "Tarefa",
+     "Follow-up",
+     "Odonto Prime",
+     "2027-01-15",
+     "externo",
+     "rigido",
+     5
+    ],
+    [
+     "Ponto",
+     "Identidade visual — pB",
+     "Clínica X Odontologia",
+     "2027-01-19",
+     "externo",
+     "rigido",
+     1
+    ],
+    [
+     "Tarefa",
+     "Pesquisar referências",
+     "Laboratório Vita",
+     "2027-01-13",
+     "externo",
+     "flexivel",
+     7
+    ],
+    [
+     "Tarefa",
+     "Contatar prospects",
+     "Agência Exemplo",
+     "2027-01-19",
+     "interno",
+     "flexivel",
+     1
+    ]
+   ],
+   "tabelas": [
+    "contato",
+    "modelo_processo",
+    "modelo_tarefa",
+    "ponto_ancoragem",
+    "processo_aplicado",
+    "projeto",
+    "tarefa",
+    "versao_modelo_processo",
+    "versao_modelo_tarefa"
+   ],
+   "ok": false,
+   "falhas": [
+    "falta 'Layout do logo'"
+   ],
+   "nota": "As referências da Vita estão atrasadas há 7 dias, mas vêm depois do layout porque a parceria tem prazo flexível (ajuste registrado). Os follow-ups não têm processo; o tipo de prazo deles vem do dono (externo = rígido), regra do D-033 aplicada à tarefa avulsa (achado A-9)."
+  },
+  {
+   "id": "P11",
+   "pergunta": "Quem fez cada etapa da identidade visual da Clínica X, e quando?",
+   "sql": "SELECT h.momento, a.nome AS quem, h.origem AS por_onde,\n       coalesce(mt.nome, 'Ponto ' || pt.apelido) AS etapa,\n       json_extract(h.antes, '$.estado') || ' → ' || json_extract(h.depois, '$.estado') AS mudanca\nFROM evento_historico h JOIN ator a ON a.id = h.ator_id\nLEFT JOIN tarefa t ON h.coisa = 'tarefa' AND t.id = h.coisa_id\nLEFT JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id LEFT JOIN modelo_tarefa mt ON mt.id = v.modelo_id\nLEFT JOIN ponto_ancoragem pt ON h.coisa = 'ponto_ancoragem' AND pt.id = h.coisa_id\nWHERE h.acao = 'mudar_estado' AND coalesce(t.processo_id, pt.processo_id) = 'pa_x_iv' ORDER BY h.momento",
+   "colunas": [
+    "momento",
+    "quem",
+    "por_onde",
+    "etapa",
+    "mudanca"
+   ],
+   "linhas": [
+    [
+     "2027-01-06T09:15:00",
+     "Sistema",
+     "evento",
+     "Pesquisar referências",
+     "bloqueada → pronta"
+    ],
+    [
+     "2027-01-07T09:03:00",
+     "Claude",
+     "mcp",
+     "Pesquisar referências",
+     "pronta → em_andamento"
+    ],
+    [
+     "2027-01-07T09:28:00",
+     "Claude",
+     "mcp",
+     "Pesquisar referências",
+     "em_andamento → concluida_por_ia"
+    ],
+    [
+     "2027-01-07T09:28:01",
+     "Sistema",
+     "evento",
+     "Ponto pA",
+     "inativo → aguardando_validacao"
+    ],
+    [
+     "2027-01-08T17:00:00",
+     "Marcos",
+     "ui",
+     "Ponto pA",
+     "aguardando_validacao → aprovado"
+    ],
+    [
+     "2027-01-08T17:00:01",
+     "Sistema",
+     "evento",
+     "Criar o logo",
+     "bloqueada → pronta"
+    ],
+    [
+     "2027-01-12T14:00:00",
+     "Marcos",
+     "ui",
+     "Criar o logo",
+     "pronta → em_andamento"
+    ],
+    [
+     "2027-01-18T16:50:00",
+     "Marcos",
+     "ui",
+     "Criar o logo",
+     "em_andamento → concluida"
+    ],
+    [
+     "2027-01-18T16:50:01",
+     "Sistema",
+     "evento",
+     "Ponto pB",
+     "inativo → aguardando_validacao"
+    ]
+   ],
+   "tabelas": [
+    "ator",
+    "evento_historico",
+    "modelo_tarefa",
+    "ponto_ancoragem",
+    "tarefa",
+    "versao_modelo_tarefa"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "É o objetivo central do D-001: em qualquer ponto de um processo, saber qual etapa foi feita, por quem e quando."
+  },
+  {
+   "id": "P12",
+   "pergunta": "O que mudou desde a última reunião?",
+   "sql": "WITH ultima AS (SELECT max(momento) AS m FROM reuniao WHERE estado = 'encerrada')\nSELECT h.coisa, h.acao, a.nome AS quem, count(*) AS vezes, min(h.momento) AS primeira, max(h.momento) AS ultima\nFROM evento_historico h JOIN ator a ON a.id = h.ator_id, ultima\nWHERE h.momento > ultima.m GROUP BY h.coisa, h.acao, a.nome ORDER BY ultima DESC",
+   "colunas": [
+    "coisa",
+    "acao",
+    "quem",
+    "vezes",
+    "primeira",
+    "ultima"
+   ],
+   "linhas": [
+    [
+     "execucao",
+     "criar",
+     "Claude",
+     3,
+     "2027-01-20T09:06:00",
+     "2027-01-20T10:25:00"
+    ],
+    [
+     "sessao_claude",
+     "criar",
+     "Claude",
+     2,
+     "2027-01-20T09:05:00",
+     "2027-01-20T10:20:00"
+    ],
+    [
+     "item_sugestao",
+     "criar",
+     "Claude",
+     5,
+     "2027-01-19T18:45:00",
+     "2027-01-20T09:41:00"
+    ],
+    [
+     "sugestao",
+     "criar",
+     "Claude",
+     2,
+     "2027-01-19T18:45:00",
+     "2027-01-20T09:41:00"
+    ],
+    [
+     "item_validacao",
+     "criar",
+     "Sistema",
+     2,
+     "2027-01-20T09:40:00",
+     "2027-01-20T09:40:00"
+    ],
+    [
+     "notificacao",
+     "criar",
+     "Sistema",
+     1,
+     "2027-01-20T07:00:00",
+     "2027-01-20T07:00:00"
+    ],
+    [
+     "ocorrencia",
+     "criar",
+     "Sistema",
+     1,
+     "2027-01-20T03:00:00",
+     "2027-01-20T03:00:00"
+    ],
+    [
+     "tarefa",
+     "criar",
+     "Sistema",
+     1,
+     "2027-01-20T03:00:00",
+     "2027-01-20T03:00:00"
+    ],
+    [
+     "abertura_proposta",
+     "criar",
+     "Sistema",
+     1,
+     "2027-01-19T21:40:00",
+     "2027-01-19T21:40:00"
+    ],
+    [
+     "decisao",
+     "alterar",
+     "Marcos",
+     1,
+     "2027-01-19T19:00:01",
+     "2027-01-19T19:00:01"
+    ],
+    [
+     "decisao",
+     "criar",
+     "Marcos",
+     1,
+     "2027-01-19T19:00:00",
+     "2027-01-19T19:00:00"
+    ],
+    [
+     "decisao",
+     "criar_via_sugestao",
+     "Marcos",
+     1,
+     "2027-01-19T19:00:00",
+     "2027-01-19T19:00:00"
+    ],
+    [
+     "nota",
+     "criar",
+     "Marcos",
+     1,
+     "2027-01-19T19:00:00",
+     "2027-01-19T19:00:00"
+    ],
+    [
+     "pergunta_aberto",
+     "criar",
+     "Marcos",
+     1,
+     "2027-01-19T19:00:00",
+     "2027-01-19T19:00:00"
+    ]
+   ],
+   "tabelas": [
+    "ator",
+    "evento_historico",
+    "reuniao"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A última reunião encerrada foi em 19/01, às 18h. A lista mostra o que aconteceu depois: a sessão do Claude, as legendas, a sugestão dele e as tarefas do dia."
+  },
+  {
+   "id": "P13",
+   "pergunta": "O que está no backlog interno?",
+   "sql": "SELECT mp.nome AS processo, ar.nome AS area, p.prioridade, coalesce(p.data_meta, 'sem data-meta') AS data_meta\nFROM processo_aplicado p JOIN contato c ON c.id = p.dono_id AND c.tipo = 'interno'\nJOIN area_interna ar ON ar.id = p.area_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nWHERE json_extract(p.agendamento, '$.ancora') = 'nenhuma' AND p.estado = 'planejado'\nORDER BY p.prioridade",
+   "colunas": [
+    "processo",
+    "area",
+    "prioridade",
+    "data_meta"
+   ],
+   "linhas": [
+    [
+     "Estruturar processo novo",
+     "Administrativo",
+     1.0,
+     "2027-02-15"
+    ],
+    [
+     "Estruturar processo novo",
+     "Marketing",
+     2.0,
+     "sem data-meta"
+    ]
+   ],
+   "tabelas": [
+    "area_interna",
+    "contato",
+    "modelo_processo",
+    "processo_aplicado",
+    "versao_modelo_processo"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "Processos sem âncora ficam fora do calendário, com prioridade e data-meta opcional (D-033)."
+  },
+  {
+   "id": "P14",
+   "pergunta": "Tudo sobre a Clínica X, numa tela",
+   "sql": "SELECT 'Oportunidade' AS o_que, o.titulo AS nome, o.situacao AS situacao FROM oportunidade o WHERE o.contato_id = 'ct_x'\nUNION ALL SELECT 'Proposta v' || CAST(pr.versao AS INT), pr.nome_exibido, pr.estado FROM proposta pr JOIN oportunidade o ON o.id = pr.oportunidade_id WHERE o.contato_id = 'ct_x'\nUNION ALL SELECT 'Contrato', titulo, estado FROM contrato WHERE contato_id = 'ct_x'\nUNION ALL SELECT 'Projeto', nome, estado FROM projeto WHERE contato_id = 'ct_x'\nUNION ALL SELECT 'Processo', mp.nome || coalesce(' (projeto ' || pj.nome || ')', ' (sem projeto)'), p.estado\n  FROM processo_aplicado p JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  LEFT JOIN projeto pj ON pj.id = p.projeto_id WHERE p.dono_id = 'ct_x'\nUNION ALL SELECT 'A receber', descricao, coalesce(vencimento, 'sem data') || ' · ' || situacao FROM lancamento WHERE contato_id = 'ct_x' AND tipo = 'receber'\nUNION ALL SELECT 'Compromisso', titulo, substr(inicio, 1, 16) FROM compromisso WHERE contato_id = 'ct_x' AND inicio >= '2027-01-20'\nUNION ALL SELECT 'Entrega', titulo, CASE visivel_ao_cliente WHEN 1 THEN 'visível ao cliente' ELSE 'interna' END FROM entrega WHERE contato_id = 'ct_x'\nUNION ALL SELECT 'Nota', texto, tipo FROM nota WHERE contato_id = 'ct_x'",
+   "colunas": [
+    "o_que",
+    "nome",
+    "situacao"
+   ],
+   "linhas": [
+    [
+     "Oportunidade",
+     "Identidade + site",
+     "ganha"
+    ],
+    [
+     "Proposta v1",
+     "Clínica X",
+     "substituida"
+    ],
+    [
+     "Proposta v2",
+     "Clínica X",
+     "aceita"
+    ],
+    [
+     "Contrato",
+     "Clínica X — identidade e site",
+     "vigente"
+    ],
+    [
+     "Projeto",
+     "Identidade visual",
+     "em_andamento"
+    ],
+    [
+     "Projeto",
+     "Site institucional",
+     "planejado"
+    ],
+    [
+     "Processo",
+     "Onboarding de cliente (sem projeto)",
+     "concluido"
+    ],
+    [
+     "Processo",
+     "Identidade visual (projeto Identidade visual)",
+     "em_andamento"
+    ],
+    [
+     "Processo",
+     "Site institucional (projeto Site institucional)",
+     "planejado"
+    ],
+    [
+     "A receber",
+     "Clínica X — parcela 1",
+     "2027-01-05 · pago"
+    ],
+    [
+     "A receber",
+     "Clínica X — parcela 2",
+     "sem data · previsto"
+    ],
+    [
+     "A receber",
+     "Clínica X — parcela 3",
+     "2027-03-15 · previsto"
+    ],
+    [
+     "Compromisso",
+     "Apresentação do layout — Clínica X",
+     "2027-01-20T14:00"
+    ],
+    [
+     "Entrega",
+     "Logo — proposta de layout",
+     "interna"
+    ],
+    [
+     "Nota",
+     "Dra. Ana responde melhor por áudio.",
+     "aprendizado"
+    ]
+   ],
+   "tabelas": [
+    "compromisso",
+    "contrato",
+    "entrega",
+    "lancamento",
+    "modelo_processo",
+    "nota",
+    "oportunidade",
+    "processo_aplicado",
+    "projeto",
+    "proposta",
+    "versao_modelo_processo"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "O onboarding aparece ligado direto à Clínica X, sem projeto, e os outros processos dentro dos projetos: é a regra do dono (P-1) funcionando."
+  },
+  {
+   "id": "P15",
+   "pergunta": "Onde o Claude falhou e a tarefa voltou para o manual?",
+   "sql": "SELECT e.inicio, coalesce(c.empresa, c.instagram) AS de_quem, mt.nome AS tarefa, e.motivo_falha, t.modo AS modo_agora, t.estado AS estado_agora\nFROM execucao e JOIN ator a ON a.id = e.ator_id AND a.tipo = 'claude' JOIN tarefa t ON t.id = e.tarefa_id\nJOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa mt ON mt.id = v.modelo_id\nLEFT JOIN processo_aplicado p ON p.id = t.processo_id JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\nWHERE e.resultado = 'falhou'",
+   "colunas": [
+    "inicio",
+    "de_quem",
+    "tarefa",
+    "motivo_falha",
+    "modo_agora",
+    "estado_agora"
+   ],
+   "linhas": [
+    [
+     "2027-01-11T09:10:00",
+     "Laboratório Vita",
+     "Pesquisar referências",
+     "Sem acesso ao conector de imagens de referência",
+     "manual",
+     "pronta"
+    ]
+   ],
+   "tabelas": [
+    "ator",
+    "contato",
+    "execucao",
+    "modelo_tarefa",
+    "processo_aplicado",
+    "tarefa",
+    "versao_modelo_tarefa"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "É a evidência para decidir o que automatizar (D-018): cada falha fica registrada com o motivo."
+  },
+  {
+   "id": "P16",
+   "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+   "sql": "SELECT ordem, tipo, coisa_id AS id, momento FROM evento_sistema WHERE ordem > 2 ORDER BY ordem",
+   "colunas": [
+    "ordem",
+    "tipo",
+    "id",
+    "momento"
+   ],
+   "linhas": [
+    [
+     3.0,
+     "tarefa_pronta",
+     "pa_agenda_y_fev_t1",
+     "2027-01-15T03:00:00"
+    ],
+    [
+     4.0,
+     "ponto_aprovado",
+     "pa_x_iv_pA",
+     "2027-01-08T17:00:00"
+    ],
+    [
+     5.0,
+     "tarefa_pronta",
+     "pa_post_agencia_0121_t2",
+     "2027-01-19T18:00:00"
+    ],
+    [
+     6.0,
+     "tarefa_pronta",
+     "pa_post_y_estetica_0125_t2",
+     "2027-01-20T10:19:00"
+    ]
+   ],
+   "tabelas": [
+    "evento_sistema"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "Cada aviso traz só o tipo e o identificador (D-023). O Claude busca o conteúdo pelo MCP."
+  },
+  {
+   "id": "P17",
+   "pergunta": "Que sugestões esperam a minha aprovação?",
+   "sql": "SELECT s.titulo, s.origem, s.estado AS estado_da_sugestao, count(i.id) AS itens_pendentes,\n       group_concat(json_extract(i.operacao, '$.acao'), ', ') AS o_que_mudaria\nFROM sugestao s JOIN item_sugestao i ON i.sugestao_id = s.id AND i.estado = 'pendente'\nGROUP BY s.id ORDER BY s.criado_em DESC",
+   "colunas": [
+    "titulo",
+    "origem",
+    "estado_da_sugestao",
+    "itens_pendentes",
+    "o_que_mudaria"
+   ],
+   "linhas": [
+    [
+     "Remanejar a semana: layout da Clínica X atrasado",
+     "claude",
+     "pendente",
+     1,
+     "alterar_prazo"
+    ],
+    [
+     "Ata da reunião de 19/01",
+     "reuniao",
+     "parcialmente_aprovada",
+     1,
+     "criar_nota"
+    ]
+   ],
+   "tabelas": [
+    "item_sugestao",
+    "sugestao"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A sugestão da reunião de 19/01 está parcialmente aprovada: um item ainda espera você."
+  },
+  {
+   "id": "P18",
+   "pergunta": "Que processos usam a tarefa \"Gerar legenda\", e em que versão?",
+   "sql": "SELECT mt.nome AS modelo, v.numero AS versao_usada, mt.versao_atual AS versao_atual, p.estado, count(*) AS processos\nFROM tarefa t JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa mt ON mt.id = v.modelo_id\nJOIN processo_aplicado p ON p.id = t.processo_id\nWHERE mt.id = 'mt_legenda' GROUP BY v.numero, p.estado ORDER BY p.estado",
+   "colunas": [
+    "modelo",
+    "versao_usada",
+    "versao_atual",
+    "estado",
+    "processos"
+   ],
+   "linhas": [
+    [
+     "Gerar legenda",
+     1.0,
+     2.0,
+     "concluido",
+     12
+    ],
+    [
+     "Gerar legenda",
+     1.0,
+     2.0,
+     "em_andamento",
+     4
+    ],
+    [
+     "Gerar legenda",
+     1.0,
+     2.0,
+     "planejado",
+     4
+    ]
+   ],
+   "tabelas": [
+    "modelo_tarefa",
+    "processo_aplicado",
+    "tarefa",
+    "versao_modelo_tarefa"
+   ],
+   "ok": true,
+   "falhas": [],
+   "nota": "A tarefa ganhou a versão 2 em 15/01; os processos que já existiam continuam na versão 1, com o próprio snapshot (BM-03)."
+  }
+ ],
+ "regras": [
+  {
+   "id": "R01",
+   "regra": "Uma rotina nunca gera duas ocorrências no mesmo período",
+   "como": "Tentei criar uma 2ª ocorrência da prospecção na semana 3",
+   "ok": true,
+   "detalhe": "UNIQUE constraint failed: ocorrencia.rotina_id, ocorrencia.periodo",
+   "quem_garante": "banco (chave única)",
+   "nota": ""
+  },
+  {
+   "id": "R02",
+   "regra": "O mesmo evento nunca aplica o mesmo gatilho duas vezes",
+   "como": "Tentei aplicar o onboarding de novo para o mesmo pagamento",
+   "ok": false,
+   "detalhe": "o banco aceitou",
+   "quem_garante": "—",
+   "nota": "O processo aplicado não guarda de que evento veio (só dentro de um JSON), então nada impede a duplicata (achado A-2)."
+  },
+  {
+   "id": "R03",
+   "regra": "Processo dentro de um projeto tem o mesmo dono do projeto",
+   "como": "Procurei processos com dono diferente do dono do projeto",
+   "ok": true,
+   "detalhe": "0 encontrados",
+   "quem_garante": "núcleo (caso de uso)",
+   "nota": "O banco sozinho não consegue garantir isso sem trigger (rejeitado no BM-02). Vira teste do núcleo na fase 3."
+  },
+  {
+   "id": "R04",
+   "regra": "Trabalho da agência sempre tem área",
+   "como": "Procurei processos, tarefas e rotinas da agência sem área",
+   "ok": true,
+   "detalhe": "0 encontrados",
+   "quem_garante": "núcleo (caso de uso)",
+   "nota": ""
+  },
+  {
+   "id": "R05",
+   "regra": "Só uma proposta aceita por oportunidade",
+   "como": "Tentei marcar a versão 1 da Clínica X como aceita também",
+   "ok": true,
+   "detalhe": "UNIQUE constraint failed: proposta.oportunidade_id",
+   "quem_garante": "banco (chave única parcial)",
+   "nota": ""
+  },
+  {
+   "id": "R06",
+   "regra": "Existe uma única agência (contato interno)",
+   "como": "Tentei criar um segundo contato interno",
+   "ok": true,
+   "detalhe": "UNIQUE constraint failed: contato.tipo",
+   "quem_garante": "banco (chave única parcial)",
+   "nota": ""
+  },
+  {
+   "id": "R07",
+   "regra": "A mensalidade de um mês nunca é lançada duas vezes",
+   "como": "Tentei lançar de novo a mensalidade de janeiro da Clínica Y",
+   "ok": true,
+   "detalhe": "UNIQUE constraint failed: lancamento.recorrencia_id, lancamento.periodo",
+   "quem_garante": "banco (chave única)",
+   "nota": ""
+  },
+  {
+   "id": "R08",
+   "regra": "Item comercial pertence a uma proposta ou a um contrato (exatamente um)",
+   "como": "Tentei criar um item sem proposta e sem contrato",
+   "ok": false,
+   "detalhe": "o banco aceitou",
+   "quem_garante": "a decidir na etapa 2",
+   "nota": "O protótipo não tem a regra \"exatamente um\". Na etapa 2/3: restrição CHECK no banco ou tabelas separadas (seção 6 do modelo). Vale também para parcela e link (achado A-8)."
+  },
+  {
+   "id": "R09",
+   "regra": "Tarefa avulsa sempre tem dono",
+   "como": "Tentei criar uma tarefa sem processo e sem dono",
+   "ok": false,
+   "detalhe": "o banco aceitou",
+   "quem_garante": "a decidir na etapa 2",
+   "nota": "Mesma situação do R08: \"processo ou dono\" precisa de uma restrição CHECK (achado A-8)."
+  },
+  {
+   "id": "R10",
+   "regra": "Um lead sem conta pode receber o link da proposta",
+   "como": "Tentei criar o link da proposta da Derma Sul, que ainda não tem conta",
+   "ok": false,
+   "detalhe": "NOT NULL constraint failed: credencial_acesso.ator_id",
+   "quem_garante": "banco",
+   "nota": "A credencial exigia um ator, e um lead não tem conta: o link da proposta era impossível (achado A-3)."
+  },
+  {
+   "id": "R11",
+   "regra": "Só uma pessoa libera ponto de ancoragem",
+   "como": "Procurei pontos aprovados por alguém que não é pessoa",
+   "ok": true,
+   "detalhe": "0 encontrados",
+   "quem_garante": "núcleo (caso de uso)",
+   "nota": ""
+  },
+  {
+   "id": "R12",
+   "regra": "Nada se apaga de verdade (exclusão lógica em tudo)",
+   "como": "Conferi se todas as tabelas têm 'excluído em'",
+   "ok": true,
+   "detalhe": "todas têm",
+   "quem_garante": "banco (estrutura)",
+   "nota": ""
+  },
+  {
+   "id": "R13",
+   "regra": "Toda criação fica no histórico",
+   "como": "Procurei tarefas sem o evento de criação",
+   "ok": true,
+   "detalhe": "0 encontradas",
+   "quem_garante": "núcleo (mesma transação)",
+   "nota": ""
+  },
+  {
+   "id": "R14",
+   "regra": "Tarefa do Claude em andamento está sempre reservada",
+   "como": "Procurei tarefas de IA em andamento sem reserva",
+   "ok": true,
+   "detalhe": "0 encontradas",
+   "quem_garante": "núcleo (escrita condicional, BM-07)",
+   "nota": ""
+  }
+ ]
+}

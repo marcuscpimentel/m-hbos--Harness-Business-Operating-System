@@ -1,0 +1,157 @@
+{
+ "tabelas": 70,
+ "registros": 1344,
+ "registros_com_erro": 0,
+ "erros": [],
+ "json_conferidos": 1073,
+ "formatos_conferidos": 39,
+ "json_por_formato": {
+  "AcompanhamentoTestes": 1,
+  "AgendamentoPadrao": 10,
+  "ArvorePastas": 1,
+  "Briefing": 1,
+  "CaminhosFonte": 10,
+  "CamposExtra": 19,
+  "CondicoesComerciais": 2,
+  "ConsumoExecucao": 5,
+  "ConteudoPagina": 2,
+  "Criterios": 8,
+  "DadosEvento": 11,
+  "EfeitosTarefa": 6,
+  "EntradasTarefa": 25,
+  "EscopoCredencial": 3,
+  "FerramentaPrompt": 1,
+  "FiltroGatilho": 1,
+  "ListaApelidos": 37,
+  "MetricasPublicacao": 25,
+  "OpcoesCampo": 1,
+  "OperacaoSugerida": 6,
+  "ParametrosAlternancia": 2,
+  "ParametrosLembrete": 5,
+  "ParametrosProcesso": 7,
+  "PassosTarefa": 25,
+  "PerguntasFormulario": 1,
+  "PreenchimentoGatilho": 1,
+  "PreparoPonto": 2,
+  "ProcessosLigados": 1,
+  "Registro": 702,
+  "RegraRecorrencia": 5,
+  "RespostasFormulario": 1,
+  "ResultadoMedicao": 1,
+  "SaidasTarefa": 25,
+  "SequenciaProcesso": 10,
+  "SnapshotProcesso": 38,
+  "ValorAjuste": 4,
+  "ValorConfiguracao": 32,
+  "ValoresParametros": 35,
+  "ValoresSaidas": 1
+ },
+ "exemplos_por_formato": {
+  "ArvorePastas": {
+   "bons": 0,
+   "errados": 1
+  },
+  "CondicoesComerciais": {
+   "bons": 0,
+   "errados": 1
+  },
+  "ConsumoExecucao": {
+   "bons": 1,
+   "errados": 2
+  },
+  "ConteudoPagina": {
+   "bons": 1,
+   "errados": 0
+  },
+  "ContextoTarefa": {
+   "bons": 1,
+   "errados": 1
+  },
+  "Diferenca": {
+   "bons": 1,
+   "errados": 1
+  },
+  "EntradaFaltando": {
+   "bons": 1,
+   "errados": 1
+  },
+  "EscopoCredencial": {
+   "bons": 0,
+   "errados": 1
+  },
+  "FerramentaPrompt": {
+   "bons": 0,
+   "errados": 1
+  },
+  "Lembretes": {
+   "bons": 1,
+   "errados": 1
+  },
+  "ListaApelidos": {
+   "bons": 1,
+   "errados": 0
+  },
+  "OperacaoSugerida": {
+   "bons": 0,
+   "errados": 1
+  },
+  "ParametrosLembrete": {
+   "bons": 1,
+   "errados": 2
+  },
+  "Participantes": {
+   "bons": 1,
+   "errados": 1
+  },
+  "PerguntasFormulario": {
+   "bons": 0,
+   "errados": 1
+  },
+  "PreparoPonto": {
+   "bons": 0,
+   "errados": 2
+  },
+  "ProcessosLigados": {
+   "bons": 0,
+   "errados": 1
+  },
+  "RegraRecorrencia": {
+   "bons": 1,
+   "errados": 2
+  },
+  "ValoresEntradas": {
+   "bons": 1,
+   "errados": 1
+  },
+  "ValoresParametros": {
+   "bons": 1,
+   "errados": 1
+  }
+ },
+ "json_sem_formato": {},
+ "historico_fora_da_tabela": [],
+ "avisos_do_canal": 11,
+ "canal_com_erro": [],
+ "errados": 33,
+ "errados_que_passaram": [],
+ "bons": 23,
+ "bons_barrados": [],
+ "processos_conferidos": {
+  "versoes_de_tarefa": 25,
+  "versoes_de_processo": 10,
+  "processos_aplicados": 38,
+  "ajustes": 4,
+  "rotinas": 5,
+  "gatilhos": 1
+ },
+ "processos_com_erro": [],
+ "avisos_processos": [
+  "processo pa_post_agencia_0119: pA.testes.Legenda dentro das regras: t3 usa a saída de t2, mas ficou fora do hook"
+ ],
+ "ligacoes_erradas": 47,
+ "ligacoes_erradas_que_passaram": [],
+ "ligacoes_boas": 16,
+ "ligacoes_boas_barradas": [],
+ "esquemas_em_json_schema": 116,
+ "sem_json_schema": []
+}

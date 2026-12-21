@@ -1,0 +1,5 @@
+projeto/node_modules/
+projeto/.wrangler/
+dados/volume.db
+dados/volume.sql
+__pycache__/

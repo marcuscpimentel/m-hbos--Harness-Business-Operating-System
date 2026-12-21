@@ -1,0 +1,15 @@
+{
+ "migracao_recria_a_tabela": true,
+ "drizzle_kit_desliga_as_chaves": true,
+ "sem_ajuste_falhou": true,
+ "com_ajuste_passou": true,
+ "registros_iguais": true,
+ "ligacoes_quebradas": 0,
+ "migracoes": [
+  "0000_inicial.sql",
+  "0001_teste_mudanca.sql"
+ ],
+ "quebra_barrada": true,
+ "registros": 1344,
+ "passou": true
+}

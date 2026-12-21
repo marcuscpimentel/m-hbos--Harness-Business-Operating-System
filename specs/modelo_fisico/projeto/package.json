@@ -1,0 +1,21 @@
+{
+  "name": "mhbos-modelo-fisico",
+  "private": true,
+  "type": "module",
+  "description": "Etapa 3 da fase 1: esquema Drizzle gerado do modelo lógico, migrações do D1 e medida das consultas-chave no D1 local.",
+  "scripts": {
+    "esquema:gerar": "python3 ../gerar_drizzle.py",
+    "tipos": "tsc --noEmit",
+    "migracao:gerar": "drizzle-kit generate && node scripts/ajustar_migracoes.mjs",
+    "migracao:aplicar:local": "wrangler d1 migrations apply mhbos --local"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261216.1",
+    "drizzle-kit": "0.31.11",
+    "typescript": "5.9.3",
+    "wrangler": "4.175.0"
+  }
+}

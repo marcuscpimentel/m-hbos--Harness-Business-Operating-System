@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo lógico — mHBOS</title>
+<meta name="claude:search" content="Dicionário de dados navegável do modelo lógico de um sistema de gestão de empresa: cada tabela com suas colunas, tipos, obrigatoriedade, regras, únicos e índices, agrupadas por bloco, com busca. Traz também as decisões de modelagem validadas, os tipos lógicos com a tradução para SQLite e Postgres e a conferência das consultas-chave. Parecido com um explorador de esquema de banco de dados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111110,#ecebe6);--mut:light-dark(#5c5c58,#a6a59f);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#efefec,#232322);--line:light-dark(#c9c9c4,#3a3a37);--acc:#ffe600;--acc-ink:#111110}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+@media(max-width:600px){.wrap{padding:0 16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--plane);padding:28px 0 0}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.top p{margin:6px 0 0;color:var(--mut)}
+.status{display:inline-block;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:14px;padding:4px 10px;border-radius:3px;margin-top:10px}
+.nums{display:flex;flex-wrap:wrap;gap:8px 28px}
+.nums div{display:flex;flex-direction:column}
+.nums b{font-size:30px;font-weight:600;line-height:1.1}
+.nums span{font-size:13px;color:var(--mut)}
+nav.links{display:flex;gap:4px;margin-top:22px;white-space:nowrap}
+nav.links a{text-decoration:none;padding:10px 14px 12px;font-weight:500;border-bottom:3px solid transparent}
+nav.links a:hover,nav.links a:focus-visible{border-bottom-color:var(--ink);outline:none}
+@media(min-width:900px){nav.links{position:sticky;top:0}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="row">
+   <div>
+    <h1>Modelo lógico</h1>
+    <p>mHBOS · fase 1, etapa 2 · gerado de <code>modelo_logico/modelo_logico.py</code></p>
+    <span class="status">Validado em 17/12/2026 (D-044)</span>
+   </div>
+   <div class="nums">
+    <div><b>__NTAB__</b><span>tabelas</span></div>
+    <div><b id="n-cols-proprias">—</b><span>colunas próprias</span></div>
+    <div><b id="n-teste">—</b><span>no banco de teste</span></div>
+    <div><b id="n-ind">—</b><span>consultas com índice</span></div>
+   </div>
+  </div>
+  <nav class="links scroll" aria-label="Seções">
+   <a href="#tabelas">Tabelas</a><a href="#decisoes">Decisões</a><a href="#tipos">Tipos</a><a href="#consultas">Consultas-chave</a>
+  </nav>
+ </div>
+</header>
+
+<style>
+#tabelas{padding:28px 0 40px}
+.exp{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:900px){.exp{grid-template-columns:300px minmax(0,1fr)}.lista{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
+.busca{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.busca label{font-size:13px;color:var(--mut)}
+.busca input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);min-height:44px}
+.busca input:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.lista h3{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 4px}
+.lista button{display:block;width:100%;text-align:left;font:inherit;font-size:15px;background:none;border:0;border-left:3px solid transparent;color:var(--ink);padding:7px 10px;min-height:36px;cursor:pointer}
+.lista button:hover,.lista button:focus-visible{background:var(--soft);outline:none}
+.lista button[aria-current=true]{border-left-color:var(--ink);background:var(--soft);font-weight:600}
+.lista small{color:var(--mut);font-weight:400}
+.vazio{color:var(--mut);padding:8px 10px}
+.det h2{font-size:28px}
+.det .meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:13px;padding:3px 8px;border-radius:3px;background:var(--soft)}
+.det .desc{max-width:70ch;margin:8px 0 18px}
+.cols{width:100%;border-collapse:collapse;font-size:15px}
+.cols th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+.cols td{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;vertical-align:top}
+.cols tr.pad td{color:var(--mut)}
+.cols td:nth-child(3){white-space:nowrap}
+.cols td:first-child{white-space:nowrap}.cols td:first-child code{overflow-wrap:normal}
+.cols td:nth-child(2){max-width:280px}
+.ref{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.blocos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 32px;margin-top:22px}
+.blocos h4{font-size:15px;margin:0 0 6px}
+.blocos ul{margin:0;padding-left:18px}
+.blocos li{margin:4px 0}
+mark{background:var(--acc);color:var(--acc-ink)}
+</style>
+<section id="tabelas" class="wrap" aria-label="Tabelas">
+ <div class="exp">
+  <div class="lista">
+   <div class="busca"><label for="busca">Buscar tabela, coluna ou palavra</label><input id="busca" type="search" placeholder="ex.: prazo, parcela, dono" autocomplete="off"></div>
+   <div id="lista"></div>
+  </div>
+  <article class="det" id="det" aria-live="polite"></article>
+ </div>
+</section>
+
+<style>
+.faixa{background:var(--soft);padding:40px 0}
+.faixa h2,#consultas h2{font-size:28px;margin-bottom:6px}
+.faixa .intro{color:var(--mut);margin:0 0 20px;max-width:70ch}
+.dec{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.dec div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.dec b{font-weight:600}
+.dec .id{font-weight:600;color:var(--mut)}
+.dec p{margin:2px 0 0}
+.dec .pq{color:var(--mut);font-size:14px}
+@media(min-width:900px){.dec{grid-template-columns:1fr 1fr;column-gap:40px}}
+</style>
+<section id="decisoes" class="faixa" aria-label="Decisões">
+ <div class="wrap">
+  <h2>Decisões da etapa 2</h2>
+  <p class="intro">Respondem ao que o modelo conceitual deixou para esta etapa e ao que apareceu no caminho. Três você sente no uso: L-06, L-08 e L-22.</p>
+  <div class="dec" id="dec"></div>
+ </div>
+</section>
+
+<style>
+#tipos{padding:40px 0}
+#tipos table{width:100%;border-collapse:collapse}
+#tipos th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 12px 6px 0}
+#tipos td{border-bottom:1px solid var(--line);padding:8px 12px 8px 0;vertical-align:top}
+</style>
+<section id="tipos" class="wrap" aria-label="Tipos lógicos">
+ <h2 style="font-size:28px;margin-bottom:6px">Tipos lógicos</h2>
+ <p style="color:var(--mut);margin:0 0 16px;max-width:70ch">Cada coluna tem um tipo independente de banco. O mesmo gerador escreve o esquema do D1 (SQLite) e o de um Postgres, e os dois carregam sem erro.</p>
+ <table class="stack"><thead><tr><th>Tipo</th><th>O que é</th><th>No D1</th><th>Num Postgres</th></tr></thead><tbody id="tps"></tbody></table>
+</section>
+
+<style>
+#consultas{padding:40px 0 56px;background:var(--plane)}
+.barra{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.barra .trilho{flex:1;height:14px;background:var(--bg);border-radius:2px;overflow:hidden;max-width:520px}
+.barra .ench{height:100%;background:var(--ink)}
+.barra b{font-size:22px}
+.cq{width:100%;border-collapse:collapse;margin-top:18px;background:var(--bg)}
+.cq th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 12px}
+.cq td{border-bottom:1px solid var(--line);padding:8px 12px;vertical-align:top}
+.ok{font-weight:600}
+.var{color:var(--mut)}
+footer{padding:24px 0 40px;color:var(--mut);font-size:14px}
+@media(max-width:600px){.cols td,.cq td,#tipos td{border:0;padding:3px 0;padding-inline-start:8em;white-space:normal;max-width:none}.cols tr,.cq tr,#tipos tr{border-bottom:1px solid var(--line)}.cols td:first-child code{overflow-wrap:anywhere}}
+</style>
+<section id="consultas" aria-label="Consultas-chave">
+ <div class="wrap">
+  <h2>Consultas-chave no banco de teste</h2>
+  <p style="max-width:70ch;margin:0">O banco de teste do protótipo é gerado deste modelo. As perguntas do dia a dia rodaram sobre ele, e o plano de cada uma foi conferido. É indicativo: a medida real, em linhas lidas no D1, é da etapa 3.</p>
+  <div class="barra"><b id="b-ok"></b><div class="trilho"><div class="ench" id="e-ok"></div></div><span>perguntas e regras passaram</span></div>
+  <div class="barra"><b id="b-ind"></b><div class="trilho"><div class="ench" id="e-ind"></div></div><span>perguntas sem varrer tabela grande</span></div>
+  <div class="scroll"><table class="cq stack"><thead><tr><th>Pergunta</th><th>Índices usados</th><th>Tabela lida inteira</th></tr></thead><tbody id="cq"></tbody></table></div>
+ </div>
+</section>
+<footer class="wrap">Gerado por <code>modelo_logico/gerar_modelo_logico.py</code>. O documento completo é o <code>MODELO_LOGICO.md</code>; os esquemas, <code>esquema_sqlite.sql</code> e <code>esquema_postgres.sql</code>.</footer>
+
+<script>
+{
+const T=__DADOS__, D=__DECISOES__, TP=__TIPOS__, V=__VERIF__;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=n=>n.replace(/_/g,'-'), porSlug=Object.fromEntries(T.map(t=>[slug(t.nome),t]));
+const $=id=>document.getElementById(id);
+const proprias=T.reduce((s,t)=>s+t.cols.filter(c=>!c.s).length,0);
+$('n-cols-proprias').textContent=proprias;
+if(V&&V.n){$('n-teste').textContent=V.ok+' de '+V.n;$('n-ind').textContent=V.com_indice+' de '+V.n_perguntas}
+let atual=null, termo='';
+
+function marca(txt){const t=esc(txt);if(!termo)return t;const i=t.toLowerCase().indexOf(esc(termo).toLowerCase());return i<0?t:t.slice(0,i)+'<mark>'+t.slice(i,i+esc(termo).length)+'</mark>'+t.slice(i+esc(termo).length)}
+function casa(t){if(!termo)return true;const q=termo.toLowerCase();return [t.nome,t.conceitual,t.descricao,...t.cols.map(c=>c.n+' '+c.d)].join(' ').toLowerCase().includes(q)}
+
+function lista(){
+ const blocos=[...new Set(T.map(t=>t.bloco))];let h='';
+ for(const b of blocos){const ts=T.filter(t=>t.bloco===b&&casa(t));if(!ts.length)continue;
+  h+='<h3>'+esc(b)+'</h3>'+ts.map(t=>'<button type="button" data-t="'+esc(t.nome)+'" aria-current="'+(atual===t.nome)+'">'+marca(t.nome)+' <small>'+esc(t.cols.filter(c=>!c.s).length)+'</small></button>').join('')}
+ $('lista').innerHTML=h||'<p class="vazio">Nada encontrado.</p>';
+}
+const tipoTab={registro:'registro comum',inclusao:'só de inclusão',historico:'histórico',ligacao:'ligação'};
+function detalhe(nome){
+ const t=T.find(x=>x.nome===nome);if(!t)return;atual=nome;
+ const compoe=t.compoe?(Array.isArray(t.compoe)?t.compoe:[t.compoe]):[];
+ let h='<h2><code>'+esc(t.nome)+'</code></h2><div class="meta"><span class="chip">'+esc(t.conceitual||'tabela de ligação')+'</span><span class="chip">'+esc(t.bloco)+'</span><span class="chip">'+esc(tipoTab[t.tipo])+'</span>'+
+  compoe.map(c=>'<span class="chip">compõe <button class="ref" type="button" data-t="'+esc(c)+'">'+esc(c)+'</button></span>').join('')+'</div><p class="desc">'+esc(t.descricao)+'</p>';
+ h+='<div class="scroll"><table class="cols stack"><thead><tr><th>Coluna</th><th>Tipo</th><th>Obrigatória</th><th>Padrão</th><th>O que é</th></tr></thead><tbody>'+
+  t.cols.map(c=>'<tr class="'+(c.s?'pad':'')+'"><td><code>'+marca(c.n)+'</code></td><td>'+(c.r?'→ <button class="ref" type="button" data-t="'+esc(c.r)+'">'+esc(c.r)+'</button>':esc(c.t))+'</td><td>'+(c.o?'sim':'')+'</td><td>'+esc(c.p||'')+'</td><td>'+marca(c.d)+'</td></tr>').join('')+'</tbody></table></div>';
+ const bl=[];
+ if(t.regras.length)bl.push(['Regras que o banco garante',t.regras.map(r=>esc(r[0])+': <code>'+esc(r[1])+'</code>')]);
+ if(t.unicos.length)bl.push(['Únicos'+(t.tipo==='registro'?' (entre os não excluídos)':''),t.unicos.map(u=>'('+esc(u[0].join(', '))+')'+(u[1]?' quando <code>'+esc(u[1])+'</code>':'')+': '+esc(u[2]))]);
+ if(t.indices.length)bl.push(['Índices das consultas-chave',t.indices.map(i=>'('+esc(i[0].join(', '))+')'+(i[2]?' só onde '+esc(i[2]):'')+': '+esc(i[1]))]);
+ if(t.nucleo.length)bl.push(['Regras do núcleo (fase 3)',t.nucleo.map(esc)]);
+ const quem=T.filter(x=>x.cols.some(c=>c.r===t.nome)&&x.nome!==t.nome);
+ if(quem.length)bl.push(['Quem aponta para esta tabela',quem.map(x=>'<button class="ref" type="button" data-t="'+esc(x.nome)+'">'+esc(x.nome)+'</button> ('+x.cols.filter(c=>c.r===t.nome).map(c=>esc(c.n)).join(', ')+')')]);
+ h+='<div class="blocos">'+bl.map(([tt,li])=>'<div><h4>'+tt+'</h4><ul>'+li.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>').join('')+'</div>';
+ $('det').innerHTML=h;lista();
+}
+function ir(nome,rolar){detalhe(nome);try{history.replaceState(null,'','#'+slug(nome))}catch(e){}if(rolar&&innerWidth<900)$('det').scrollIntoView({block:'start'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){e.preventDefault();ir(b.dataset.t,true)}});
+$('busca').addEventListener('input',e=>{termo=e.target.value.trim();lista();if(atual)detalhe(atual)});
+function doHash(){const h=location.hash.slice(1);if(porSlug[h])detalhe(porSlug[h].nome);else if(!atual)detalhe('processo_aplicado')}
+addEventListener('hashchange',doHash);doHash();
+
+$('dec').innerHTML=D.map(d=>'<div><span class="id">'+esc(d.id)+'</span><span><b>'+esc(d.assunto)+'.</b> '+esc(d.decisao)+'<p class="pq">'+esc(d.porque)+'</p></span></div>').join('');
+$('tps').innerHTML=TP.map(t=>'<tr><td><code>'+esc(t.t)+'</code></td><td>'+esc(t.d)+'</td><td>'+esc(t.d1)+'</td><td>'+esc(t.pg)+'</td></tr>').join('');
+if(V&&V.n){
+ $('b-ok').textContent=V.ok+' de '+V.n;$('e-ok').style.width=(100*V.ok/V.n)+'%';
+ $('b-ind').textContent=V.com_indice+' de '+V.n_perguntas;$('e-ind').style.width=(100*V.com_indice/V.n_perguntas)+'%';
+ const expl=Object.fromEntries((V.varreduras||[]).map(v=>[v.split(' ')[0],v.split(' — ')[1]||'']));
+ $('cq').innerHTML=V.por_pergunta.map(q=>'<tr><td>'+esc(q.id)+' · '+esc(q.pergunta)+'</td><td>'+(q.indices.filter(i=>!i.startsWith('sqlite_')).map(i=>'<code>'+esc(i)+'</code>').join(', ')||'<span class="var">só chaves primárias</span>')+'</td><td>'+(q.varre.length?'<b>'+esc(q.varre.join(', '))+'</b> <span class="var">'+esc(expl[q.id]||'')+'</span>':'<span class="ok">nenhuma</span>')+'</td></tr>').join('');
+}
+}
+</script>
+</body>
+</html>

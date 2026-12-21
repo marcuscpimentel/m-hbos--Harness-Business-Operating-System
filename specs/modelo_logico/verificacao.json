@@ -1,0 +1,708 @@
+{
+ "data": "17/12/2026",
+ "n_perguntas": 28,
+ "n_regras": 21,
+ "ok": 49,
+ "n": 49,
+ "com_indice": 28,
+ "varreduras": [],
+ "por_pergunta": [
+  {
+   "id": "P01",
+   "pergunta": "O que eu tenho para hoje?",
+   "indices": [
+    "ix_compromisso__inicio",
+    "ix_ponto_ancoragem__estado_prazo_validacao",
+    "ix_tarefa__estado_prazo",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_projeto_1",
+    "sqlite_autoindex_versao_modelo_processo_1",
+    "sqlite_autoindex_versao_modelo_tarefa_1"
+   ],
+   "varre": [],
+   "plano": [
+    "MERGE (UNION ALL)",
+    "LEFT",
+    "MERGE (UNION ALL)",
+    "LEFT",
+    "SEARCH t USING INDEX ix_tarefa__estado_prazo (estado=? AND prazo<?)",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?)",
+    "SEARCH m USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?) LEFT-JOIN",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?) LEFT-JOIN",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?) LEFT-JOIN",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH pj USING INDEX sqlite_autoindex_projeto_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY",
+    "RIGHT",
+    "SEARCH pt USING INDEX ix_ponto_ancoragem__estado_prazo_validacao (estado=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY",
+    "RIGHT",
+    "SEARCH k USING INDEX ix_compromisso__inicio (inicio>? AND inicio<?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P02",
+   "pergunta": "O que está na fila do Claude agora?",
+   "indices": [
+    "ix_tarefa__estado_modo_prioridade_prazo",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_tarefa_1",
+    "sqlite_autoindex_versao_modelo_processo_1",
+    "sqlite_autoindex_versao_modelo_tarefa_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH t USING INDEX ix_tarefa__estado_modo_prioridade_prazo (estado=? AND modo=?)",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?)",
+    "SEARCH m USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?) LEFT-JOIN",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?) LEFT-JOIN",
+    "SEARCH t USING INDEX sqlite_autoindex_tarefa_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?) LEFT-JOIN",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P03",
+   "pergunta": "Que pontos de ancoragem esperam a minha validação?",
+   "indices": [
+    "ix_item_validacao__ponto_id",
+    "ix_ponto_ancoragem__estado_prazo_validacao",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_versao_modelo_processo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH pt USING INDEX ix_ponto_ancoragem__estado_prazo_validacao (estado=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "SEARCH iv USING INDEX ix_item_validacao__ponto_id (ponto_id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P04",
+   "pergunta": "Como estão os funis de vendas e de parcerias? (abertas agora, fechadas neste mês e a taxa dos 3 últimos meses fechados)",
+   "indices": [
+    "ix_indicador_mensal__indicador_periodo",
+    "ix_oportunidade__situacao_fechada_em",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_etapa_funil_1",
+    "sqlite_autoindex_funil_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE o",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH oportunidade USING INDEX ix_oportunidade__situacao_fechada_em (situacao=?)",
+    "UNION ALL",
+    "SEARCH oportunidade USING INDEX ix_oportunidade__situacao_fechada_em (situacao=? AND fechada_em>?)",
+    "MATERIALIZE meses",
+    "SEARCH indicador_mensal USING INDEX ix_indicador_mensal__indicador_periodo (indicador=? AND periodo>?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "SCAN o",
+    "SEARCH f USING INDEX sqlite_autoindex_funil_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_etapa_funil_1 (id=?) LEFT-JOIN",
+    "SEARCH m USING AUTOMATIC COVERING INDEX (funil_id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P08",
+   "pergunta": "Como está o pacote da Clínica Y em janeiro?",
+   "indices": [
+    "ix_entregavel__tipo_entregavel_id",
+    "ix_previsao_entregaveis__item_comercial_id",
+    "sqlite_autoindex_tipo_entregavel_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH pv USING INDEX ix_previsao_entregaveis__item_comercial_id (item_comercial_id=?)",
+    "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?)",
+    "CORRELATED SCALAR SUBQUERY 1",
+    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "CORRELATED SCALAR SUBQUERY 2",
+    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "CORRELATED SCALAR SUBQUERY 3",
+    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "CORRELATED SCALAR SUBQUERY 4",
+    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "CORRELATED SCALAR SUBQUERY 5",
+    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P09",
+   "pergunta": "Que posts de janeiro quebram a regra de alternância de tipos?",
+   "indices": [
+    "ix_entregavel__situacao_data_prevista",
+    "ix_publicacao__entregavel_id",
+    "ix_regra_alternancia__marca_id",
+    "sqlite_autoindex_marca_1",
+    "sqlite_autoindex_tipo_conteudo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE seq",
+    "CO-ROUTINE (subquery-3)",
+    "SEARCH e USING INDEX ix_entregavel__situacao_data_prevista (situacao=? AND data_prevista>? AND data_prevista<?)",
+    "SEARCH mc USING INDEX sqlite_autoindex_marca_1 (id=?)",
+    "SEARCH pb USING INDEX ix_publicacao__entregavel_id (entregavel_id=?)",
+    "SEARCH tc USING INDEX sqlite_autoindex_tipo_conteudo_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY",
+    "SCAN (subquery-3)",
+    "SCAN s",
+    "SEARCH ra USING INDEX ix_regra_alternancia__marca_id (marca_id=?)"
+   ]
+  },
+  {
+   "id": "P10",
+   "pergunta": "O que está atrasado? (externo com prazo rígido primeiro)",
+   "indices": [
+    "ix_ponto_ancoragem__estado_prazo_validacao",
+    "ix_tarefa__estado_prazo",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_projeto_1",
+    "sqlite_autoindex_versao_modelo_processo_1",
+    "sqlite_autoindex_versao_modelo_tarefa_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE (subquery-3)",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH t USING INDEX ix_tarefa__estado_prazo (estado=? AND prazo<?)",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?)",
+    "SEARCH m USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?) LEFT-JOIN",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?) LEFT-JOIN",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH pj USING INDEX sqlite_autoindex_projeto_1 (id=?) LEFT-JOIN",
+    "UNION ALL",
+    "SEARCH pt USING INDEX ix_ponto_ancoragem__estado_prazo_validacao (estado=? AND prazo_validacao<?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "SCAN (subquery-3)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P11",
+   "pergunta": "Quem fez cada etapa da identidade visual da Clínica X, e quando?",
+   "indices": [
+    "ix_evento_historico__entidade_entidade_id_momento",
+    "ix_ponto_ancoragem__processo_id_posicao",
+    "ix_tarefa__processo_id_posicao",
+    "sqlite_autoindex_ator_1",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_ponto_ancoragem_1",
+    "sqlite_autoindex_tarefa_1",
+    "sqlite_autoindex_versao_modelo_tarefa_1"
+   ],
+   "varre": [],
+   "plano": [
+    "MERGE (UNION ALL)",
+    "LEFT",
+    "SEARCH tarefa USING INDEX ix_tarefa__processo_id_posicao (processo_id=?)",
+    "SEARCH h USING INDEX ix_evento_historico__entidade_entidade_id_momento (entidade=? AND entidade_id=?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?)",
+    "SEARCH t USING INDEX sqlite_autoindex_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH mt USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH pt USING INDEX sqlite_autoindex_ponto_ancoragem_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY",
+    "RIGHT",
+    "SEARCH ponto_ancoragem USING INDEX ix_ponto_ancoragem__processo_id_posicao (processo_id=?)",
+    "SEARCH h USING INDEX ix_evento_historico__entidade_entidade_id_momento (entidade=? AND entidade_id=?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?)",
+    "SEARCH t USING INDEX sqlite_autoindex_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH mt USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?) LEFT-JOIN",
+    "SEARCH pt USING INDEX sqlite_autoindex_ponto_ancoragem_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P12",
+   "pergunta": "O que mudou desde a última reunião?",
+   "indices": [
+    "ix_evento_historico__momento",
+    "ix_reuniao__momento",
+    "sqlite_autoindex_ator_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE ultima",
+    "SEARCH reuniao USING INDEX ix_reuniao__momento",
+    "SCAN ultima",
+    "SEARCH h USING INDEX ix_evento_historico__momento (momento>?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P13",
+   "pergunta": "O que está no backlog interno?",
+   "indices": [
+    "ix_processo_aplicado__ancora_estado_prioridade",
+    "sqlite_autoindex_area_interna_1",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_versao_modelo_processo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH p USING INDEX ix_processo_aplicado__ancora_estado_prioridade (ancora=? AND estado=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH ar USING INDEX sqlite_autoindex_area_interna_1 (id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)"
+   ]
+  },
+  {
+   "id": "P14",
+   "pergunta": "Tudo sobre a Clínica X, numa tela",
+   "indices": [
+    "ix_compromisso__contato_id",
+    "ix_contrato__contato_id_estado",
+    "ix_entregavel__dono_id_entregue_em",
+    "ix_nota__contato_id",
+    "ix_oportunidade__contato_id",
+    "ix_parcela__contrato_id_ordem",
+    "ix_processo_aplicado__dono_id_estado",
+    "ix_projeto__contato_id_estado",
+    "ix_proposta__oportunidade_id",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_projeto_1",
+    "sqlite_autoindex_tipo_entregavel_1",
+    "sqlite_autoindex_versao_modelo_processo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "CO-ROUTINE (subquery-5)",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH o USING INDEX ix_oportunidade__contato_id (contato_id=?)",
+    "UNION ALL",
+    "SEARCH o USING INDEX ix_oportunidade__contato_id (contato_id=?)",
+    "SEARCH pr USING INDEX ix_proposta__oportunidade_id (oportunidade_id=?)",
+    "UNION ALL",
+    "SEARCH contrato USING INDEX ix_contrato__contato_id_estado (contato_id=?)",
+    "UNION ALL",
+    "SEARCH projeto USING INDEX ix_projeto__contato_id_estado (contato_id=?)",
+    "UNION ALL",
+    "SEARCH p USING INDEX ix_processo_aplicado__dono_id_estado (dono_id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "SEARCH pj USING INDEX sqlite_autoindex_projeto_1 (id=?) LEFT-JOIN",
+    "SCAN (subquery-5)",
+    "UNION ALL",
+    "CO-ROUTINE (subquery-10)",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH ct USING INDEX ix_contrato__contato_id_estado (contato_id=?)",
+    "SEARCH pa USING INDEX ix_parcela__contrato_id_ordem (contrato_id=?)",
+    "UNION ALL",
+    "SEARCH compromisso USING INDEX ix_compromisso__contato_id (contato_id=?)",
+    "UNION ALL",
+    "SEARCH e USING INDEX ix_entregavel__dono_id_entregue_em (dono_id=?)",
+    "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
+    "UNION ALL",
+    "SEARCH nota USING INDEX ix_nota__contato_id (contato_id=?)",
+    "SCAN (subquery-10)"
+   ]
+  },
+  {
+   "id": "P15",
+   "pergunta": "Onde o Claude falhou, e para onde a tarefa voltou?",
+   "indices": [
+    "ix_execucao__resultado_inicio",
+    "sqlite_autoindex_ator_1",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_tarefa_1",
+    "sqlite_autoindex_versao_modelo_tarefa_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH e USING INDEX ix_execucao__resultado_inicio (resultado=?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?)",
+    "SEARCH t USING INDEX sqlite_autoindex_tarefa_1 (id=?)",
+    "SEARCH v USING INDEX sqlite_autoindex_versao_modelo_tarefa_1 (id=?)",
+    "SEARCH mt USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?) LEFT-JOIN",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)"
+   ]
+  },
+  {
+   "id": "P16",
+   "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+   "indices": [
+    "uq_evento_sistema__ordem"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH evento_sistema USING INDEX uq_evento_sistema__ordem (ordem>?)"
+   ]
+  },
+  {
+   "id": "P17",
+   "pergunta": "Que sugestões esperam a minha aprovação?",
+   "indices": [
+    "ix_item_sugestao__estado_sugestao_id",
+    "sqlite_autoindex_sugestao_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH i USING INDEX ix_item_sugestao__estado_sugestao_id (estado=?)",
+    "SEARCH s USING INDEX sqlite_autoindex_sugestao_1 (id=?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P18",
+   "pergunta": "Que processos usam a tarefa \"Gerar legenda\", e em que versão?",
+   "indices": [
+    "ix_tarefa__versao_modelo_id",
+    "sqlite_autoindex_modelo_tarefa_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "uq_versao_modelo_tarefa__modelo_id_numero"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH mt USING INDEX sqlite_autoindex_modelo_tarefa_1 (id=?)",
+    "SEARCH v USING INDEX uq_versao_modelo_tarefa__modelo_id_numero (modelo_id=?)",
+    "SEARCH t USING INDEX ix_tarefa__versao_modelo_id (versao_modelo_id=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P19",
+   "pergunta": "Tela de entregáveis filtrada: Clínica Y, janeiro",
+   "indices": [
+    "ix_entregavel__dono_id_data_prevista",
+    "ix_entregavel__dono_id_entregue_em",
+    "ix_entregavel__situacao_data_prevista",
+    "sqlite_autoindex_servico_1",
+    "sqlite_autoindex_tipo_entregavel_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE e",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH entregavel USING INDEX ix_entregavel__dono_id_data_prevista (dono_id=? AND data_prevista>? AND data_prevista<?)",
+    "UNION ALL",
+    "SEARCH entregavel USING INDEX ix_entregavel__dono_id_entregue_em (dono_id=? AND entregue_em>? AND entregue_em<?)",
+    "UNION ALL",
+    "SEARCH entregavel USING INDEX ix_entregavel__situacao_data_prevista (situacao=? AND data_prevista=?)",
+    "SCAN e",
+    "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
+    "SEARCH sv USING INDEX sqlite_autoindex_servico_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P20",
+   "pergunta": "O que está na reserva (pronto, sem data)?",
+   "indices": [
+    "ix_entregavel__situacao_data_prevista",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_tipo_entregavel_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH e USING INDEX ix_entregavel__situacao_data_prevista (situacao=? AND data_prevista=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P21",
+   "pergunta": "Visão geral: o que está em aberto, por serviço, interno × externo",
+   "indices": [
+    "ix_entregavel__situacao_parcial",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_servico_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH e USING INDEX ix_entregavel__situacao_parcial (situacao=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH sv USING INDEX sqlite_autoindex_servico_1 (id=?)",
+    "USE TEMP B-TREE FOR GROUP BY"
+   ]
+  },
+  {
+   "id": "P22",
+   "pergunta": "Como foi fechado dezembro no pacote da Clínica Y?",
+   "indices": [
+    "ix_ajuste_medicao__medicao_id",
+    "ix_entregavel__ajuste_origem_id",
+    "ix_parcela__ajuste_origem_id",
+    "sqlite_autoindex_medicao_1",
+    "sqlite_autoindex_tipo_entregavel_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH m USING INDEX sqlite_autoindex_medicao_1 (id=?)",
+    "SEARCH a USING INDEX ix_ajuste_medicao__medicao_id (medicao_id=?)",
+    "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
+    "CORRELATED SCALAR SUBQUERY 1",
+    "SEARCH e USING INDEX ix_entregavel__ajuste_origem_id (ajuste_origem_id=?)",
+    "CORRELATED SCALAR SUBQUERY 2",
+    "SEARCH pa USING INDEX ix_parcela__ajuste_origem_id (ajuste_origem_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P23",
+   "pergunta": "O que tenho a receber, e o que já foi pago em janeiro?",
+   "indices": [
+    "ix_parcela__paga_paga_em_parcial",
+    "ix_parcela__paga_prazo_parcial",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_contrato_1"
+   ],
+   "varre": [],
+   "plano": [
+    "CO-ROUTINE pa",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH parcela USING INDEX ix_parcela__paga_paga_em_parcial (paga=? AND paga_em>? AND paga_em<?)",
+    "UNION ALL",
+    "SEARCH parcela USING INDEX ix_parcela__paga_prazo_parcial (paga=? AND prazo=?)",
+    "UNION ALL",
+    "SEARCH parcela USING INDEX ix_parcela__paga_prazo_parcial (paga=? AND prazo<?)",
+    "SCAN pa",
+    "SEARCH ct USING INDEX sqlite_autoindex_contrato_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P24",
+   "pergunta": "Que parcelas venceram e não foram pagas?",
+   "indices": [
+    "ix_parcela__paga_prazo_parcial",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_contrato_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH pa USING INDEX ix_parcela__paga_prazo_parcial (paga=? AND prazo<?)",
+    "SEARCH ct USING INDEX sqlite_autoindex_contrato_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)"
+   ]
+  },
+  {
+   "id": "P25",
+   "pergunta": "Que contratos terminam nos próximos 30 dias?",
+   "indices": [
+    "ix_contrato__estado_fim",
+    "sqlite_autoindex_contato_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH ct USING INDEX ix_contrato__estado_fim (estado=? AND fim>? AND fim<?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P26",
+   "pergunta": "Que parcelas esperam uma medição, e o que falta entregar?",
+   "indices": [
+    "ix_parcela__paga_paga_em_parcial",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_contrato_1",
+    "sqlite_autoindex_entregavel_1",
+    "sqlite_autoindex_medicao_1",
+    "sqlite_autoindex_medicao_entregavel_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH pa USING INDEX ix_parcela__paga_paga_em_parcial (paga=?)",
+    "SEARCH m USING INDEX sqlite_autoindex_medicao_1 (id=?)",
+    "SEARCH ct USING INDEX sqlite_autoindex_contrato_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH me USING COVERING INDEX sqlite_autoindex_medicao_entregavel_1 (medicao_id=?) LEFT-JOIN",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR GROUP BY"
+   ]
+  },
+  {
+   "id": "P27",
+   "pergunta": "Em que pontos os testes automáticos rodaram, e o que aconteceu?",
+   "indices": [
+    "ix_resultado_teste__ponto_id_criado_em",
+    "sqlite_autoindex_ator_1",
+    "sqlite_autoindex_ponto_ancoragem_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SCAN r USING INDEX ix_resultado_teste__ponto_id_criado_em",
+    "SEARCH p USING INDEX sqlite_autoindex_ponto_ancoragem_1 (id=?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P28",
+   "pergunta": "Como foram os meses fechados? (do fechamento mensal)",
+   "indices": [
+    "uq_indicador_mensal__periodo_indicador"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH indicador_mensal USING INDEX uq_indicador_mensal__periodo_indicador (periodo>?)"
+   ]
+  },
+  {
+   "id": "P29",
+   "pergunta": "Como está o mês em andamento? (calculado na hora)",
+   "indices": [
+    "ix_contato__tipo_criado_em",
+    "ix_entregavel__entregue_em",
+    "ix_evento_historico__momento",
+    "ix_execucao__resultado_inicio",
+    "ix_oportunidade__situacao_fechada_em",
+    "ix_parcela__paga_paga_em_parcial",
+    "ix_parcela__paga_prazo_parcial",
+    "ix_proposta__enviada_em",
+    "sqlite_autoindex_ator_1",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_contrato_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SCAN CONSTANT ROW",
+    "SCALAR SUBQUERY 1",
+    "SEARCH contato USING INDEX ix_contato__tipo_criado_em (tipo=? AND criado_em>? AND criado_em<?)",
+    "SCALAR SUBQUERY 2",
+    "SEARCH proposta USING INDEX ix_proposta__enviada_em (enviada_em>? AND enviada_em<?)",
+    "SCALAR SUBQUERY 3",
+    "SEARCH o USING INDEX ix_oportunidade__situacao_fechada_em (situacao=? AND fechada_em>? AND fechada_em<?)",
+    "SCALAR SUBQUERY 4",
+    "SEARCH o USING INDEX ix_oportunidade__situacao_fechada_em (situacao=? AND fechada_em>? AND fechada_em<?)",
+    "SCALAR SUBQUERY 5",
+    "SEARCH o USING INDEX ix_oportunidade__situacao_fechada_em (situacao=? AND fechada_em>? AND fechada_em<?)",
+    "SCALAR SUBQUERY 6",
+    "SEARCH pa USING INDEX ix_parcela__paga_paga_em_parcial (paga=? AND paga_em>? AND paga_em<?)",
+    "SEARCH ct USING INDEX sqlite_autoindex_contrato_1 (id=?)",
+    "SEARCH c USING COVERING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SCALAR SUBQUERY 9",
+    "CO-ROUTINE pa",
+    "COMPOUND QUERY",
+    "LEFT-MOST SUBQUERY",
+    "SEARCH parcela USING INDEX ix_parcela__paga_prazo_parcial (paga=? AND prazo<?)",
+    "UNION ALL",
+    "SEARCH parcela USING INDEX ix_parcela__paga_paga_em_parcial (paga=? AND paga_em>?)",
+    "SCAN pa",
+    "SEARCH ct USING INDEX sqlite_autoindex_contrato_1 (id=?)",
+    "SEARCH c USING COVERING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SCALAR SUBQUERY 10",
+    "SEARCH e USING INDEX ix_entregavel__entregue_em (entregue_em>? AND entregue_em<?)",
+    "SCALAR SUBQUERY 11",
+    "SEARCH e USING INDEX ix_entregavel__entregue_em (entregue_em>? AND entregue_em<?)",
+    "SCALAR SUBQUERY 12",
+    "SEARCH e USING INDEX ix_entregavel__entregue_em (entregue_em>? AND entregue_em<?)",
+    "SCALAR SUBQUERY 13",
+    "SEARCH h USING INDEX ix_evento_historico__momento (momento>? AND momento<?)",
+    "SCALAR SUBQUERY 14",
+    "SEARCH h USING INDEX ix_evento_historico__momento (momento>? AND momento<?)",
+    "SCALAR SUBQUERY 15",
+    "SEARCH e USING INDEX ix_execucao__resultado_inicio (resultado=? AND inicio>? AND inicio<?)",
+    "SEARCH a USING INDEX sqlite_autoindex_ator_1 (id=?)"
+   ]
+  },
+  {
+   "id": "P30",
+   "pergunta": "Todos os pontos em aberto, com o preparo, os vencidos primeiro",
+   "indices": [
+    "ix_ponto_ancoragem__estado_prazo_validacao",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_versao_modelo_processo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "SEARCH pt USING INDEX ix_ponto_ancoragem__estado_prazo_validacao (estado=?)",
+    "SEARCH p USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH c USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH vp USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mp USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  },
+  {
+   "id": "P31",
+   "pergunta": "Que processos ligados estão prontos para começar?",
+   "indices": [
+    "ix_evento_sistema__tipo_ordem",
+    "ix_ligacao_processo__tipo_processo_anterior_id_parcial",
+    "sqlite_autoindex_contato_1",
+    "sqlite_autoindex_modelo_processo_1",
+    "sqlite_autoindex_processo_aplicado_1",
+    "sqlite_autoindex_versao_modelo_processo_1"
+   ],
+   "varre": [],
+   "plano": [
+    "MATERIALIZE comeco",
+    "SEARCH evento_sistema USING INDEX ix_evento_sistema__tipo_ordem (tipo=?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "MATERIALIZE fim",
+    "SEARCH evento_sistema USING INDEX ix_evento_sistema__tipo_ordem (tipo=?)",
+    "USE TEMP B-TREE FOR GROUP BY",
+    "SEARCH l USING INDEX ix_ligacao_processo__tipo_processo_anterior_id_parcial (tipo=?)",
+    "SEARCH a USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH b USING INDEX sqlite_autoindex_processo_aplicado_1 (id=?)",
+    "SEARCH va USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mpa USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "SEARCH vb USING INDEX sqlite_autoindex_versao_modelo_processo_1 (id=?)",
+    "SEARCH mpb USING INDEX sqlite_autoindex_modelo_processo_1 (id=?)",
+    "SEARCH cb USING INDEX sqlite_autoindex_contato_1 (id=?)",
+    "SEARCH comeco USING AUTOMATIC COVERING INDEX (processo_id=?) LEFT-JOIN",
+    "SEARCH fim USING AUTOMATIC COVERING INDEX (processo_id=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ]
+  }
+ ]
+}

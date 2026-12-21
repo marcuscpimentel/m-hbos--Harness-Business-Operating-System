@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referência de UX · mHBOS</title>
+<meta name="claude:search" content="Documento de referência de interface do sistema mHBOS, em duas partes: o padrão visual validado e ideias de organização das telas tiradas de um vídeo de um time comercial. Página de leitura com capturas de tela ampliáveis, tabelas e perguntas para debater. Parecido com um guia de estilo ou um caderno de referências de design.">
+<style>
+/* VOICE: caderno de referência, calmo e claro
+   IDEA: a própria referência visual validada (D-011): fundo cinza-claro, cards brancos, azul de destaque
+   PICTURE: as capturas de tela, grandes e ampliáveis
+   COLOUR and TYPE: cinza #f5f5f4, branco, azul #2563eb; Inter
+   LAYOUT: coluna de leitura de 860px, navegação de seções numa linha que rola */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f4,#121417);--card:light-dark(#ffffff,#1b1e23);--ink:light-dark(#18181b,#e7e7ea);--mute:light-dark(#6b6b73,#a1a1aa);--line:light-dark(#e4e4e7,#2d3138);--blue:light-dark(#2563eb,#6b9bff);--chip:light-dark(#e8efff,#1e2a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.88em;background:var(--chip);padding:1px 5px;border-radius:6px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<style>
+header{background:var(--card);border-bottom:1px solid var(--line);padding:28px max(5vw,16px) 0}
+header .in{max-width:860px;margin:0 auto}
+header p{margin:4px 0 0;color:var(--mute);font-size:15px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.08;margin:0;text-wrap:balance}
+nav{display:flex;gap:6px;overflow-x:auto;padding:16px 0 14px;scrollbar-width:thin}
+nav a{flex:none;font-size:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card)}
+nav a.n4{color:var(--mute)}
+nav a:hover,nav a:focus-visible{background:var(--chip);border-color:var(--blue);outline:none}
+@media(min-width:900px){header{position:sticky;top:-80px;z-index:5}}
+</style>
+<header><div class="in"><h1>Referência de UX</h1><p>mHBOS · pacote 1.64 · gerado de <code>REFERENCIA_UX.md</code></p>
+<nav aria-label="Seções"><a class="n2" href="#parte-1-visual-validada-d-011">Parte 1</a><a class="n2" href="#parte-2-organizacao-das-telas-proposta-09-12-2026">Parte 2</a><a class="n4" href="#v-01-funil-em-colunas-datacrazy">V-01</a><a class="n4" href="#v-02-painel-lateral-do-negocio-datacrazy">V-02</a><a class="n4" href="#v-03-painel-de-indicadores-leavo">V-03</a><a class="n4" href="#v-04-lista-em-tabela-leavo">V-04</a><a class="n4" href="#v-05-conversas-em-tres-colunas-leavo">V-05</a><a class="n4" href="#v-06-agenda-com-abas-de-situacao-e-grupos-por-dia-leavo">V-06</a><a class="n4" href="#v-07-lista-de-reunioes-com-filtros-no-endereco-pulse">V-07</a><a class="n4" href="#v-08-detalhe-com-abas-e-painel-fixo-pulse">V-08</a><a class="n4" href="#v-09-inicio-pulse">V-09</a><a class="n4" href="#v-10-lista-e-detalhe-lado-a-lado-pulse">V-10</a><a class="n4" href="#v-11-analise-com-dicas-pulse">V-11</a><a class="n3" href="#padroes-que-se-repetem">Padrões que se repetem</a><a class="n3" href="#ideias-de-processo-vem-da-fala-nao-das-telas">Ideias de processo</a><a class="n3" href="#perguntas-para-debater-nada-registrado">Perguntas para debater</a></nav></div></header>
+<style>
+main{max-width:860px;margin:0 auto;padding:12px max(5vw,16px) 80px}
+h2{font-size:28px;line-height:1.15;margin:48px 0 12px;text-wrap:balance}
+h3{font-size:20px;margin:36px 0 8px}
+h4{font-size:18px;margin:0 0 8px;padding:18px 20px 0}
+h4+figure,h4~ul{margin-inline:20px}
+p,li{max-width:70ch}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:start;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--chip);font-weight:600}
+tr:last-child td{border-bottom:0}
+figure{margin:12px 0 16px}
+pre.codigo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.5}
+pre.codigo code{background:none;padding:0;font-size:inherit}
+td code{overflow-wrap:normal;white-space:nowrap}
+@media(max-width:600px){td code{white-space:normal;overflow-wrap:anywhere}}
+pre.mermaid{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center;overflow-x:auto}
+.zoom{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#000;cursor:zoom-in}
+.zoom:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.zoom img{display:block;width:100%;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.cartao{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:18px 0;padding-bottom:6px}
+.cartao>p{padding:0 20px}
+.cartao>ul{padding-inline-start:40px;margin-inline:0}
+</style>
+<main>
+<p>Este documento tem duas partes:</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Parte</th><th>O que define</th><th>Status</th></tr></thead><tbody><tr><td><strong>1. Visual</strong></td><td>A aparência do sistema: cores, cards, barra lateral, selos, respiro</td><td><strong>Validada</strong> · 07/12/2026 · D-011</td></tr><tr><td><strong>2. Organização das telas</strong></td><td>Onde ficam filtros, abas, botões e painéis, e como as listas se agrupam</td><td><strong>Proposta</strong> · 09/12/2026 · nada validado ainda</td></tr></tbody></table></div>
+<p><strong>Regra de convivência:</strong> a aparência segue sempre a parte 1. A parte 2 só traz ideias de organização. O tema escuro e o vermelho de destaque que aparecem nas imagens da parte 2 <strong>não</strong> entram no sistema.</p>
+<hr>
+<h2 id="parte-1-visual-validada-d-011">Parte 1 — Visual (validada, D-011)</h2>
+<p><strong>Fonte:</strong> interface de referência fornecida pelo usuário (<code>referencias/ux_referencia.png</code>).</p>
+<figure><button class="zoom" data-src="../referencias/ux_referencia.png" data-alt="Referência de UX" aria-label="Ampliar: Referência de UX"><img src="../referencias/ux_referencia.png" alt="Referência de UX" loading="lazy"></button><figcaption>Referência de UX · clique para ampliar</figcaption></figure>
+<h3 id="padroes-identificados-no-print">Padrões identificados no print</h3>
+<p><strong>Barra lateral fixa (à esquerda)</strong></p>
+<ul><li>Topo com a marca: avatar redondo, nome e um ponto verde de status.</li><li>Grupos que abrem e fecham, com seta.</li><li>Cada item tem ícone de contorno, nome e um contador alinhado à direita.</li><li>O item ativo aparece em formato de pílula, com borda e a seta "&gt;".</li></ul>
+<p><strong>Barra superior</strong></p>
+<ul><li>Busca global com o atalho <strong>Ctrl K</strong>.</li><li>Links rápidos à direita e alternância de modo claro/escuro (ícone de lua).</li></ul>
+<p><strong>Cabeçalho da página</strong></p>
+<ul><li>Ícone num círculo, título e subtítulo em cinza.</li><li>Ação principal à direita: botão azul em pílula, "+ Criar".</li></ul>
+<p><strong>Filtros e busca</strong></p>
+<ul><li>Chips em pílula, com o selecionado em azul-claro.</li><li>Campo de busca arredondado na largura toda.</li></ul>
+<p><strong>Listas agrupadas</strong></p>
+<ul><li>Título da seção com um resumo (por exemplo, "WS1 · 1 ativo").</li><li>Cards brancos, cantos bem arredondados, borda suave.</li><li>Cada linha tem título, subtítulo em cinza, selo de status (verde para "Ativo", cinza para "Inativo"), setas para reordenar e menu "⋯".</li><li>No rodapé do card: <strong>"Ver finalizados N &gt;"</strong>.</li></ul>
+<p><strong>Grade de cards de "Registros"</strong></p>
+<ul><li>Três colunas, cada card com ícone num círculo, título e contador.</li></ul>
+<p><strong>Visual geral</strong></p>
+<ul><li>Fundo cinza muito claro, cards brancos, paleta neutra com azul de destaque, fonte sem serifa e bastante respiro.</li></ul>
+<h3 id="correspondencia-com-regras-ja-aprovadas-do-mhbos">Correspondência com regras já aprovadas do mHBOS</h3>
+<ul><li>"Ver finalizados" atende à regra de que <strong>Projetos finalizados ficam em histórico, fora da visão operacional</strong>.</li><li>Os selos de status servem para os status do Projeto: Planejado, Em andamento, Pausado e Finalizado.</li><li>Os grupos da barra lateral servem para <strong>Geral / Gestão Interna / Serviços</strong> e para os grupos futuros (Comercial, CRM, Reuniões). O controle de custos saiu (D-041).</li><li>Busca e contadores servem às listas compactas aprovadas no Marco 01.</li></ul>
+<h3 id="pendente">Pendente</h3>
+<p>A extração detalhada de cores exatas, tipografia, espaçamentos e componentes, navegando pela interface de referência (Q-011).</p>
+<hr>
+<h2 id="parte-2-organizacao-das-telas-proposta-09-12-2026">Parte 2 — Organização das telas (proposta, 09/12/2026)</h2>
+<h3 id="de-onde-veio">De onde veio</h3>
+<ul><li><strong>Vídeo:</strong> "Como funciona o comercial de uma startup de IA" (YouTube, <code>jlxgJj-nqQM</code>, cerca de 10 minutos), baixado e enviado pelo usuário junto com a transcrição.</li><li><strong>Sistemas que aparecem:</strong> <strong>DataCrazy</strong> (CRM com funil de vendas), <strong>Leavo</strong> (agente de IA que prospecta, conversa no WhatsApp e agenda reuniões) e <strong>Pulse</strong> (reuniões gravadas, transcritas e analisadas pela IA).</li><li><strong>Trechos com tela:</strong> 1:11–1:47 (DataCrazy e Leavo), 5:39–6:15 (grupo de WhatsApp antes da reunião) e 7:17–8:45 (Pulse). O discador automático (3:21) e o painel de metas na TV (3:35) aparecem de longe e não dá para ler.</li><li><strong>Como as imagens foram tiradas:</strong> 490 quadros extraídos (um a cada 2 segundos e um a cada mudança de cena), escolhido o mais nítido de cada trecho e recortado o monitor. O vídeo foi gravado com celular apontado para a tela, em 720p, então as imagens saem tortas e um pouco borradas.</li><li><strong>Dados pessoais borrados:</strong> nomes de leads e clientes, e-mails, telefones, conversas e transcrições. A estrutura da tela continua visível.</li><li><strong>Imagens:</strong> <code>referencias/video_comercial/</code> (11 arquivos, de <code>v01</code> a <code>v11</code>).</li></ul>
+<h3 id="as-telas-uma-a-uma">As telas, uma a uma</h3>
+<p>Cada item diz o que a tela mostra, o que vale aproveitar e onde isso cabe no nosso sistema.</p>
+<h4 id="v-01-funil-em-colunas-datacrazy">V-01 · Funil em colunas (DataCrazy)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v01_funil_kanban.jpg" data-alt="Funil em colunas" aria-label="Ampliar: Funil em colunas"><img src="../referencias/video_comercial/v01_funil_kanban.jpg" alt="Funil em colunas" loading="lazy"></button><figcaption>Funil em colunas · clique para ampliar</figcaption></figure>
+<ul><li><strong>Coluna "Pipelines" à esquerda</strong>, com vários funis agrupados (Marketing/pré-qualificação, Comercial, Pós-venda) e o botão "+ Nova pipeline".</li><li><strong>Barra no topo:</strong> alternar a visão (colunas ou lista), busca, "Filtros" e "Ordenação".</li><li><strong>Os filtros ligados aparecem como chips</strong> logo abaixo do título: "Ordenação: mais recentes", "Atendente contém: Fulano", "Intervalo: último ano". Dá para ver de relance o que está filtrado.</li><li>Cada coluna mostra a etapa, <strong>quantos negócios</strong> tem e <strong>a soma dos valores</strong>.</li><li>O cartão mostra nome, produto, responsável, valor, data e etiquetas. No pé de cada coluna há "+ Novo negócio".</li></ul>
+<p><strong>Onde cabe:</strong> tela de Oportunidades do Comercial. O modelo já tem vários funis (Funil, Etapa do funil, Oportunidade). A soma por coluna vem de <code>valor_estimado</code>. Os chips são o padrão de filtros da D-038, só que visível.</p>
+<h4 id="v-02-painel-lateral-do-negocio-datacrazy">V-02 · Painel lateral do negócio (DataCrazy)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v02_negocio_painel_lateral.jpg" data-alt="Painel lateral do negócio" aria-label="Ampliar: Painel lateral do negócio"><img src="../referencias/video_comercial/v02_negocio_painel_lateral.jpg" alt="Painel lateral do negócio" loading="lazy"></button><figcaption>Painel lateral do negócio · clique para ampliar</figcaption></figure>
+<ul><li>Clicar no cartão <strong>abre um painel por cima do funil</strong>, sem sair da tela.</li><li><strong>Lado esquerdo do painel:</strong> a pessoa, as etiquetas com "+ Adicionar tags", métricas rápidas (ticket médio, total, último contato), notas e as abas Perfil, Endereço e Campos adicionais.</li><li><strong>Lado direito:</strong> abas Histórico, Atividades, Negócios, Arquivos, Atendimentos e Informações do negócio; três números no topo (número, valor total, data de criação); <strong>uma linha com as etapas e o tempo que o negócio ficou em cada uma</strong>; atividades agrupadas por dia, com marcação de feito.</li></ul>
+<p><strong>Onde cabe:</strong> ficha da oportunidade e do contato. O tempo em cada etapa <strong>sai do histórico</strong> (<code>historico_evento</code>) e não precisa de campo novo. "Campos adicionais" é o nosso <code>campos_extra</code>.</p>
+<h4 id="v-03-painel-de-indicadores-leavo">V-03 · Painel de indicadores (Leavo)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v03_painel_indicadores.jpg" data-alt="Painel de indicadores" aria-label="Ampliar: Painel de indicadores"><img src="../referencias/video_comercial/v03_painel_indicadores.jpg" alt="Painel de indicadores" loading="lazy"></button><figcaption>Painel de indicadores · clique para ampliar</figcaption></figure>
+<ul><li>No topo: período ("Este mês"), "Filtros avançados" e a frase "Comparação com período anterior".</li><li>Cartões com número grande e, embaixo, <strong>a variação em relação ao período anterior</strong> (para cima ou para baixo, em %).</li><li>Gráficos logo abaixo dos cartões.</li></ul>
+<p><strong>Onde cabe:</strong> tela inicial e o resumo da tela de Entregáveis, que já segue os filtros (D-038). A comparação com o período anterior é uma ideia nova (pergunta V-C).</p>
+<h4 id="v-04-lista-em-tabela-leavo">V-04 · Lista em tabela (Leavo)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v04_lista_tabela.jpg" data-alt="Lista em tabela" aria-label="Ampliar: Lista em tabela"><img src="../referencias/video_comercial/v04_lista_tabela.jpg" alt="Lista em tabela" loading="lazy"></button><figcaption>Lista em tabela · clique para ampliar</figcaption></figure>
+<ul><li><strong>Barra:</strong> busca, filtro de situação ("Todos os status"), "Filtrar por…", troca de visão ("Lista"), "Gerenciar" (colunas) e, à direita, o botão principal <strong>"+ Novo lead"</strong>.</li><li><strong>Colunas:</strong> caixa de seleção, nome, e-mail, telefone, etapa (selo colorido), etiquetas, situação do robô (ativa, pausada ou inativa, <strong>com o botão de pausar na própria linha</strong>), data de criação (ordenável) e o menu de ações "⋯".</li></ul>
+<p><strong>Onde cabe:</strong> listas de Contatos, Entregáveis e Tarefas. Seleção de vários itens para agir de uma vez, situação como selo e ação rápida na linha.</p>
+<h4 id="v-05-conversas-em-tres-colunas-leavo">V-05 · Conversas em três colunas (Leavo)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v05_conversas_tres_colunas.jpg" data-alt="Conversas em três colunas" aria-label="Ampliar: Conversas em três colunas"><img src="../referencias/video_comercial/v05_conversas_tres_colunas.jpg" alt="Conversas em três colunas" loading="lazy"></button><figcaption>Conversas em três colunas · clique para ampliar</figcaption></figure>
+<ul><li><strong>Filtros à esquerda</strong> (canal, departamento, status, etiquetas, cadência, contatos), <strong>lista no meio</strong> com busca e "+ Nova conversa", <strong>conversa à direita</strong>.</li><li>No topo da conversa, o <strong>interruptor "Pausar sessão"</strong>: a pessoa assume e o robô para de responder naquela conversa. Ao lado, "Limpar sessão".</li></ul>
+<p><strong>Onde cabe:</strong> o MVP não tem conversas. Mas a ideia do interruptor serve para a fila do Claude: na própria tarefa, um botão para passar de "IA" para "manual" (o campo <code>modo</code> da Tarefa já existe; é só deixá-lo à mão).</p>
+<h4 id="v-06-agenda-com-abas-de-situacao-e-grupos-por-dia-leavo">V-06 · Agenda com abas de situação e grupos por dia (Leavo)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v06_agenda_abas_por_dia.jpg" data-alt="Agenda com abas" aria-label="Ampliar: Agenda com abas"><img src="../referencias/video_comercial/v06_agenda_abas_por_dia.jpg" alt="Agenda com abas" loading="lazy"></button><figcaption>Agenda com abas · clique para ampliar</figcaption></figure>
+<ul><li><strong>Abas de situação:</strong> Próximos · Não confirmado · Anteriores · Cancelado · Todos.</li><li><strong>Itens agrupados por dia</strong> ("HOJE"). Cada item mostra horário, título, o link "Entrar na reunião", a pessoa, um <strong>selo de origem "Criado por IA"</strong> e o selo de situação ("Próximo").</li><li>Paginação simples no fim: "Anterior · 1/1 · Próximo".</li></ul>
+<p><strong>Onde cabe:</strong> Agenda (Compromisso). O selo de origem pode mostrar "criado pelo Claude", porque o histórico guarda quem criou. A situação do compromisso não existe hoje no modelo (pergunta V-A).</p>
+<h4 id="v-07-lista-de-reunioes-com-filtros-no-endereco-pulse">V-07 · Lista de reuniões com filtros no endereço (Pulse)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v07_lista_filtros_url.jpg" data-alt="Lista com filtros no endereço" aria-label="Ampliar: Lista com filtros no endereço"><img src="../referencias/video_comercial/v07_lista_filtros_url.jpg" alt="Lista com filtros no endereço" loading="lazy"></button><figcaption>Lista com filtros no endereço · clique para ampliar</figcaption></figure>
+<ul><li><strong>Barra numa linha só:</strong> busca → período rápido (Todas, Hoje, Semana, Mês) → "Intervalo" (datas) → "Pessoa" → situação (Todas, Agendadas, Realizadas, Não compareceu).</li><li><strong>Contador:</strong> "85 reuniões · página 1 de 9".</li><li><strong>Grupos por dia:</strong> Hoje, Ontem, 15 de maio de 2026.</li><li>Cada reunião mostra <strong>um resumo de duas linhas feito pela IA</strong>, data, hora e duração, e os participantes.</li><li><strong>O filtro fica no endereço da página</strong> (<code>/reunioes?status=ready</code>). Dá para guardar e reabrir a visão filtrada.</li></ul>
+<p><strong>Onde cabe:</strong> é exatamente o padrão já validado na D-038 (filtros na URL, atalhos que abrem a tela já filtrada). Serve de modelo para a tela de Entregáveis e para todas as listas.</p>
+<h4 id="v-08-detalhe-com-abas-e-painel-fixo-pulse">V-08 · Detalhe com abas e painel fixo (Pulse)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v08_detalhe_abas_painel.jpg" data-alt="Detalhe com abas e painel fixo" aria-label="Ampliar: Detalhe com abas e painel fixo"><img src="../referencias/video_comercial/v08_detalhe_abas_painel.jpg" alt="Detalhe com abas e painel fixo" loading="lazy"></button><figcaption>Detalhe com abas e painel fixo · clique para ampliar</figcaption></figure>
+<ul><li><strong>No topo:</strong> o caminho ("← Reuniões / nome da reunião"), título, data e duração, e os botões Copiar, Compartilhar e Exportar.</li><li><strong>Abas no meio:</strong> Resumo geral · Análise · Tarefas · Mapa mental.</li><li><strong>Painel fixo à direita:</strong> Transcrição (com busca e o tempo de cada fala) e "IA Insights".</li><li>A aba <strong>Resumo geral</strong> (vista no vídeo, sem imagem guardada porque cita nomes) tem três blocos: <strong>Resumo</strong>, <strong>Principais pontos</strong> e <strong>Decisões e próximos passos</strong>.</li><li>A aba <strong>Análise</strong> dá nota para a reunião em cada critério de um roteiro de vendas, com um comentário por critério.</li></ul>
+<p><strong>Onde cabe:</strong> tela da Reunião. Nossa reunião já tem ata, decisões e a sugestão do Claude (cujos itens viram tarefas). A mesma organização funciona: abas no meio (Ata, Decisões, Sugestão) e transcrição ao lado (pergunta V-B).</p>
+<h4 id="v-09-inicio-pulse">V-09 · Início (Pulse)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v09_inicio_resumo.jpg" data-alt="Início" aria-label="Ampliar: Início"><img src="../referencias/video_comercial/v09_inicio_resumo.jpg" alt="Início" loading="lazy"></button><figcaption>Início · clique para ampliar</figcaption></figure>
+<ul><li>Saudação, atalhos de período (Sempre, Hoje, Semana, Mês) e filtro por pessoa.</li><li>Quatro cartões: reuniões agendadas, realizadas, duração média e taxa de não comparecimento.</li><li>Gráfico por semana, com uma cor para cada situação.</li><li>Botão principal ("+ Nova reunião") fixo no canto superior direito, em todas as telas.</li></ul>
+<p><strong>Onde cabe:</strong> tela inicial. Os mesmos atalhos de período em todas as telas.</p>
+<h4 id="v-10-lista-e-detalhe-lado-a-lado-pulse">V-10 · Lista e detalhe lado a lado (Pulse)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v10_mestre_detalhe.jpg" data-alt="Lista e detalhe lado a lado" aria-label="Ampliar: Lista e detalhe lado a lado"><img src="../referencias/video_comercial/v10_mestre_detalhe.jpg" alt="Lista e detalhe lado a lado" loading="lazy"></button><figcaption>Lista e detalhe lado a lado · clique para ampliar</figcaption></figure>
+<ul><li><strong>Lista à esquerda, detalhe à direita</strong>, na mesma tela.</li><li><strong>Selos</strong> "padrão" (aplicado automaticamente) e "built-in" (veio com o sistema). Botão "Editar" no detalhe.</li><li>No topo, uma faixa de destaque que pode ser fechada (×).</li></ul>
+<p><strong>Onde cabe:</strong> cadastros de modelos: Modelos de processo, Modelos de tarefa, Skills, Ferramentas e Tipos de entregável. O selo "padrão" corresponde à versão padrão do modelo.</p>
+<h4 id="v-11-analise-com-dicas-pulse">V-11 · Análise com dicas (Pulse)</h4>
+<figure><button class="zoom" data-src="../referencias/video_comercial/v11_analise_com_dicas.jpg" data-alt="Análise com dicas" aria-label="Ampliar: Análise com dicas"><img src="../referencias/video_comercial/v11_analise_com_dicas.jpg" alt="Análise com dicas" loading="lazy"></button><figcaption>Análise com dicas · clique para ampliar</figcaption></figure>
+<ul><li>Gráficos e barras por pessoa (tempo falando, perguntas abertas, nota no roteiro).</li><li><strong>No pé, dicas com uma ação concreta:</strong> "o time fala em média 67% do tempo; antes de apresentar a solução, faça pelo menos 3 perguntas".</li></ul>
+<p><strong>Onde cabe:</strong> avisos do Claude e a medição: mostrar o número e, junto, o que fazer com ele.</p>
+<h3 id="padroes-que-se-repetem">Padrões que se repetem</h3>
+<ol><li><strong>Uma barra de filtros só, sempre na mesma ordem:</strong> busca → período rápido → intervalo de datas → pessoa → situação.</li><li><strong>Filtros ligados visíveis em chips</strong> e guardados no endereço da página (já é a D-038).</li><li><strong>Situação em abas</strong> ou em botões lado a lado, com contador.</li><li><strong>Listas agrupadas por dia</strong> (Hoje, Ontem, data).</li><li><strong>Botão principal "+ Novo …" sempre no canto superior direito.</strong></li><li><strong>Dois jeitos de abrir um item:</strong> painel por cima da lista, para consultas e ajustes rápidos (V-02), e página própria com abas e painel fixo, para itens grandes (V-08).</li><li><strong>Selos de situação</strong> (com cor) e <strong>selos de origem</strong> ("criado por IA").</li><li><strong>Indicadores com a comparação ao período anterior.</strong></li><li><strong>Ações na linha</strong> ("⋯") e seleção de vários itens.</li></ol>
+<h3 id="ideias-de-processo-vem-da-fala-nao-das-telas">Ideias de processo (vêm da fala, não das telas)</h3>
+<ul><li><strong>Grupo antes da reunião</strong> (4:28–6:15): depois de agendar, o time cria um grupo de WhatsApp com o lead e manda uma sequência de mensagens (imagem, áudio de quem vai conduzir, link para testar o produto) para diminuir o não comparecimento.</li><li><strong>Aviso quando a reunião acontece</strong> (9:02): a reunião realizada dispara um aviso com a transcrição, que inicia a sequência de follow-up.</li><li><strong>Resumo da reunião vira proposta</strong> (8:12): o resumo organizado ajuda a montar uma proposta mais clara.</li></ul>
+<p>No nosso modelo, isso seria: um Modelo de processo comercial de pré-reunião; o evento "reunião realizada" como gatilho de um processo de follow-up; e o caminho Reunião → Sugestão → Proposta, que já existe.</p>
+<h3 id="perguntas-para-debater-nada-registrado">Perguntas para debater (nada registrado)</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Id</th><th>Pergunta</th></tr></thead><tbody><tr><td>V-A</td><td><strong>Situação do compromisso.</strong> Hoje o Compromisso não tem situação. Incluir agendado, confirmado, realizado, não compareceu e cancelado? Isso permite medir o não comparecimento.</td></tr><tr><td>V-B</td><td><strong>Transcrição da reunião.</strong> A Reunião guarda a ata, mas não a transcrição. Guardar o texto, ou só o link do arquivo no Drive?</td></tr><tr><td>V-C</td><td><strong>Comparação com o período anterior</strong> nos resumos e no painel. Usar como padrão?</td></tr><tr><td>V-D</td><td><strong>Painel por cima ou página própria.</strong> Painel para itens rápidos (entregável, tarefa, oportunidade) e página com abas para itens grandes (cliente, projeto, contrato, reunião)?</td></tr><tr><td>V-E</td><td><strong>Visão em colunas para Entregáveis</strong> (previsto → em produção → pronto → entregue), além da lista e do calendário?</td></tr></tbody></table></div>
+</main>
+<style>
+#lupa{position:fixed;inset:0;background:rgb(0 0 0/.94);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#lupa.on{display:flex}
+#lupa img{max-width:100%;max-height:calc(100vh - 90px);border-radius:8px;background:#000}
+#lupa .bar{position:absolute;top:10px;right:12px;display:flex;gap:8px}
+#lupa button{min-width:44px;min-height:44px;border-radius:999px;border:1px solid #555;background:#222;color:#fff;font:15px Inter,system-ui,sans-serif;padding:0 14px;cursor:pointer}
+#lupa p{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:#ddd;font-size:14px;margin:0}
+</style>
+<div id="lupa" role="dialog" aria-modal="true" aria-label="Imagem ampliada">
+<div class="bar"><button id="ant" aria-label="Imagem anterior">‹</button><button id="prox" aria-label="Próxima imagem">›</button><button id="fechar">Fechar ✕</button></div>
+<img id="lupaimg" alt=""><p id="lupatxt"></p></div>
+<script>
+{
+  // Agrupa cada V-xx (h4 e o que vem até o próximo título) num cartão
+  for (const h of [...document.querySelectorAll('main h4')]) {
+    const c = document.createElement('section'); c.className = 'cartao';
+    h.before(c); let n = h;
+    while (n && !/^H[1-4]$/.test(n.tagName) || n === h) { const prox = n.nextElementSibling; c.append(n); n = prox; if (!n) break; }
+  }
+  const botoes = [...document.querySelectorAll('.zoom')];
+  const lupa = document.getElementById('lupa'), img = document.getElementById('lupaimg'), txt = document.getElementById('lupatxt');
+  let atual = 0, voltar = null;
+  const abrir = k => { atual = (k + botoes.length) % botoes.length; const b = botoes[atual];
+    img.src = b.dataset.src; img.alt = b.dataset.alt; txt.textContent = b.dataset.alt + ' · ' + (atual + 1) + ' de ' + botoes.length;
+    lupa.classList.add('on'); document.getElementById('fechar').focus(); };
+  const fechar = () => { lupa.classList.remove('on'); if (voltar) voltar.focus(); };
+  botoes.forEach((b, k) => b.addEventListener('click', () => { voltar = b; abrir(k); }));
+  document.getElementById('fechar').addEventListener('click', fechar);
+  document.getElementById('ant').addEventListener('click', () => abrir(atual - 1));
+  document.getElementById('prox').addEventListener('click', () => abrir(atual + 1));
+  lupa.addEventListener('click', e => { if (e.target === lupa) fechar(); });
+  document.addEventListener('keydown', e => { if (!lupa.classList.contains('on')) return;
+    if (e.key === 'Escape') fechar(); if (e.key === 'ArrowLeft') abrir(atual - 1); if (e.key === 'ArrowRight') abrir(atual + 1); });
+}
+</script>
+
+</body></html>

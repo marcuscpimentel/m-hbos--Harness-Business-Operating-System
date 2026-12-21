@@ -1,0 +1,16 @@
+{
+ "iguais": true,
+ "diferencas": [],
+ "contagem": {
+  "colunas": 930,
+  "chaves estrangeiras": 258,
+  "índices": 164,
+  "únicos": 48,
+  "únicos parciais": 44,
+  "regras CHECK": 205,
+  "tabelas": 70
+ },
+ "migracoes_aplicadas": [
+  "0000_inicial.sql"
+ ]
+}

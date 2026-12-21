@@ -1,0 +1,22 @@
+# Dependências (instaladas com npm ci)
+node_modules/
+
+# Temporários do Wrangler, do D1 local e do Python
+.wrangler/
+__pycache__/
+*.pyc
+
+# Gerados pesados, refeitos pelos scripts (modelo_fisico/volume.py)
+modelo_fisico/dados/volume.db
+modelo_fisico/dados/volume.sql
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Segredos: nunca versionar
+.env
+.env.*
+.dev.vars
