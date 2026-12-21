@@ -5,7 +5,9 @@
 //   3. o histórico: o antes e o depois só têm colunas da tabela do evento;
 //   4. os avisos do canal: os dados no formato do tipo (eventos.ts); e as regras entre colunas (regras.ts);
 //   5. exemplos errados de propósito: cada um tem de ser barrado;
-//   6. todo esquema vira JSON Schema (o que a API, o MCP e a entrada por JSON vão publicar).
+//   6. todo esquema vira JSON Schema (o que a API, o MCP e a entrada por JSON vão publicar);
+//   7. o catálogo de operações (etapa 3): as operações do protótipo, quem pode chamar, os erros do banco traduzidos (F-06),
+//      o que impede uma exclusão (L-08), a chave de repetição dos efeitos e chamadas erradas e certas de propósito.
 // Uso: node validar_prototipo.ts   ->  resultado_validacao.json
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -15,6 +17,10 @@ import * as Json from "./src/json.ts";
 import { AvisoCanal, colunasDoHistoricoForaDaTabela } from "./src/eventos.ts";
 import { AjusteCompleto, GatilhoEventoCompleto, RegraLembreteCompleta } from "./src/regras.ts";
 import { SequenciaProcesso, TestesPonto, VALOR_POR_OPERACAO } from "./src/processos.ts";
+import { ErroOperacao, OPERACOES_NOMEADAS } from "./src/operacoes.ts";
+import { OPERACOES_CADASTRO } from "./src/operacoes_cadastro.ts";
+import { OPERACOES, chaveDoEfeito, comoTratar, conferirChamada, conferirEfeito, pendenciasDaExclusao, traduzirErroDoBanco } from "./src/catalogo.ts";
+import { REGRAS_DO_BANCO } from "./src/entidades.ts";
 import {
   type ContextoProcesso, aplicarAjustes, conferirMudancaDeTarefa, conferirProcessoAplicado, conferirValoresParametros, conferirVersaoProcesso, conferirVersaoTarefa,
 } from "./src/conferir_processo.ts";
@@ -57,6 +63,19 @@ for (const [tabela, esquema] of Object.entries(TABELAS)) {
     }
   }
 }
+// 2b. listas abertas (D-058): o valor de uma coluna de lista está na lista das Configurações, quando a lista está lá
+// (é o que o núcleo confere; a ferramenta de IA, por exemplo, só vale se estiver em ferramentas_ia)
+const listaDaConfig = new Map((lidos.configuracao as any[]).map((c) => [c.chave, c.valor]));
+let listasConferidas = 0;
+for (const [tabela, cols] of Object.entries(colunas))
+  for (const c of (cols as any[]).filter((c) => c.tipo === "lista" && Array.isArray(listaDaConfig.get(c.lista))))
+    for (const reg of lidos[tabela] ?? []) {
+      const v = reg[c.nome];
+      if (v == null) continue;
+      listasConferidas++;
+      if (!(listaDaConfig.get(c.lista) as unknown[]).includes(v)) erros.push(`${tabela} ${reg.id}: ${c.nome} = ${v} não está na lista ${c.lista} das Configurações`);
+    }
+if (!listasConferidas) erros.push("listas: nenhum valor conferido contra as Configurações");
 // 3. histórico
 const historico: string[] = [];
 for (const e of lidos.evento_historico as any[]) {
@@ -286,7 +305,7 @@ const ERRADOS: [string, z.ZodType, unknown][] = [
   ["consumo com tokens negativos", Json.ConsumoExecucao, { tokens_entrada: -1 }],
   ["contexto com tipo que não existe", Json.ContextoTarefa, { tipo: "tudo" }],
   ["processo ligado com tipo de ligação que não existe", Json.ProcessosLigados, [{ modelo_processo_id: "mp_site", tipo: "fim_inicio" }]],
-  ["ferramenta de IA que não existe", TABELAS.execucao, { ...lidos.execucao[0], ferramenta: "chatgpt" }],
+  ["ferramenta de IA vazia", TABELAS.execucao, { ...lidos.execucao[0], ferramenta: "" }],
   ["modelo de IA dentro da ferramenta e prompt (agora é coluna própria)", Json.FerramentaPrompt, { ferramenta: "Figma", modelo: "modelo_forte" }],
   ["aviso de tarefa que falhou sem as tentativas", AvisoCanal, { ...avisoPagamento, tipo: "tarefa_falhou", dados: { processo_id: null, volta_como: "ia" } }],
 ];
@@ -325,6 +344,149 @@ for (const [nome, s] of [...Object.entries(TABELAS), ...Object.entries(Json.FORM
   try { z.toJSONSchema(s as z.ZodType, { unrepresentable: "throw" }); } catch (e) { semJsonSchema.push(`${nome}: ${(e as Error).message.slice(0, 120)}`); }
 }
 
+// 7. o catálogo de operações (etapa 3, CONTRATOS.md §7)
+const ops: string[] = [];          // problemas: devem ficar vazios
+const opsAchados: string[] = [];   // achados no protótipo, barrados pelo motivo certo
+// 7a. as operações que o protótipo usa: nos efeitos das tarefas e nos itens de sugestão
+const efeitosUsados = new Map<string, number>();
+for (const v of L.versao_modelo_tarefa) for (const ef of v.efeitos ?? []) efeitosUsados.set(ef.op, (efeitosUsados.get(ef.op) ?? 0) + 1);
+for (const v of L.versao_modelo_tarefa) (v.efeitos ?? []).forEach((ef: any, i: number) => ops.push(...conferirEfeito(ef, `${v.id} efeito ${i + 1}`)));
+// itens de sugestão do protótipo que o contrato deve barrar. Vazio desde a 1.70: a nota sem dono (C-102) saiu dos dados
+const ACHADOS_ESPERADOS: Record<string, string> = {};
+const sugestaoDe = new Map(L.sugestao.map((s) => [s.id, s]));
+const sugestoesUsadas = new Map<string, number>();
+for (const it of L.item_sugestao) {
+  const op = it.operacao.op, origem = sugestaoDe.get(it.sugestao_id)?.origem;
+  sugestoesUsadas.set(op, (sugestoesUsadas.get(op) ?? 0) + 1);
+  const porta = origem === "usuario" ? "json" : "mcp";
+  const t = comoTratar(op, porta);
+  if (t.trata === "barrada") { ops.push(`item ${it.id} (${op}, por ${porta}): ${t.erro.mensagem}`); continue; }
+  const e = conferirChamada(op, it.operacao.dados);
+  const esperado = ACHADOS_ESPERADOS[it.id];
+  if (esperado) { e && e.mensagem.includes(esperado) ? opsAchados.push(`item ${it.id} (${op}, ${it.estado}): ${e.mensagem}`) : ops.push(`item ${it.id}: devia ser barrado (${esperado})`); continue; }
+  if (e) ops.push(`item ${it.id} (${op}): ${e.mensagem}`);
+}
+// 7b. todo esquema de operação vira JSON Schema e todo erro de exemplo segue o formato
+let opsJsonSchema = 0;
+for (const [nome, op] of Object.entries(OPERACOES)) for (const [lado, s] of [["entrada", op.entrada], ["saída", op.saida]] as const) {
+  try { z.toJSONSchema(s, { unrepresentable: "throw" }); opsJsonSchema++; } catch (e) { ops.push(`${nome} (${lado}) não vira JSON Schema: ${(e as Error).message.slice(0, 100)}`); }
+}
+// 7c. F-06: toda regra com nome do banco tem frase, e o erro de verdade do SQLite vira a mensagem certa
+const migracao = readFileSync(AQUI + "../modelo_fisico/projeto/migrations/0000_inicial.sql", "utf8");
+const nomesNoBanco = new Set([...migracao.matchAll(/(?:CONSTRAINT|INDEX) ["`]?((?:ck|uq)_[a-z0-9_]+)["`]?/g)].map((m) => m[1]));
+for (const n of nomesNoBanco) if (!REGRAS_DO_BANCO[n]) ops.push(`regra do banco sem frase (F-06): ${n}`);
+const banco = new DatabaseSync(":memory:", { enableForeignKeyConstraints: false });
+banco.exec(migracao.replace(/--> statement-breakpoint/g, ""));  // o banco do D1, criado pela migração
+const cru = (tabela: string, id: string) => ({ ...(db.prepare(`SELECT * FROM ${tabela} WHERE id = ?`).get(id) as Record<string, unknown>) });
+const inserir = (tabela: string, reg: Record<string, unknown>) => {
+  const cols = Object.keys(reg);
+  banco.prepare(`INSERT INTO ${tabela} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")})`).run(...(cols.map((c) => reg[c]) as any[]));
+};
+const parcelaCru = cru("parcela", L.parcela.find((x) => x.contrato_id)!.id);
+const contatoCru = cru("contato", "ct_x");
+inserir("contato", contatoCru);
+const ERROS_DO_BANCO: [string, () => void, string][] = [
+  ["parcela marcada como paga sem a data", () => inserir("parcela", { ...parcelaCru, id: "p_t1", paga: 1, paga_em: null }), "ck_parcela__paga_tem_a_data_do_pagamento"],
+  ["parcela de proposta e de contrato ao mesmo tempo", () => inserir("parcela", { ...parcelaCru, id: "p_t2", proposta_id: "pr_1" }), "ck_parcela__exatamente_um_entre_proposta_e_contrato_a_8"],
+  ["contato sem nenhum identificador", () => inserir("contato", { ...contatoCru, id: "ct_t1", nome_pessoa: null, empresa: null, instagram: null, telefone: null, email: null }), "ck_contato__um_identificador_qualquer_d_031"],
+  ["tarefa com estado que não existe", () => inserir("tarefa", { ...cru("tarefa", L.tarefa[0].id), id: "t_t1", estado: "feita" }), "ck_tarefa__estado_valores"],
+  ["o mesmo e-mail em dois atores", () => { const a = cru("ator", L.ator.find((x) => x.email)!.id); inserir("ator", a); inserir("ator", { ...a, id: "at_t2", contato_id: null }); }, "uq_ator__email"],
+];
+const bancoTraduzidos: string[] = [];
+for (const [n, f, regra] of ERROS_DO_BANCO) {
+  try { f(); ops.push(`erro do banco que não aconteceu: ${n}`); } catch (e) {
+    const t = traduzirErroDoBanco((e as Error).message);
+    if (t?.regra !== regra) ops.push(`${n}: o banco disse "${(e as Error).message}", traduzido para ${t?.regra ?? "nada"}, esperado ${regra}`);
+    else bancoTraduzidos.push(`${n} → ${t.mensagem}`);
+  }
+}
+// 7d. L-08: o que impede excluir; as partes que compõem o registro não contam
+const pendX = pendenciasDaExclusao("contato", "ct_x", L);
+if (!pendX.some((p) => p.tabela === "contrato") || !pendX.some((p) => p.tabela === "processo_aplicado")) ops.push(`L-08: excluir a Clínica X devia mostrar contrato e processos abertos (veio: ${pendX.map((p) => p.tabela).join(", ")})`);
+const contatoSemNada = L.contato.find((c) => !pendenciasDaExclusao("contato", c.id, L).length);
+if (!contatoSemNada) ops.push("L-08: nenhum contato do protótipo pode ser excluído (devia haver ao menos um sem nada aberto)");
+const funilComOport = L.funil.find((f) => L.oportunidade.some((o) => o.funil_id === f.id && o.situacao === "aberta"));
+if (funilComOport && pendenciasDaExclusao("funil", funilComOport.id, L).some((p) => p.tabela === "etapa_funil")) ops.push("L-08: as etapas compõem o funil e não deviam bloquear a exclusão dele");
+// 7e. a chave de repetição: a tarefa refeita tem a mesma chave; itens diferentes, chaves diferentes; a mesma coisa com outra data, a mesma
+const k1 = chaveDoEfeito({ processo_id: "pa_agenda", tarefa_id: "t_a", apelido: "t1", posicao: 2, item: { entregavel_id: "eg_1", data: "2027-02-03" } });
+const k2 = chaveDoEfeito({ processo_id: "pa_agenda", tarefa_id: "t_a", apelido: "t1", posicao: 2, item: { entregavel_id: "eg_1", data: "2027-02-05" } });
+const k3 = chaveDoEfeito({ processo_id: "pa_agenda", tarefa_id: "t_a", apelido: "t1", posicao: 2, item: { entregavel_id: "eg_2", data: "2027-02-03" } });
+if (k1 !== k2 || k1 === k3) ops.push(`chave de repetição: ${k1} / ${k2} / ${k3}`);
+// 7f. chamadas erradas de propósito: cada uma barrada pelo motivo certo
+const barra = (nome: string, dados: unknown) => conferirChamada(nome, dados)?.mensagem ?? null;
+const barraPorta = (nome: string, porta: any) => { const r = comoTratar(nome, porta); return r.trata === "barrada" ? r.erro.mensagem : null; };
+const ef = (o: any) => conferirEfeito(o)[0] ?? null;
+const erroOk = (e: unknown) => ErroOperacao.safeParse(e).success ? null : "barrado";
+const CHAMADAS_ERRADAS: [string, () => string | null][] = [
+  ["operação que não existe", () => barra("apagar_tudo", {})],
+  ["campo a mais (digitado errado)", () => barra("criar_nota", { contato_id: "ct_x", texto: "x", txto: "y" })],
+  ["nota sem dono (A-8, C-102)", () => barra("criar_nota", { texto: "Dra. Ana aprova por áudio" })],
+  ["ler as credenciais de acesso pela leitura genérica (§12)", () => barra("listar_registros", { tabela: "credencial_acesso" })],
+  ["pedir mais de 100 registros de uma vez", () => barra("listar_registros", { tabela: "contato", limite: 500 })],
+  ["avisos do canal com cursor negativo", () => barra("listar_eventos", { desde: -1 })],
+  ["campo obrigatório faltando", () => barra("criar_compromisso", { inicio: "2027-01-21T10:00:00Z" })],
+  ["dinheiro em reais numa parcela", () => barra("criar_parcela", { contrato_id: "ctr_y", descricao: "Extra", valor: 250.5 })],
+  ["parcela de proposta e de contrato (A-8)", () => barra("criar_parcela", { contrato_id: "ctr_y", proposta_id: "pr_1", descricao: "Extra", valor: 1000 })],
+  ["coluna do sistema num cadastro (o estado do contrato)", () => barra("alterar_contrato", { id: "ctr_y", versao_registro: 1, estado: "finalizado" })],
+  ["alterar sem dizer a versão lida (L-06)", () => barra("alterar_contato", { id: "ct_x", empresa: "Clínica X Ltda" })],
+  ["alterar sem nenhuma coluna", () => barra("alterar_contato", { id: "ct_x", versao_registro: 3 })],
+  ["entregar resultado sem a ferramenta", () => barra("entregar_resultado", { tarefa_id: "t1", saidas: {}, modelo: "modelo_forte" })],
+  ["entregar resultado com a ferramenta vazia", () => barra("entregar_resultado", { tarefa_id: "t1", saidas: {}, ferramenta: "", modelo: "x" })],
+  ["preparo com a recomendação fora das opções", () => barra("preparar_ponto", { ponto_id: "p1", preparo: { resumo: "r", opcoes: [{ rotulo: "Aprovar", efeito: "e" }], recomendacao: "Reprovar", motivo: "m" } })],
+  ["deslocar o prazo da tarefa e do processo juntos", () => barra("alterar_prazo", { tarefa_id: "t1", processo_id: "pa_1", deslocar_dias: 2 })],
+  ["deslocar o prazo em zero dias", () => barra("alterar_prazo", { tarefa_id: "t1", deslocar_dias: 0 })],
+  ["ligar um processo a ele mesmo", () => barra("ligar_processos", { anterior_id: "pa_1", seguinte_id: "pa_1", tipo: "termino_inicio", folga_dias: 0 })],
+  ["negociação perdida sem o motivo", () => barra("fechar_oportunidade", { oportunidade_id: "op_1", resultado: "perdida" })],
+  ["parcela paga sem a data", () => barra("marcar_parcela_paga", { parcela_id: "p1", paga: true, versao_registro: 1 })],
+  ["reprovar sem escolher o que refazer", () => barra("reprovar_ponto", { ponto_id: "p1", motivo: "m", versao_registro: 1 })],
+  ["ajuste com operação que não existe", () => barra("ajustar_processo", { processo_id: "pa_1", ajustes: [{ operacao: "apagar", alvo: "t1", valor: null, justificativa: "x" }] })],
+  ["sugestão sem itens", () => barra("sugerir_alteracoes", { titulo: "Nada", itens: [] })],
+  ["o agente aprovando um ponto (Q-016)", () => barraPorta("aprovar_ponto", "mcp")],
+  ["o agente marcando uma parcela como paga", () => barraPorta("marcar_parcela_paga", "mcp")],
+  ["o agente mudando uma configuração (D-025)", () => barraPorta("alterar_configuracao", "mcp")],
+  ["um efeito chamando uma operação de rotina do sistema", () => barraPorta("fechar_mes", "efeito")],
+  ["efeito com uma operação que não pode ser efeito", () => ef({ op: "marcar_parcela_paga", dados: { parcela_id: "{{parcela}}", paga: true } })],
+  ["efeito que cria o contrato ao concluir, sem você aprovar antes", () => ef({ op: "criar_contrato_da_proposta", dados: { proposta_id: "{{proposta}}" } })],
+  ["efeito que cria uma parcela ao concluir (dinheiro só depois do ponto)", () => ef({ op: "criar_parcela", dados: { contrato_id: "{{contrato}}", descricao: "Extra", valor: 1000 } })],
+  ["o agente criando uma tarefa direto (itens dele só com a sua aprovação, D-050)", () => comoTratar("criar_tarefa_avulsa", "mcp").trata === "vira_sugestao" ? "vira sugestão" : null],
+  ["efeito com um dado que a operação não tem", () => ef({ op: "registrar_entrega", dados: { entregavel_id: "{{entregavel}}", link: "{{link_publicacao}}" } })],
+  ["efeito sem um dado obrigatório", () => ef({ op: "aplicar_processo", dados: { dono_id: "{{processo.dono_id}}" } })],
+  ["efeito com um valor fixo do tipo errado", () => ef({ op: "planejar_entregavel", dados: { entregavel_id: "{{item.entregavel_id}}", data_prevista: "amanhã" } })],
+  ["erro de edição cruzada sem a versão atual", () => erroOk({ codigo: "editado_por_outro", mensagem: "Isto mudou enquanto você editava" })],
+  ["erro de exclusão bloqueada sem dizer o que falta", () => erroOk({ codigo: "exclusao_bloqueada", mensagem: "Há coisas ligadas" })],
+];
+const chamadasErradasQuePassaram = CHAMADAS_ERRADAS.filter(([, f]) => !f()).map(([n]) => n);
+if (process.argv.includes("--motivos")) for (const [n, f] of CHAMADAS_ERRADAS) console.log(`  ${n} → ${f()}`);
+// 7g. chamadas certas que o protótipo não usa: cada uma aceita
+const aceita = (nome: string, dados: unknown) => conferirChamada(nome, dados)?.mensagem ?? null;
+const CHAMADAS_BOAS: [string, () => string | null][] = [
+  ["ler os avisos do canal a partir do nº 2", () => aceita("listar_eventos", { desde: 2 })],
+  ["ler um contato pela leitura genérica", () => aceita("obter_registro", { tabela: "contato", id: "ct_x" })],
+  ["entregar o resultado com ferramenta, modelo e consumo", () => aceita("entregar_resultado", { tarefa_id: "pa_post_agencia_0119_t2", saidas: { legenda: "Texto" },
+    ferramenta: "codex", modelo: "modelo_forte", consumo: { tokens_entrada: 1200, tokens_saida: 300 } })],
+  ["preparar um ponto", () => aceita("preparar_ponto", { ponto_id: "p1", preparo: { resumo: "Layout pronto", opcoes: [{ rotulo: "Aprovar", efeito: "Libera o manual" },
+    { rotulo: "Reprovar", efeito: "Volta para ajuste" }], recomendacao: "Aprovar", motivo: "Os dois itens estão atendidos" } })],
+  ["ligar dois processos, início com início", () => aceita("ligar_processos", { anterior_id: "pa_onb_x", seguinte_id: "pa_acessos_x", tipo: "inicio_inicio", folga_dias: 0 })],
+  ["reprovar escolhendo as tarefas para refazer", () => aceita("reprovar_ponto", { ponto_id: "p1", motivo: "Cores fora da identidade", refazer: ["t3"], versao_registro: 2 })],
+  ["criar um lead só com o @ do Instagram (D-031)", () => aceita("criar_contato", { instagram: "@clinicanova" })],
+  ["alterar só a empresa de um contato, dizendo a versão lida", () => aceita("alterar_contato", { id: "ct_x", versao_registro: 3, empresa: "Clínica X Ltda" })],
+  ["excluir um contato (a exclusão confere o que está aberto)", () => aceita("excluir_contato", { id: "ct_x", versao_registro: 3 })],
+  ["tirar uma etiqueta (tabela de ligação: as duas pontas)", () => aceita("excluir_contato_etiqueta", { contato_id: "ct_x", etiqueta: "parceiro" })],
+  ["parcela nova sem a ordem: vai para o fim", () => aceita("criar_parcela", { contrato_id: "ctr_y", descricao: "Extra", valor: 25000, prazo: "2027-03-10" })],
+  ["sugestão com uma parcela, colada por você", () => aceita("sugerir_alteracoes", { titulo: "Cobrar extra", itens: [{ op: "criar_parcela", dados: { contrato_id: "ctr_y", descricao: "Extra", valor: 25000 } }] })],
+  ["um Modelo de Processo novo pelo nome", () => aceita("publicar_versao_modelo_processo", { nome: "Atendimento de balcão", sequencia: versaoProcesso.get("mpv_post_1")!.sequencia })],
+  ["erro de exclusão bloqueada com o que falta", () => erroOk({ codigo: "exclusao_bloqueada", mensagem: "Clínica X tem 1 contrato vigente", pendencias: [{ tabela: "contrato", id: "ctr_x", titulo: "Identidade e site", situacao: "vigente" }] })],
+];
+const chamadasBoasBarradas = CHAMADAS_BOAS.map(([n, f]) => [n, f()] as const).filter(([, e]) => e).map(([n, e]) => `${n}: ${e}`);
+const operacoes = {
+  total: Object.keys(OPERACOES).length, nomeadas: Object.keys(OPERACOES_NOMEADAS).length, de_cadastro: Object.keys(OPERACOES_CADASTRO).length,
+  usadas_nos_efeitos: Object.fromEntries([...efeitosUsados].sort()), usadas_nas_sugestoes: Object.fromEntries([...sugestoesUsadas].sort()),
+  achados_no_prototipo: opsAchados, regras_do_banco: nomesNoBanco.size, erros_do_banco_traduzidos: bancoTraduzidos,
+  pendencias_excluir_clinica_x: pendX.map((p) => `${p.tabela} ${p.id} (${p.situacao})`),
+  chamadas_erradas: CHAMADAS_ERRADAS.length, chamadas_erradas_que_passaram: chamadasErradasQuePassaram,
+  chamadas_boas: CHAMADAS_BOAS.length, chamadas_boas_barradas: chamadasBoasBarradas, esquemas_em_json_schema: opsJsonSchema, problemas: ops,
+};
+
 const resultado = {
   tabelas: Object.keys(TABELAS).length, registros, registros_com_erro: erros.length, erros,
   json_conferidos: Object.values(jsonConferidos).reduce((a, b) => a + b, 0), formatos_conferidos: Object.keys(jsonConferidos).length,
@@ -336,17 +498,23 @@ const resultado = {
   ligacoes_erradas: LIGACOES_ERRADAS.length, ligacoes_erradas_que_passaram: ligacoesQuePassaram,
   ligacoes_boas: LIGACOES_BOAS.length, ligacoes_boas_barradas: ligacoesBoasBarradas,
   esquemas_em_json_schema: Object.keys(TABELAS).length + Object.keys(Json.FORMATOS).length + 1, sem_json_schema: semJsonSchema,
+  operacoes,
 };
 writeFileSync(AQUI + "resultado_validacao.json", JSON.stringify(resultado, null, 1));
 const ok = !erros.length && !historico.length && !canal.length && !passaramErrados.length && !barradosBons.length && !semJsonSchema.length
-  && !processos.length && !ligacoesQuePassaram.length && !ligacoesBoasBarradas.length;
+  && !processos.length && !ligacoesQuePassaram.length && !ligacoesBoasBarradas.length
+  && !ops.length && !chamadasErradasQuePassaram.length && !chamadasBoasBarradas.length;
 console.log(`${ok ? "PASSOU" : "FALHOU"} · ${registros} registros em ${resultado.tabelas} tabelas, ${erros.length} com erro · ` +
   `${resultado.json_conferidos} valores JSON conferidos em ${resultado.formatos_conferidos} formatos` +
   (Object.keys(jsonPendentes).length ? ` (${Object.values(jsonPendentes).reduce((a, b) => a + b, 0)} sem formato ainda)` : "") + " · " +
   `processos ${conferidosProcessos.versoes_de_tarefa} versões de tarefa, ${conferidosProcessos.versoes_de_processo} de processo e ${conferidosProcessos.processos_aplicados} aplicados, ${processos.length} erros, ${avisosProcessos.length} avisos · ` +
   `ligações erradas barradas ${LIGACOES_ERRADAS.length - ligacoesQuePassaram.length} de ${LIGACOES_ERRADAS.length} · certas aceitas ${LIGACOES_BOAS.length - ligacoesBoasBarradas.length} de ${LIGACOES_BOAS.length} · ` +
   `histórico ${historico.length} fora · canal ${resultado.avisos_do_canal} avisos, ${canal.length} com erro · errados barrados ${ERRADOS.length - passaramErrados.length} de ${ERRADOS.length} · bons aceitos ${BONS.length - barradosBons.length} de ${BONS.length} · ` +
-  `JSON Schema ${resultado.esquemas_em_json_schema - semJsonSchema.length} de ${resultado.esquemas_em_json_schema}`);
+  `JSON Schema ${resultado.esquemas_em_json_schema - semJsonSchema.length} de ${resultado.esquemas_em_json_schema} · ` +
+  `operações ${operacoes.total} (${operacoes.nomeadas} com nome, ${operacoes.de_cadastro} de cadastro), ${ops.length} problemas, ${opsAchados.length === 1 ? "1 achado" : opsAchados.length + " achados"} no protótipo · ` +
+  `erros do banco traduzidos ${bancoTraduzidos.length} de ${ERROS_DO_BANCO.length} · chamadas erradas barradas ${CHAMADAS_ERRADAS.length - chamadasErradasQuePassaram.length} de ${CHAMADAS_ERRADAS.length} · ` +
+  `certas aceitas ${CHAMADAS_BOAS.length - chamadasBoasBarradas.length} de ${CHAMADAS_BOAS.length}`);
 for (const x of [...erros.slice(0, 25), ...historico.slice(0, 10), ...canal, ...passaramErrados.map((n) => "passou e não devia: " + n), ...barradosBons.map((n) => "barrado e não devia: " + n), ...semJsonSchema,
-  ...processos.slice(0, 40), ...ligacoesQuePassaram.map((n) => "ligação errada que passou: " + n), ...ligacoesBoasBarradas.map((n) => "ligação certa barrada: " + n)]) console.log("   ", x);
+  ...processos.slice(0, 40), ...ligacoesQuePassaram.map((n) => "ligação errada que passou: " + n), ...ligacoesBoasBarradas.map((n) => "ligação certa barrada: " + n),
+  ...ops.slice(0, 40), ...chamadasErradasQuePassaram.map((n) => "chamada errada que passou: " + n), ...chamadasBoasBarradas.map((n) => "chamada certa barrada: " + n)]) console.log("   ", x);
 process.exit(ok ? 0 : 1);

@@ -41,7 +41,7 @@ def coluna(s, tabela):
         erros.append(f"{tabela}.{c['nome']}: tipo desconhecido {t}")
     c["ref"] = arg if t == "ref" else None
     c["valores"], c["enum_nome"], c["json"], c["lista"] = None, None, None, None
-    if t == "enum":
+    if t in ("enum", "catalogo"):
         if arg in ENUMS:
             c["enum_nome"], c["valores"] = arg, [v.strip() for v in ENUMS[arg][0].split(",")]
         else:
@@ -55,7 +55,7 @@ def coluna(s, tabela):
         if arg not in LISTAS:
             erros.append(f"{tabela}.{c['nome']}: lista das Configurações desconhecida: {arg}")
     p = c["padrao"]
-    if p is not None and t == "enum" and p.strip("'") not in c["valores"]:
+    if p is not None and t in ("enum", "catalogo") and p.strip("'") not in c["valores"]:
         erros.append(f"{tabela}.{c['nome']}: padrão {p} fora da lista")
     c["padrao_bruto"] = s
     return c
@@ -181,7 +181,7 @@ def checks_coluna(c, banco):
     """Regras de uma coluna só: lista fechada, booleano 0/1 e JSON válido. Devolve [(sufixo do nome, expressão)].
     Usado pelo esquema de teste (inline) e pelo esquema Drizzle da etapa 3 (com nome)."""
     out = []
-    if c["valores"]:
+    if c["valores"] and c["tipo"] == "enum":
         out.append(("valores", f"{c['nome']} IN ({', '.join(repr(v).replace(chr(34), chr(39)) for v in c['valores'])})"))
     if c["tipo"] == "booleano" and banco == "sqlite":
         out.append(("booleano", f"{c['nome']} IN (0, 1)"))
@@ -282,6 +282,8 @@ def tipo_legivel(c):
     t = c["tipo"]
     if t == "ref":
         return f"→ `{c['ref']}`"
+    if t == "catalogo":
+        return f"catálogo do código `{c['enum_nome']}` (sem regra no banco)"
     if t == "enum":
         return f"lista `{c['enum_nome']}`" if c["enum_nome"] else "um de: " + ", ".join(f"`{v}`" for v in c["valores"])
     if t == "json":
@@ -340,6 +342,10 @@ DECISOES_L = [
     ("L-25", "Contexto, modelo e tentativas por tarefa", "Na versão do Modelo de Tarefa: `contexto_padrao` (novo ou continua), `modelo_ia` (lista aberta `modelos_ia`) e `tentativas_ia` (padrão 1). Na tarefa em uso, os valores efetivos, mais `tentativas_ia_usadas`. Cada tarefa do Modelo de Processo pode mudar os três (na sequência) e um ajuste também.", "D-051 e D-054."),
     ("L-26", "Ferramenta, modelo e consumo da execução", "Na execução: `ferramenta` (`claude_code` ou `codex`, só quando foi o agente), `modelo` (coluna própria, que saiu de dentro de `ferramenta_e_prompt`) e `consumo` (opcional; nenhuma regra depende dele). A sessão virou `sessao_agente`, com a `ferramenta`. Quem escolhe a ferramenta de cada tarefa continua em aberto (Q-090).", "D-051 e D-052. Aprovado pelo usuário em 20/12/2026: \"eu quero já deixar preparado para usar tanto codex quanto claude code\"."),
     ("L-27", "Preparo do ponto", "Colunas `preparo` (resumo, opções, recomendação e motivo) e `preparado_em`, sempre juntas (CHECK). \"Vencido\" é derivado do prazo, sem coluna. O prazo de validação continua opcional.", "D-053."),
+    ("L-28", "O núcleo não aponta para as partes específicas", "Nenhuma coluna de uma tabela do núcleo aponta para Comercial, Contratos e pagamentos, Social media, Reuniões ou Área do cliente. "
+     "O lado do pacote do entregável foi para `entregavel_pacote`; o projeto e a rotina do pacote, para `item_comercial` (`projeto_id`, `rotina_id`); "
+     "a origem da tarefa avulsa, do compromisso, da nota e do link virou tabela e registro (`registro_origem_entidade`, `registro_origem_id`, como na L-14). "
+     "A ferramenta de IA e os canais de aviso são listas das Configurações (`ferramentas_ia`, `canais_aviso`); os tipos de aviso e os indicadores são catálogo do código, sem regra no banco.", "D-058."),
 ]
 
 

@@ -1,0 +1,61 @@
+{
+ "ok": true,
+ "problemas": [],
+ "refs_quebradas": [],
+ "api": {
+  "rotas": 173,
+  "por_metodo": {
+   "GET": 12,
+   "POST": 81,
+   "PATCH": 39,
+   "DELETE": 41
+  },
+  "operacoes_da_tela": 173,
+  "tamanho_bytes": 801401
+ },
+ "mcp": {
+  "ferramentas": 39,
+  "so_leem": 13,
+  "fazem_na_hora": 15,
+  "viram_sugestao": 10,
+  "de_apoio": 2,
+  "operacoes_que_o_agente_nao_faz": 29,
+  "cadastros_por_operar_cadastro": 118,
+  "tamanho_das_ferramentas_bytes": 213916,
+  "tamanho_se_fosse_uma_por_operacao_bytes": 439635
+ },
+ "canal": {
+  "avisos_no_prototipo": 11,
+  "vao_ao_agente": 5,
+  "por_tipo": {
+   "proposta_aceita": {
+    "avisos": 1,
+    "ao_agente": 0
+   },
+   "pagamento_confirmado": {
+    "avisos": 1,
+    "ao_agente": 0
+   },
+   "tarefa_pronta": {
+    "avisos": 3,
+    "ao_agente": 3
+   },
+   "ponto_aprovado": {
+    "avisos": 1,
+    "ao_agente": 1
+   },
+   "processo_iniciado": {
+    "avisos": 2,
+    "ao_agente": 0
+   },
+   "processo_concluido": {
+    "avisos": 1,
+    "ao_agente": 0
+   },
+   "tarefa_falhou": {
+    "avisos": 2,
+    "ao_agente": 1
+   }
+  }
+ }
+}

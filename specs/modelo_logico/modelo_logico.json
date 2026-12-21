@@ -70,13 +70,18 @@
    "TEXT",
    "text"
   ],
+  "catalogo": [
+   "Lista que cresce com o código (tipos de aviso, indicadores): o contrato confere, o banco não. Um valor novo não muda o banco (D-058)",
+   "TEXT",
+   "text"
+  ],
   "json": [
    "Documento JSON com esquema nomeado, validado pela aplicação (fase 2, contratos)",
    "TEXT (JSON)",
    "jsonb"
   ],
   "url": [
-   "Endereço web (link do Drive, Figma, site…)",
+   "Endereço web (link de uma pasta, de um arquivo, de um site…)",
    "TEXT",
    "text"
   ],
@@ -102,23 +107,23 @@
   ],
   "TipoEvento": [
    "tarefa_pronta, ponto_aguardando_validacao, ponto_aprovado, proposta_aceita, pagamento_confirmado, entregavel_ganhou_data, contrato_perto_do_fim, medicao_pronta_para_fechar, testes_esgotados, processo_iniciado, processo_concluido, tarefa_falhou, registro_criado, registro_alterado",
-   "Catálogo de eventos do sistema. Cresce com o código (fase 2, contratos). Os cinco últimos entraram em 20/12/2026 (D-049, D-054)"
+   "Catálogo de eventos do sistema. Cresce com o código, sem mudar o banco (D-058). Os cinco últimos entraram em 20/12/2026 (D-049, D-054)"
   ],
   "TipoLigacao": [
    "termino_inicio, inicio_inicio, termino_termino, inicio_termino",
    "Tipo de ligação entre dois processos, como no MS Project: B começa (ou termina) quando A termina (ou começa) (D-049)"
-  ],
-  "FerramentaIA": [
-   "claude_code, codex",
-   "A ferramenta de IA que o agente usou (D-051, D-052). Quem escolhe a ferramenta de cada tarefa está em aberto (Q-090)"
   ],
   "OrigemAcao": [
    "ui, mcp, cron, evento, reuniao, canal, portal",
    "Por onde a mudança entrou (§11)"
   ],
   "Indicador": [
-   "leads_novos, propostas_enviadas, negociacoes_ganhas, negociacoes_perdidas, valor_ganho_centavos, recebido_centavos, em_atraso_centavos, entregues, entregues_no_prazo, extras, tarefas_concluidas_voce, tarefas_concluidas_claude, falhas_claude",
-   "Catálogo do fechamento mensal (D-046). Cada indicador é uma função do núcleo; a definição de cada um está em prototipo_validacao/indicadores.py"
+   "leads_novos, propostas_enviadas, negociacoes_ganhas, negociacoes_perdidas, valor_ganho_centavos, recebido_centavos, em_atraso_centavos, entregues, entregues_no_prazo, extras, tarefas_concluidas_voce, tarefas_concluidas_agente, falhas_agente",
+   "Catálogo do fechamento mensal (D-046). Cada indicador é uma conta registrada no código; um indicador novo não muda o banco (D-058). A definição de cada um está em prototipo_validacao/indicadores.py"
+  ],
+  "RecorteIndicador": [
+   "total, funil, servico, contato",
+   "Por onde um indicador é separado. Cresce com o código, sem mudar o banco (D-058)"
   ]
  },
  "listas": {
@@ -126,11 +131,14 @@
   "motivos_extra": "Motivos de um entregável extra, mais \"Outro\" com texto livre — D-038",
   "redes": "Redes sociais das publicações (Instagram no MVP) — D-030",
   "origens_lead": "De onde veio o lead (indicação, Instagram…) — D-031",
-  "modelos_ia": "Os modelos de IA que uma tarefa pode pedir (mudam com o tempo) — D-051"
+  "modelos_ia": "Os modelos de IA que uma tarefa pode pedir (mudam com o tempo) — D-051",
+  "ferramentas_ia": "As ferramentas de IA que podem ser o agente (Claude Code, Codex…), cada uma com o seu conector; a escolhida é a ferramenta preferida — D-057, D-058",
+  "canais_aviso": "Os canais que recebem os avisos (Telegram, e-mail, WhatsApp, outro sistema por API), cada um ligado ou desligado — D-058"
  },
  "jsons": {
   "Registro": "O registro inteiro, coluna por coluna (antes e depois no histórico)",
   "Diferenca": "Só as colunas que mudaram: {coluna: [antes, depois]}",
+  "CanaisAviso": "Os canais de aviso de uma regra, da lista canais_aviso; vazio = todos os ligados (D-058)",
   "DadosEvento": "O mínimo para quem ouve o evento (ids e datas), sem dados pessoais",
   "EscopoCredencial": "O que a credencial pode fazer (ferramentas, cliente, proposta)",
   "ValorConfiguracao": "O valor de uma configuração, no tipo declarado por ela",
@@ -180,7 +188,7 @@
    "nome": "ator",
    "conceitual": "Ator",
    "bloco": "Fundação",
-   "descricao": "Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente.",
+   "descricao": "Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente.",
    "colunas": [
     "tipo: enum(pessoa, agente, sistema, cliente_externo) | Que tipo de ator é; agente = o agente de IA, Claude Code ou Codex (até a 1.65, claude; Q-091)",
     "nome: texto | Nome exibido",
@@ -742,8 +750,7 @@
     "antes: json(Registro)? | O registro antes (vazio na criação)",
     "depois: json(Registro)? | O registro depois (vazio na exclusão)",
     "diferenca: json(Diferenca)? | Só o que mudou",
-    "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança",
-    "reuniao_id: ref(reuniao)? | A reunião em que aconteceu",
+    "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião)",
     "execucao_id: ref(execucao)? | A execução de tarefa que a fez",
     "correlacao: texto? | Agrupa os eventos de uma mesma operação (um lote)"
    ],
@@ -959,30 +966,14 @@
      "arg": "sugestao",
      "padrao": null,
      "de": [],
-     "desc": "A sugestão que originou a mudança",
+     "desc": "A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião)",
      "opcional": true,
      "ref": "sugestao",
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "reuniao_id",
-     "tipo": "ref",
-     "arg": "reuniao",
-     "padrao": null,
-     "de": [],
-     "desc": "A reunião em que aconteceu",
-     "opcional": true,
-     "ref": "reuniao",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "reuniao_id: ref(reuniao)? | A reunião em que aconteceu",
+     "padrao_bruto": "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião)",
      "padrao_tabela": false
     },
     {
@@ -1023,10 +1014,10 @@
    "nome": "evento_sistema",
    "conceitual": "Evento do sistema",
    "bloco": "Fundação",
-   "descricao": "Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".",
+   "descricao": "Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".",
    "colunas": [
     "ordem: inteiro | Número crescente, sem buracos: o cursor de quem lê",
-    "tipo: enum(TipoEvento) | Que fato aconteceu",
+    "tipo: catalogo(TipoEvento) | Que fato aconteceu",
     "entidade: entidade <- coisa | Em que tabela",
     "entidade_id: id <- coisa_id | Em que registro",
     "dados: json(DadosEvento)? | O mínimo para quem ouve"
@@ -1092,7 +1083,7 @@
     },
     {
      "nome": "tipo",
-     "tipo": "enum",
+     "tipo": "catalogo",
      "arg": "TipoEvento",
      "padrao": null,
      "de": [],
@@ -1118,7 +1109,7 @@
      "enum_nome": "TipoEvento",
      "json": null,
      "lista": null,
-     "padrao_bruto": "tipo: enum(TipoEvento) | Que fato aconteceu",
+     "padrao_bruto": "tipo: catalogo(TipoEvento) | Que fato aconteceu",
      "padrao_tabela": false
     },
     {
@@ -1711,10 +1702,10 @@
    "nome": "sugestao",
    "conceitual": "Sugestão",
    "bloco": "Fundação",
-   "descricao": "Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).",
+   "descricao": "Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).",
    "colunas": [
     "autor_id: ref(ator) | Quem preparou",
-    "origem: enum(claude, reuniao, usuario) | De onde veio",
+    "origem: enum(agente, reuniao, usuario) | De onde veio (até a 1.72, claude)",
     "titulo: texto | Resumo",
     "estado: enum(pendente, aprovado, parcialmente_aprovado, rejeitado) = pendente | Situação (§6)",
     "decidida_em: data_hora? | Quando você decidiu"
@@ -1776,21 +1767,21 @@
     {
      "nome": "origem",
      "tipo": "enum",
-     "arg": "claude, reuniao, usuario",
+     "arg": "agente, reuniao, usuario",
      "padrao": null,
      "de": [],
-     "desc": "De onde veio",
+     "desc": "De onde veio (até a 1.72, claude)",
      "opcional": false,
      "ref": null,
      "valores": [
-      "claude",
+      "agente",
       "reuniao",
       "usuario"
      ],
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "origem: enum(claude, reuniao, usuario) | De onde veio",
+     "padrao_bruto": "origem: enum(agente, reuniao, usuario) | De onde veio (até a 1.72, claude)",
      "padrao_tabela": false
     },
     {
@@ -2234,7 +2225,7 @@
     "nome: texto | Nome exibido",
     "tipo: enum(antes_do_prazo, antes_do_compromisso, horario_fixo, atraso, prazo_em_risco, evento, sem_atividade, pontos_em_aberto) | Como dispara. Lista semanal = horário fixo com dia; ponto aguardando = evento; follow-up = dias sem atividade; pontos em aberto = todos, nos horários da varredura, os vencidos primeiro (D-053)",
     "parametros: json(ParametrosLembrete) | Antecedência, horário, a que se aplica",
-    "canal: enum(telegram, email) = telegram | Por onde avisa",
+    "canais: json(CanaisAviso)? | Só estes canais; vazio = todos os canais ligados (D-058)",
     "ativa: booleano = true | Desligada, não avisa"
    ],
    "tipo": "registro",
@@ -2320,22 +2311,19 @@
      "padrao_tabela": false
     },
     {
-     "nome": "canal",
-     "tipo": "enum",
-     "arg": "telegram, email",
-     "padrao": "telegram",
+     "nome": "canais",
+     "tipo": "json",
+     "arg": "CanaisAviso",
+     "padrao": null,
      "de": [],
-     "desc": "Por onde avisa",
-     "opcional": false,
+     "desc": "Só estes canais; vazio = todos os canais ligados (D-058)",
+     "opcional": true,
      "ref": null,
-     "valores": [
-      "telegram",
-      "email"
-     ],
+     "valores": null,
      "enum_nome": null,
-     "json": null,
+     "json": "CanaisAviso",
      "lista": null,
-     "padrao_bruto": "canal: enum(telegram, email) = telegram | Por onde avisa",
+     "padrao_bruto": "canais: json(CanaisAviso)? | Só estes canais; vazio = todos os canais ligados (D-058)",
      "padrao_tabela": false
     },
     {
@@ -2461,8 +2449,8 @@
     "regra_id: ref(regra_lembrete) | A regra que gerou",
     "entidade: entidade? <- coisa | Sobre que tabela; vazio em avisos gerais, como a agenda do dia",
     "entidade_id: id? <- coisa_id | Sobre que registro",
-    "canal: enum(telegram, email) | Por onde foi",
-    "chave_unica: texto | Regra + registro + ocasião: não repete",
+    "canal: lista(canais_aviso) | Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058)",
+    "chave_unica: texto | Regra + registro + ocasião + canal: não repete",
     "resumo: texto | O texto do aviso",
     "enviada_em: data_hora? | Quando saiu",
     "situacao_envio: enum(pendente, enviada, falhou) = pendente | Resultado do envio"
@@ -2559,21 +2547,18 @@
     },
     {
      "nome": "canal",
-     "tipo": "enum",
-     "arg": "telegram, email",
+     "tipo": "lista",
+     "arg": "canais_aviso",
      "padrao": null,
      "de": [],
-     "desc": "Por onde foi",
+     "desc": "Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058)",
      "opcional": false,
      "ref": null,
-     "valores": [
-      "telegram",
-      "email"
-     ],
+     "valores": null,
      "enum_nome": null,
      "json": null,
-     "lista": null,
-     "padrao_bruto": "canal: enum(telegram, email) | Por onde foi",
+     "lista": "canais_aviso",
+     "padrao_bruto": "canal: lista(canais_aviso) | Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058)",
      "padrao_tabela": false
     },
     {
@@ -2582,14 +2567,14 @@
      "arg": null,
      "padrao": null,
      "de": [],
-     "desc": "Regra + registro + ocasião: não repete",
+     "desc": "Regra + registro + ocasião + canal: não repete",
      "opcional": false,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "chave_unica: texto | Regra + registro + ocasião: não repete",
+     "padrao_bruto": "chave_unica: texto | Regra + registro + ocasião + canal: não repete",
      "padrao_tabela": false
     },
     {
@@ -2749,8 +2734,8 @@
    "descricao": "Um número estratégico de um mês fechado (D-046). Na data de fechamento, o sistema calcula os indicadores do mês anterior e grava aqui, uma linha por número; as análises de meses passados leem desta tabela. Pequena: dezenas de linhas por mês.",
    "colunas": [
     "periodo: periodo | O mês (AAAA-MM)",
-    "indicador: enum(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
-    "recorte: enum(total, funil, servico, contato) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
+    "indicador: catalogo(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
+    "recorte: catalogo(RecorteIndicador) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
     "recorte_id: id? | O funil, o serviço ou o cliente; vazio no total",
     "rotulo: texto? | Nome do recorte no dia do fechamento (ex.: Clínica Y), para a tabela se ler sozinha, inclusive numa ferramenta externa",
     "valor: inteiro | Quantidade, ou centavos nos indicadores de dinheiro"
@@ -2834,7 +2819,7 @@
     },
     {
      "nome": "indicador",
-     "tipo": "enum",
+     "tipo": "catalogo",
      "arg": "Indicador",
      "padrao": null,
      "de": [],
@@ -2853,19 +2838,19 @@
       "entregues_no_prazo",
       "extras",
       "tarefas_concluidas_voce",
-      "tarefas_concluidas_claude",
-      "falhas_claude"
+      "tarefas_concluidas_agente",
+      "falhas_agente"
      ],
      "enum_nome": "Indicador",
      "json": null,
      "lista": null,
-     "padrao_bruto": "indicador: enum(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
+     "padrao_bruto": "indicador: catalogo(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
      "padrao_tabela": false
     },
     {
      "nome": "recorte",
-     "tipo": "enum",
-     "arg": "total, funil, servico, contato",
+     "tipo": "catalogo",
+     "arg": "RecorteIndicador",
      "padrao": "total",
      "de": [],
      "desc": "O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
@@ -2877,10 +2862,10 @@
       "servico",
       "contato"
      ],
-     "enum_nome": null,
+     "enum_nome": "RecorteIndicador",
      "json": null,
      "lista": null,
-     "padrao_bruto": "recorte: enum(total, funil, servico, contato) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
+     "padrao_bruto": "recorte: catalogo(RecorteIndicador) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
      "padrao_tabela": false
     },
     {
@@ -3038,7 +3023,7 @@
     "tipo: enum(interno, externo) = externo | Interno é a empresa",
     "situacao: enum(lead, cliente, ex_cliente)? | Vazia no contato interno (A-11)",
     "nome_pessoa: texto? | Nome da pessoa",
-    "empresa: texto? | Nome da clínica ou empresa",
+    "empresa: texto? | Nome da empresa",
     "instagram: texto? | Perfil",
     "telefone: texto? | Telefone",
     "email: texto? | E-mail",
@@ -3166,14 +3151,14 @@
      "arg": null,
      "padrao": null,
      "de": [],
-     "desc": "Nome da clínica ou empresa",
+     "desc": "Nome da empresa",
      "opcional": true,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "empresa: texto? | Nome da clínica ou empresa",
+     "padrao_bruto": "empresa: texto? | Nome da empresa",
      "padrao_tabela": false
     },
     {
@@ -3469,7 +3454,7 @@
     "mensagem: texto_longo? | Mensagem principal",
     "tom_de_voz: texto_longo? | Tom de voz: fonte de dados dos processos",
     "identidade_visual_texto: texto_longo? | Identidade visual descrita em texto",
-    "identidade_visual_link: url? | Pasta da identidade no Drive",
+    "identidade_visual_link: url? | Pasta da identidade visual",
     "guia_de_marca_link: url? | Guia de marca"
    ],
    "tipo": "registro",
@@ -3608,14 +3593,14 @@
      "arg": null,
      "padrao": null,
      "de": [],
-     "desc": "Pasta da identidade no Drive",
+     "desc": "Pasta da identidade visual",
      "opcional": true,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "identidade_visual_link: url? | Pasta da identidade no Drive",
+     "padrao_bruto": "identidade_visual_link: url? | Pasta da identidade visual",
      "padrao_tabela": false
     },
     {
@@ -3735,13 +3720,12 @@
   {
    "nome": "servico",
    "conceitual": "Serviço",
-   "bloco": "Comercial",
-   "descricao": "O catálogo do que a empresa vende.",
+   "bloco": "Biblioteca: os moldes",
+   "descricao": "O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058).",
    "colunas": [
     "nome: texto | Nome",
     "descricao: texto_longo? | Descrição",
     "modelo_processo_id: ref(modelo_processo)? | Processo padrão do serviço",
-    "pagina_padrao_id: ref(modelo_pagina)? | Página padrão da proposta",
     "ativo: booleano = true | Fora do catálogo quando desativado"
    ],
    "tipo": "registro",
@@ -3823,22 +3807,6 @@
      "json": null,
      "lista": null,
      "padrao_bruto": "modelo_processo_id: ref(modelo_processo)? | Processo padrão do serviço",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "pagina_padrao_id",
-     "tipo": "ref",
-     "arg": "modelo_pagina",
-     "padrao": null,
-     "de": [],
-     "desc": "Página padrão da proposta",
-     "opcional": true,
-     "ref": "modelo_pagina",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "pagina_padrao_id: ref(modelo_pagina)? | Página padrão da proposta",
      "padrao_tabela": false
     },
     {
@@ -5148,7 +5116,9 @@
     "descricao: texto | O que é",
     "quantidade: decimal = 1 | Quantidade (informativa)",
     "valor: dinheiro | Valor total da linha",
-    "periodicidade: enum(Periodicidade)? | Só informativa, por exemplo \"por mês\" (Q-078)"
+    "periodicidade: enum(Periodicidade)? | Só informativa, por exemplo \"por mês\" (Q-078)",
+    "projeto_id: ref(projeto)? | O projeto que este item do contrato originou (A-1; até a 1.72, no projeto)",
+    "rotina_id: ref(rotina)? | A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina)"
    ],
    "tipo": "registro",
    "regras": [
@@ -5332,6 +5302,38 @@
      "json": null,
      "lista": null,
      "padrao_bruto": "periodicidade: enum(Periodicidade)? | Só informativa, por exemplo \"por mês\" (Q-078)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "projeto_id",
+     "tipo": "ref",
+     "arg": "projeto",
+     "padrao": null,
+     "de": [],
+     "desc": "O projeto que este item do contrato originou (A-1; até a 1.72, no projeto)",
+     "opcional": true,
+     "ref": "projeto",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "projeto_id: ref(projeto)? | O projeto que este item do contrato originou (A-1; até a 1.72, no projeto)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "rotina_id",
+     "tipo": "ref",
+     "arg": "rotina",
+     "padrao": null,
+     "de": [],
+     "desc": "A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina)",
+     "opcional": true,
+     "ref": "rotina",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "rotina_id: ref(rotina)? | A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina)",
      "padrao_tabela": false
     },
     {
@@ -7969,14 +7971,270 @@
    ]
   },
   {
+   "nome": "entregavel_pacote",
+   "conceitual": "Entregável do pacote",
+   "bloco": "Contratos e pagamentos",
+   "descricao": "O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058).",
+   "colunas": [
+    "entregavel_id: ref(entregavel) | O entregável",
+    "item_comercial_id: ref(item_comercial) | O pacote ou a entrega única",
+    "periodo: periodo? | O período do pacote",
+    "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
+    "motivo_extra: lista(motivos_extra)? | Por que é extra",
+    "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe"
+   ],
+   "tipo": "registro",
+   "regras": [
+    [
+     "extra tem motivo (R15)",
+     "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL"
+    ]
+   ],
+   "unicos": [
+    [
+     [
+      "entregavel_id"
+     ],
+     null,
+     "um complemento por entregável"
+    ]
+   ],
+   "indices": [
+    [
+     [
+      "item_comercial_id",
+      "periodo"
+     ],
+     "o pacote no período (P08, P22)"
+    ]
+   ],
+   "compoe": null,
+   "mapa": {},
+   "origem_conceitual": null,
+   "regras_nucleo": [],
+   "cols": [
+    {
+     "nome": "id",
+     "tipo": "id",
+     "arg": null,
+     "padrao": null,
+     "de": [],
+     "desc": "Identificador (UUIDv7)",
+     "opcional": false,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "id: id | Identificador (UUIDv7)",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "entregavel_id",
+     "tipo": "ref",
+     "arg": "entregavel",
+     "padrao": null,
+     "de": [],
+     "desc": "O entregável",
+     "opcional": false,
+     "ref": "entregavel",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "entregavel_id: ref(entregavel) | O entregável",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "item_comercial_id",
+     "tipo": "ref",
+     "arg": "item_comercial",
+     "padrao": null,
+     "de": [],
+     "desc": "O pacote ou a entrega única",
+     "opcional": false,
+     "ref": "item_comercial",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "item_comercial_id: ref(item_comercial) | O pacote ou a entrega única",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "periodo",
+     "tipo": "periodo",
+     "arg": null,
+     "padrao": null,
+     "de": [],
+     "desc": "O período do pacote",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "periodo: periodo? | O período do pacote",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "relacao_pacote",
+     "tipo": "enum",
+     "arg": "do_pacote, extra",
+     "padrao": null,
+     "de": [],
+     "desc": "Conta no pacote ou é extra",
+     "opcional": true,
+     "ref": null,
+     "valores": [
+      "do_pacote",
+      "extra"
+     ],
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "motivo_extra",
+     "tipo": "lista",
+     "arg": "motivos_extra",
+     "padrao": null,
+     "de": [],
+     "desc": "Por que é extra",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": "motivos_extra",
+     "padrao_bruto": "motivo_extra: lista(motivos_extra)? | Por que é extra",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "ajuste_origem_id",
+     "tipo": "ref",
+     "arg": "ajuste_medicao",
+     "padrao": null,
+     "de": [],
+     "desc": "Saldo passado adiante que o trouxe",
+     "opcional": true,
+     "ref": "ajuste_medicao",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "criado_em",
+     "tipo": "data_hora",
+     "arg": null,
+     "padrao": null,
+     "de": [],
+     "desc": "Quando foi criado",
+     "opcional": false,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "criado_em: data_hora | Quando foi criado",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "criado_por_id",
+     "tipo": "ref",
+     "arg": "ator",
+     "padrao": null,
+     "de": [],
+     "desc": "Quem criou",
+     "opcional": false,
+     "ref": "ator",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "criado_por_id: ref(ator) | Quem criou",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "alterado_em",
+     "tipo": "data_hora",
+     "arg": null,
+     "padrao": null,
+     "de": [],
+     "desc": "Última alteração",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "alterado_em: data_hora? | Última alteração",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "alterado_por_id",
+     "tipo": "ref",
+     "arg": "ator",
+     "padrao": null,
+     "de": [],
+     "desc": "Quem alterou por último",
+     "opcional": true,
+     "ref": "ator",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "alterado_por_id: ref(ator)? | Quem alterou por último",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "excluido_em",
+     "tipo": "data_hora",
+     "arg": null,
+     "padrao": null,
+     "de": [],
+     "desc": "Exclusão lógica: preenchido, o registro some das telas e das consultas",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "excluido_em: data_hora? | Exclusão lógica: preenchido, o registro some das telas e das consultas",
+     "padrao_tabela": true
+    },
+    {
+     "nome": "versao_registro",
+     "tipo": "inteiro",
+     "arg": null,
+     "padrao": "1",
+     "de": [],
+     "desc": "Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)",
+     "opcional": false,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "versao_registro: inteiro = 1 | Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)",
+     "padrao_tabela": true
+    }
+   ]
+  },
+  {
    "nome": "modelo_estrutura_pastas",
    "conceitual": "Modelo de estrutura de pastas",
    "bloco": "Contratos e pagamentos",
-   "descricao": "A árvore padrão de pastas que o sistema cria no Drive.",
+   "descricao": "A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058).",
    "colunas": [
     "nome: texto | Nome",
     "arvore: json(ArvorePastas) | As pastas",
-    "quando_criar: enum(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)"
+    "quando_criar: catalogo(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)"
    ],
    "tipo": "registro",
    "regras": [],
@@ -8045,7 +8303,7 @@
     },
     {
      "nome": "quando_criar",
-     "tipo": "enum",
+     "tipo": "catalogo",
      "arg": "TipoEvento",
      "padrao": null,
      "de": [],
@@ -8071,7 +8329,7 @@
      "enum_nome": "TipoEvento",
      "json": null,
      "lista": null,
-     "padrao_bruto": "quando_criar: enum(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)",
+     "padrao_bruto": "quando_criar: catalogo(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)",
      "padrao_tabela": false
     },
     {
@@ -8179,8 +8437,6 @@
    "descricao": "Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem projeto (D-037).",
    "colunas": [
     "contato_id: ref(contato) | O dono",
-    "contrato_id: ref(contrato)? | O contrato",
-    "item_comercial_id: ref(item_comercial)? | O item do contrato que o originou (A-1)",
     "servico_id: ref(servico)? | O serviço",
     "nome: texto | Nome",
     "descricao: texto_longo? | Descrição",
@@ -8235,38 +8491,6 @@
      "json": null,
      "lista": null,
      "padrao_bruto": "contato_id: ref(contato) | O dono",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "contrato_id",
-     "tipo": "ref",
-     "arg": "contrato",
-     "padrao": null,
-     "de": [],
-     "desc": "O contrato",
-     "opcional": true,
-     "ref": "contrato",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "contrato_id: ref(contrato)? | O contrato",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "item_comercial_id",
-     "tipo": "ref",
-     "arg": "item_comercial",
-     "padrao": null,
-     "de": [],
-     "desc": "O item do contrato que o originou (A-1)",
-     "opcional": true,
-     "ref": "item_comercial",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "item_comercial_id: ref(item_comercial)? | O item do contrato que o originou (A-1)",
      "padrao_tabela": false
     },
     {
@@ -8472,23 +8696,28 @@
    "nome": "link",
    "conceitual": "Link",
    "bloco": "Projetos e entregáveis",
-   "descricao": "Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.",
+   "descricao": "Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058).",
    "colunas": [
     "contato_id: ref(contato)? | Ou do contato…",
     "projeto_id: ref(projeto)? | …ou do projeto",
-    "tipo: enum(pasta_drive, figma, documento, outro) | Que link",
+    "tipo: enum(pasta, design, documento, outro) | Que link (até a 1.72, pasta_drive e figma)",
     "titulo: texto | Título",
     "descricao: texto? | Descrição",
     "endereco: url | O link",
-    "id_drive: texto? | Id do arquivo ou pasta no Drive",
+    "id_externo: texto? | Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive)",
     "principal: booleano = false | O link principal do tipo",
-    "modelo_pastas_id: ref(modelo_estrutura_pastas)? | Se a pasta foi criada por um modelo"
+    "registro_origem_entidade: entidade? <- registro_origem | O registro que o criou: tabela (por exemplo, um modelo de pastas)",
+    "registro_origem_id: id? <- registro_origem | O registro que o criou"
    ],
    "tipo": "registro",
    "regras": [
     [
      "exatamente um entre contato e projeto (A-8)",
      "(contato_id IS NULL) <> (projeto_id IS NULL)"
+    ],
+    [
+     "origem com tabela e registro juntos",
+     "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
     ]
    ],
    "unicos": [],
@@ -8549,22 +8778,22 @@
     {
      "nome": "tipo",
      "tipo": "enum",
-     "arg": "pasta_drive, figma, documento, outro",
+     "arg": "pasta, design, documento, outro",
      "padrao": null,
      "de": [],
-     "desc": "Que link",
+     "desc": "Que link (até a 1.72, pasta_drive e figma)",
      "opcional": false,
      "ref": null,
      "valores": [
-      "pasta_drive",
-      "figma",
+      "pasta",
+      "design",
       "documento",
       "outro"
      ],
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "tipo: enum(pasta_drive, figma, documento, outro) | Que link",
+     "padrao_bruto": "tipo: enum(pasta, design, documento, outro) | Que link (até a 1.72, pasta_drive e figma)",
      "padrao_tabela": false
     },
     {
@@ -8616,19 +8845,19 @@
      "padrao_tabela": false
     },
     {
-     "nome": "id_drive",
+     "nome": "id_externo",
      "tipo": "texto",
      "arg": null,
      "padrao": null,
      "de": [],
-     "desc": "Id do arquivo ou pasta no Drive",
+     "desc": "Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive)",
      "opcional": true,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "id_drive: texto? | Id do arquivo ou pasta no Drive",
+     "padrao_bruto": "id_externo: texto? | Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive)",
      "padrao_tabela": false
     },
     {
@@ -8648,19 +8877,39 @@
      "padrao_tabela": false
     },
     {
-     "nome": "modelo_pastas_id",
-     "tipo": "ref",
-     "arg": "modelo_estrutura_pastas",
+     "nome": "registro_origem_entidade",
+     "tipo": "entidade",
+     "arg": null,
      "padrao": null,
-     "de": [],
-     "desc": "Se a pasta foi criada por um modelo",
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "O registro que o criou: tabela (por exemplo, um modelo de pastas)",
      "opcional": true,
-     "ref": "modelo_estrutura_pastas",
+     "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "modelo_pastas_id: ref(modelo_estrutura_pastas)? | Se a pasta foi criada por um modelo",
+     "padrao_bruto": "registro_origem_entidade: entidade? <- registro_origem | O registro que o criou: tabela (por exemplo, um modelo de pastas)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "registro_origem_id",
+     "tipo": "id",
+     "arg": null,
+     "padrao": null,
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "O registro que o criou",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "registro_origem_id: id? <- registro_origem | O registro que o criou",
      "padrao_tabela": false
     },
     {
@@ -8773,10 +9022,15 @@
     "processo_id: ref(processo_aplicado)? | …ou um processo aplicado",
     "tipo: enum(anotacao, aprendizado) = anotacao | Aprendizado vira base de conhecimento",
     "texto: texto_longo | O conteúdo",
-    "reuniao_id: ref(reuniao)? | A reunião de onde saiu"
+    "registro_origem_entidade: entidade? <- registro_origem | De onde saiu: tabela (por exemplo, uma reunião)",
+    "registro_origem_id: id? <- registro_origem | De onde saiu"
    ],
    "tipo": "registro",
    "regras": [
+    [
+     "origem com tabela e registro juntos",
+     "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
+    ],
     [
      "exatamente um dono (A-8)",
      "(CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1"
@@ -8905,19 +9159,39 @@
      "padrao_tabela": false
     },
     {
-     "nome": "reuniao_id",
-     "tipo": "ref",
-     "arg": "reuniao",
+     "nome": "registro_origem_entidade",
+     "tipo": "entidade",
+     "arg": null,
      "padrao": null,
-     "de": [],
-     "desc": "A reunião de onde saiu",
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "De onde saiu: tabela (por exemplo, uma reunião)",
      "opcional": true,
-     "ref": "reuniao",
+     "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "reuniao_id: ref(reuniao)? | A reunião de onde saiu",
+     "padrao_bruto": "registro_origem_entidade: entidade? <- registro_origem | De onde saiu: tabela (por exemplo, uma reunião)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "registro_origem_id",
+     "tipo": "id",
+     "arg": null,
+     "padrao": null,
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "De onde saiu",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "registro_origem_id: id? <- registro_origem | De onde saiu",
      "padrao_tabela": false
     },
     {
@@ -9036,12 +9310,7 @@
     "data_prevista: data? | Vazia e pronto = reserva",
     "entregue_em: data_hora? | Quando foi entregue",
     "valido_ate: data? | Opcional: depois disso, a reserva vence",
-    "item_comercial_id: ref(item_comercial)? | O pacote ou a entrega única",
-    "periodo: periodo? | O período do pacote",
-    "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
-    "motivo_extra: lista(motivos_extra)? | Por que é extra",
-    "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe",
-    "ocorrencia_id: ref(ocorrencia)? | Criado pela rotina do pacote",
+    "ocorrencia_id: ref(ocorrencia)? | Criado por uma rotina",
     "processo_id: ref(processo_aplicado)? | O processo que o produz",
     "tarefa_id: ref(tarefa)? | A tarefa de que é saída",
     "ponto_id: ref(ponto_ancoragem)? | Onde é aprovado",
@@ -9050,14 +9319,6 @@
    ],
    "tipo": "registro",
    "regras": [
-    [
-     "extra tem motivo (R15)",
-     "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL"
-    ],
-    [
-     "relação com o pacote só com item",
-     "relacao_pacote IS NULL OR item_comercial_id IS NOT NULL"
-    ],
     [
      "entregue tem data",
      "situacao <> 'entregue' OR entregue_em IS NOT NULL"
@@ -9084,13 +9345,6 @@
       "entregue_em"
      ],
      "o que foi entregue no mês, de todos (indicadores, D-046)"
-    ],
-    [
-     [
-      "item_comercial_id",
-      "periodo"
-     ],
-     "o pacote no período (P08, P22)"
     ],
     [
      [
@@ -9332,102 +9586,19 @@
      "padrao_tabela": false
     },
     {
-     "nome": "item_comercial_id",
-     "tipo": "ref",
-     "arg": "item_comercial",
-     "padrao": null,
-     "de": [],
-     "desc": "O pacote ou a entrega única",
-     "opcional": true,
-     "ref": "item_comercial",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "item_comercial_id: ref(item_comercial)? | O pacote ou a entrega única",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "periodo",
-     "tipo": "periodo",
-     "arg": null,
-     "padrao": null,
-     "de": [],
-     "desc": "O período do pacote",
-     "opcional": true,
-     "ref": null,
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "periodo: periodo? | O período do pacote",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "relacao_pacote",
-     "tipo": "enum",
-     "arg": "do_pacote, extra",
-     "padrao": null,
-     "de": [],
-     "desc": "Conta no pacote ou é extra",
-     "opcional": true,
-     "ref": null,
-     "valores": [
-      "do_pacote",
-      "extra"
-     ],
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "motivo_extra",
-     "tipo": "lista",
-     "arg": "motivos_extra",
-     "padrao": null,
-     "de": [],
-     "desc": "Por que é extra",
-     "opcional": true,
-     "ref": null,
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": "motivos_extra",
-     "padrao_bruto": "motivo_extra: lista(motivos_extra)? | Por que é extra",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "ajuste_origem_id",
-     "tipo": "ref",
-     "arg": "ajuste_medicao",
-     "padrao": null,
-     "de": [],
-     "desc": "Saldo passado adiante que o trouxe",
-     "opcional": true,
-     "ref": "ajuste_medicao",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe",
-     "padrao_tabela": false
-    },
-    {
      "nome": "ocorrencia_id",
      "tipo": "ref",
      "arg": "ocorrencia",
      "padrao": null,
      "de": [],
-     "desc": "Criado pela rotina do pacote",
+     "desc": "Criado por uma rotina",
      "opcional": true,
      "ref": "ocorrencia",
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "ocorrencia_id: ref(ocorrencia)? | Criado pela rotina do pacote",
+     "padrao_bruto": "ocorrencia_id: ref(ocorrencia)? | Criado por uma rotina",
      "padrao_tabela": false
     },
     {
@@ -9617,7 +9788,6 @@
     "nome: texto | Nome",
     "descricao: texto? | Descrição",
     "servico_padrao_id: ref(servico)? | Serviço mais comum",
-    "vai_para_rede: booleano = false | Ganha o complemento de publicação",
     "ativo: booleano = true | Desativado, sai das listas"
    ],
    "tipo": "registro",
@@ -9699,22 +9869,6 @@
      "json": null,
      "lista": null,
      "padrao_bruto": "servico_padrao_id: ref(servico)? | Serviço mais comum",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "vai_para_rede",
-     "tipo": "booleano",
-     "arg": null,
-     "padrao": "false",
-     "de": [],
-     "desc": "Ganha o complemento de publicação",
-     "opcional": false,
-     "ref": null,
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "vai_para_rede: booleano = false | Ganha o complemento de publicação",
      "padrao_tabela": false
     },
     {
@@ -10038,7 +10192,7 @@
     "criterios_qualidade: json(Criterios)? | Critérios",
     "duracao_padrao: inteiro? | Dias",
     "modo_padrao: enum(manual, ia) = manual | Modo ao aplicar (D-029)",
-    "apta_para_ia: booleano = false | Pode ir para a fila do Claude",
+    "apta_para_ia: booleano = false | Pode ir para a fila do agente",
     "usa_skills: booleano = true | Usa as Skills (D-032)",
     "efeitos: json(EfeitosTarefa)? | Mudanças ao concluir (D-024)",
     "contexto_padrao: enum(novo, continua) = novo | Sessão limpa ou continuação da tarefa anterior (D-051)",
@@ -10239,14 +10393,14 @@
      "arg": null,
      "padrao": "false",
      "de": [],
-     "desc": "Pode ir para a fila do Claude",
+     "desc": "Pode ir para a fila do agente",
      "opcional": false,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "apta_para_ia: booleano = false | Pode ir para a fila do Claude",
+     "padrao_bruto": "apta_para_ia: booleano = false | Pode ir para a fila do agente",
      "padrao_tabela": false
     },
     {
@@ -10407,7 +10561,8 @@
     "nome: texto | Nome",
     "descricao: texto_longo? | Descrição",
     "situacao: enum(ativo, arquivado) = ativo | Situação",
-    "versao_atual: inteiro = 1 | A versão atual: a única usada ao aplicar (Q-088)"
+    "versao_atual: inteiro = 1 | A versão atual: a única usada ao aplicar (Q-088)",
+    "area_id: ref(area_interna)? | O setor a que o processo pertence (D-058)"
    ],
    "tipo": "registro",
    "regras": [],
@@ -10507,6 +10662,22 @@
      "json": null,
      "lista": null,
      "padrao_bruto": "versao_atual: inteiro = 1 | A versão atual: a única usada ao aplicar (Q-088)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "area_id",
+     "tipo": "ref",
+     "arg": "area_interna",
+     "padrao": null,
+     "de": [],
+     "desc": "O setor a que o processo pertence (D-058)",
+     "opcional": true,
+     "ref": "area_interna",
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "area_id: ref(area_interna)? | O setor a que o processo pertence (D-058)",
      "padrao_tabela": false
     },
     {
@@ -11813,7 +11984,7 @@
    "nome": "area_interna",
    "conceitual": "Área interna",
    "bloco": "Biblioteca: os moldes",
-   "descricao": "Marketing, Comercial, Administrativo…",
+   "descricao": "Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058).",
    "colunas": [
     "nome: texto | Nome",
     "ativa: booleano = true | Desativada, sai das listas"
@@ -11987,7 +12158,7 @@
    "bloco": "Biblioteca: os moldes",
    "descricao": "A regra \"quando acontecer X, aplique o processo Y\" (D-024).",
    "colunas": [
-    "tipo_evento: enum(TipoEvento) | O evento ouvido",
+    "tipo_evento: catalogo(TipoEvento) | O evento ouvido",
     "filtro: json(FiltroGatilho)? | Condições",
     "modelo_processo_id: ref(modelo_processo) | O processo aplicado",
     "preenchimento: json(PreenchimentoGatilho) | Dono, projeto, parâmetros e âncora",
@@ -12028,7 +12199,7 @@
     },
     {
      "nome": "tipo_evento",
-     "tipo": "enum",
+     "tipo": "catalogo",
      "arg": "TipoEvento",
      "padrao": null,
      "de": [],
@@ -12054,7 +12225,7 @@
      "enum_nome": "TipoEvento",
      "json": null,
      "lista": null,
-     "padrao_bruto": "tipo_evento: enum(TipoEvento) | O evento ouvido",
+     "padrao_bruto": "tipo_evento: catalogo(TipoEvento) | O evento ouvido",
      "padrao_tabela": false
     },
     {
@@ -13091,8 +13262,9 @@
     "processo_id: ref(processo_aplicado)? | O processo; vazio na avulsa",
     "dono_id: ref(contato)? | Na avulsa: o dono",
     "projeto_id: ref(projeto)? | Projeto",
-    "oportunidade_id: ref(oportunidade)? | Follow-up de uma negociação",
-    "area_id: ref(area_interna)? | Área (avulsa da empresa)",
+    "registro_origem_entidade: entidade? <- registro_origem | De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação)",
+    "registro_origem_id: id? <- registro_origem | De onde veio a avulsa",
+    "area_id: ref(area_interna)? | Setor (avulsa da empresa)",
     "versao_modelo_id: ref(versao_modelo_tarefa) | O molde",
     "apelido: texto? | No processo: t1, t2…",
     "posicao: inteiro? | No processo: a ordem",
@@ -13106,7 +13278,7 @@
     "entradas_resolvidas: json(ValoresEntradas)? | Entradas já resolvidas",
     "saidas: json(ValoresSaidas)? | Saídas",
     "entrada_faltando: json(EntradaFaltando)? | O que falta (aguardando_entrada)",
-    "reservada_por_id: ref(ator)? | Quem reservou (fila do Claude)",
+    "reservada_por_id: ref(ator)? | Quem reservou (fila do agente)",
     "reservada_ate: data_hora? | Até quando vale a reserva",
     "usa_skills: booleano = true | Usa as Skills (D-032)",
     "contexto: json(ContextoTarefa)? | O contexto efetivo; vazio = novo, sem tarefas incluídas (D-051)",
@@ -13146,6 +13318,10 @@
     [
      "tentativas usadas não negativas",
      "tentativas_ia_usadas >= 0"
+    ],
+    [
+     "origem com tabela e registro juntos",
+     "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
     ]
    ],
    "unicos": [
@@ -13166,7 +13342,7 @@
       "prioridade",
       "prazo"
      ],
-     "a fila do Claude (P02)"
+     "a fila do agente (P02)"
     ],
     [
      [
@@ -13194,7 +13370,7 @@
    "mapa": {},
    "origem_conceitual": null,
    "regras_nucleo": [
-    "Tarefa do Claude em andamento está sempre reservada (R14).",
+    "Tarefa do agente em andamento está sempre reservada (R14).",
     "Na avulsa, o tipo de prazo vem do dono: cliente = rígido, empresa = flexível (A-9).",
     "Falha da IA: soma 1 em tentativas_ia_usadas; enquanto for menor que tentativas_ia, a tarefa volta para a fila em modo IA; depois, segue em modo manual (D-054)."
    ],
@@ -13264,19 +13440,39 @@
      "padrao_tabela": false
     },
     {
-     "nome": "oportunidade_id",
-     "tipo": "ref",
-     "arg": "oportunidade",
+     "nome": "registro_origem_entidade",
+     "tipo": "entidade",
+     "arg": null,
      "padrao": null,
-     "de": [],
-     "desc": "Follow-up de uma negociação",
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação)",
      "opcional": true,
-     "ref": "oportunidade",
+     "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "oportunidade_id: ref(oportunidade)? | Follow-up de uma negociação",
+     "padrao_bruto": "registro_origem_entidade: entidade? <- registro_origem | De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "registro_origem_id",
+     "tipo": "id",
+     "arg": null,
+     "padrao": null,
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "De onde veio a avulsa",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "registro_origem_id: id? <- registro_origem | De onde veio a avulsa",
      "padrao_tabela": false
     },
     {
@@ -13285,14 +13481,14 @@
      "arg": "area_interna",
      "padrao": null,
      "de": [],
-     "desc": "Área (avulsa da empresa)",
+     "desc": "Setor (avulsa da empresa)",
      "opcional": true,
      "ref": "area_interna",
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "area_id: ref(area_interna)? | Área (avulsa da empresa)",
+     "padrao_bruto": "area_id: ref(area_interna)? | Setor (avulsa da empresa)",
      "padrao_tabela": false
     },
     {
@@ -13520,14 +13716,14 @@
      "arg": "ator",
      "padrao": null,
      "de": [],
-     "desc": "Quem reservou (fila do Claude)",
+     "desc": "Quem reservou (fila do agente)",
      "opcional": true,
      "ref": "ator",
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "reservada_por_id: ref(ator)? | Quem reservou (fila do Claude)",
+     "padrao_bruto": "reservada_por_id: ref(ator)? | Quem reservou (fila do agente)",
      "padrao_tabela": false
     },
     {
@@ -14447,7 +14643,7 @@
    "nome": "execucao",
    "conceitual": "Execução",
    "bloco": "Execução: os processos em uso",
-   "descricao": "Cada vez que alguém trabalha numa tarefa, você ou o Claude.",
+   "descricao": "Cada vez que alguém trabalha numa tarefa, você ou o agente.",
    "colunas": [
     "tarefa_id: ref(tarefa) | A tarefa",
     "ator_id: ref(ator) | Quem executou",
@@ -14457,7 +14653,7 @@
     "resultado: enum(entregue, falhou, interrompida)? | Vazio enquanto em curso",
     "entradas_usadas: json(ValoresEntradas)? | Entradas usadas",
     "saidas: json(ValoresSaidas)? | Saídas",
-    "ferramenta: enum(FerramentaIA)? | Só quando foi o agente: a ferramenta de IA (D-051, D-052)",
+    "ferramenta: lista(ferramentas_ia)? | Só quando foi o agente: a ferramenta de IA (D-051, D-058)",
     "modelo: texto? | O modelo de IA usado, como a ferramenta informou (D-051)",
     "consumo: json(ConsumoExecucao)? | O que a ferramenta informou de uso; opcional (D-051)",
     "ferramenta_e_prompt: json(FerramentaPrompt)? | Ferramenta do passo e prompt usados",
@@ -14492,7 +14688,7 @@
       "resultado",
       "inicio"
      ],
-     "onde o Claude falhou (P15)"
+     "onde o agente falhou (P15)"
     ]
    ],
    "compoe": null,
@@ -14650,21 +14846,18 @@
     },
     {
      "nome": "ferramenta",
-     "tipo": "enum",
-     "arg": "FerramentaIA",
+     "tipo": "lista",
+     "arg": "ferramentas_ia",
      "padrao": null,
      "de": [],
-     "desc": "Só quando foi o agente: a ferramenta de IA (D-051, D-052)",
+     "desc": "Só quando foi o agente: a ferramenta de IA (D-051, D-058)",
      "opcional": true,
      "ref": null,
-     "valores": [
-      "claude_code",
-      "codex"
-     ],
-     "enum_nome": "FerramentaIA",
+     "valores": null,
+     "enum_nome": null,
      "json": null,
-     "lista": null,
-     "padrao_bruto": "ferramenta: enum(FerramentaIA)? | Só quando foi o agente: a ferramenta de IA (D-051, D-052)",
+     "lista": "ferramentas_ia",
+     "padrao_bruto": "ferramenta: lista(ferramentas_ia)? | Só quando foi o agente: a ferramenta de IA (D-051, D-058)",
      "padrao_tabela": false
     },
     {
@@ -15019,8 +15212,8 @@
    "descricao": "Um período de trabalho do agente na fila (até a versão 1.64, sessao_claude).",
    "colunas": [
     "ator_id: ref(ator) | O agente",
-    "ferramenta: enum(FerramentaIA) = claude_code | A ferramenta de IA da sessão (D-052)",
-    "acionada_por: enum(canal, telegram, botao, rotina) | O que acordou a sessão",
+    "ferramenta: lista(ferramentas_ia) | A ferramenta de IA da sessão (D-057, D-058)",
+    "acionada_por: enum(aviso, mensagem, botao, rotina) | O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058)",
     "inicio: data_hora | Início",
     "fim: data_hora? | Fim",
     "tarefas_feitas: inteiro = 0 | Quantas tarefas",
@@ -15076,42 +15269,39 @@
     },
     {
      "nome": "ferramenta",
-     "tipo": "enum",
-     "arg": "FerramentaIA",
-     "padrao": "claude_code",
+     "tipo": "lista",
+     "arg": "ferramentas_ia",
+     "padrao": null,
      "de": [],
-     "desc": "A ferramenta de IA da sessão (D-052)",
+     "desc": "A ferramenta de IA da sessão (D-057, D-058)",
      "opcional": false,
      "ref": null,
-     "valores": [
-      "claude_code",
-      "codex"
-     ],
-     "enum_nome": "FerramentaIA",
+     "valores": null,
+     "enum_nome": null,
      "json": null,
-     "lista": null,
-     "padrao_bruto": "ferramenta: enum(FerramentaIA) = claude_code | A ferramenta de IA da sessão (D-052)",
+     "lista": "ferramentas_ia",
+     "padrao_bruto": "ferramenta: lista(ferramentas_ia) | A ferramenta de IA da sessão (D-057, D-058)",
      "padrao_tabela": false
     },
     {
      "nome": "acionada_por",
      "tipo": "enum",
-     "arg": "canal, telegram, botao, rotina",
+     "arg": "aviso, mensagem, botao, rotina",
      "padrao": null,
      "de": [],
-     "desc": "O que acordou a sessão",
+     "desc": "O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058)",
      "opcional": false,
      "ref": null,
      "valores": [
-      "canal",
-      "telegram",
+      "aviso",
+      "mensagem",
       "botao",
       "rotina"
      ],
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "acionada_por: enum(canal, telegram, botao, rotina) | O que acordou a sessão",
+     "padrao_bruto": "acionada_por: enum(aviso, mensagem, botao, rotina) | O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058)",
      "padrao_tabela": false
     },
     {
@@ -15565,8 +15755,7 @@
     "modelo_tarefa_id: ref(modelo_tarefa)? | …ou uma tarefa",
     "dono_id: ref(contato) | Dono",
     "projeto_id: ref(projeto)? | Projeto",
-    "area_id: ref(area_interna)? | Área (dono empresa)",
-    "pacote_id: ref(item_comercial)? | Cria os previstos do pacote no período (D-038)",
+    "area_id: ref(area_interna)? | Setor (dono empresa)",
     "parametros: json(ValoresParametros)? | Parâmetros",
     "recorrencia: json(RegraRecorrencia) | A regra",
     "inicio: data | Início",
@@ -15680,30 +15869,14 @@
      "arg": "area_interna",
      "padrao": null,
      "de": [],
-     "desc": "Área (dono empresa)",
+     "desc": "Setor (dono empresa)",
      "opcional": true,
      "ref": "area_interna",
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "area_id: ref(area_interna)? | Área (dono empresa)",
-     "padrao_tabela": false
-    },
-    {
-     "nome": "pacote_id",
-     "tipo": "ref",
-     "arg": "item_comercial",
-     "padrao": null,
-     "de": [],
-     "desc": "Cria os previstos do pacote no período (D-038)",
-     "opcional": true,
-     "ref": "item_comercial",
-     "valores": null,
-     "enum_nome": null,
-     "json": null,
-     "lista": null,
-     "padrao_bruto": "pacote_id: ref(item_comercial)? | Cria os previstos do pacote no período (D-038)",
+     "padrao_bruto": "area_id: ref(area_interna)? | Setor (dono empresa)",
      "padrao_tabela": false
     },
     {
@@ -16130,14 +16303,19 @@
     "projeto_id: ref(projeto)? | Projeto",
     "processo_id: ref(processo_aplicado)? | Processo",
     "tarefa_id: ref(tarefa)? | Tarefa",
-    "oportunidade_id: ref(oportunidade)? | Negociação",
-    "id_externo: texto? | Id no Google Agenda"
+    "registro_origem_entidade: entidade? <- registro_origem | Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação)",
+    "registro_origem_id: id? <- registro_origem | Sobre o quê",
+    "id_externo: texto? | Id no calendário externo (hoje, o Google Agenda)"
    ],
    "tipo": "registro",
    "regras": [
     [
      "fim depois do início",
      "fim IS NULL OR fim >= inicio"
+    ],
+    [
+     "origem com tabela e registro juntos",
+     "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
     ]
    ],
    "unicos": [
@@ -16146,7 +16324,7 @@
       "id_externo"
      ],
      "id_externo IS NOT NULL",
-     "um evento do Google Agenda, um compromisso"
+     "um evento do calendário externo, um compromisso"
     ]
    ],
    "indices": [
@@ -16403,19 +16581,39 @@
      "padrao_tabela": false
     },
     {
-     "nome": "oportunidade_id",
-     "tipo": "ref",
-     "arg": "oportunidade",
+     "nome": "registro_origem_entidade",
+     "tipo": "entidade",
+     "arg": null,
      "padrao": null,
-     "de": [],
-     "desc": "Negociação",
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação)",
      "opcional": true,
-     "ref": "oportunidade",
+     "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "oportunidade_id: ref(oportunidade)? | Negociação",
+     "padrao_bruto": "registro_origem_entidade: entidade? <- registro_origem | Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação)",
+     "padrao_tabela": false
+    },
+    {
+     "nome": "registro_origem_id",
+     "tipo": "id",
+     "arg": null,
+     "padrao": null,
+     "de": [
+      "registro_origem"
+     ],
+     "desc": "Sobre o quê",
+     "opcional": true,
+     "ref": null,
+     "valores": null,
+     "enum_nome": null,
+     "json": null,
+     "lista": null,
+     "padrao_bruto": "registro_origem_id: id? <- registro_origem | Sobre o quê",
      "padrao_tabela": false
     },
     {
@@ -16424,14 +16622,14 @@
      "arg": null,
      "padrao": null,
      "de": [],
-     "desc": "Id no Google Agenda",
+     "desc": "Id no calendário externo (hoje, o Google Agenda)",
      "opcional": true,
      "ref": null,
      "valores": null,
      "enum_nome": null,
      "json": null,
      "lista": null,
-     "padrao_bruto": "id_externo: texto? | Id no Google Agenda",
+     "padrao_bruto": "id_externo: texto? | Id no calendário externo (hoje, o Google Agenda)",
      "padrao_tabela": false
     },
     {
@@ -17446,7 +17644,7 @@
    "nome": "reuniao",
    "conceitual": "Reunião",
    "bloco": "Reuniões",
-   "descricao": "Uma conversa assistida com o Claude.",
+   "descricao": "Uma conversa assistida com o agente.",
    "colunas": [
     "momento: data_hora | Quando aconteceu",
     "assunto: texto | Assunto",

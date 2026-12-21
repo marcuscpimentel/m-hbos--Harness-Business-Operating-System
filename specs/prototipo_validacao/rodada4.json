@@ -3,7 +3,7 @@
   {
    "id": "P01",
    "pergunta": "O que eu tenho para hoje?",
-   "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(p.tipo_prazo,\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT 'Tarefa' AS tipo, ctx.tarefa || coalesce(' — ' || ctx.processo, '') AS o_que, ctx.dono AS de_quem,\n       ctx.prazo AS quando, CASE WHEN ctx.prazo < '2027-01-20' THEN 'atrasada' ELSE 'hoje' END AS situacao,\n       CASE ctx.modo WHEN 'ia' THEN 'Claude' ELSE 'você' END AS quem_faz\nFROM ctx LEFT JOIN projeto pj ON pj.id = ctx.projeto_id\nWHERE ctx.estado IN ('pronta','em_andamento','aguardando_entrada') AND ctx.prazo <= '2027-01-20'\n  AND (pj.estado IS NULL OR pj.estado NOT IN ('pausado','finalizado'))\nUNION ALL\nSELECT 'Ponto de ancoragem', mp.nome || ' — ' || pt.nome, coalesce(c.empresa, c.instagram), pt.prazo_validacao,\n       CASE WHEN pt.prazo_validacao < '2027-01-20' THEN 'atrasado' ELSE 'esperando você' END, 'você'\nFROM ponto_ancoragem pt JOIN processo_aplicado p ON p.id = pt.processo_id JOIN contato c ON c.id = p.dono_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nWHERE pt.estado = 'aguardando_validacao'\nUNION ALL\nSELECT 'Compromisso', k.titulo, coalesce(c.empresa, '—'), substr(k.inicio, 12, 5), 'hoje', 'você'\nFROM compromisso k LEFT JOIN contato c ON c.id = k.contato_id\nWHERE k.inicio >= '2027-01-20' AND k.inicio < date('2027-01-20', '+1 day') AND k.recorrencia IS NULL\nORDER BY 5 DESC, 4",
+   "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(p.tipo_prazo,\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT 'Tarefa' AS tipo, ctx.tarefa || coalesce(' — ' || ctx.processo, '') AS o_que, ctx.dono AS de_quem,\n       ctx.prazo AS quando, CASE WHEN ctx.prazo < '2027-01-20' THEN 'atrasada' ELSE 'hoje' END AS situacao,\n       CASE ctx.modo WHEN 'ia' THEN 'agente' ELSE 'você' END AS quem_faz\nFROM ctx LEFT JOIN projeto pj ON pj.id = ctx.projeto_id\nWHERE ctx.estado IN ('pronta','em_andamento','aguardando_entrada') AND ctx.prazo <= '2027-01-20'\n  AND (pj.estado IS NULL OR pj.estado NOT IN ('pausado','finalizado'))\nUNION ALL\nSELECT 'Ponto de ancoragem', mp.nome || ' — ' || pt.nome, coalesce(c.empresa, c.instagram), pt.prazo_validacao,\n       CASE WHEN pt.prazo_validacao < '2027-01-20' THEN 'atrasado' ELSE 'esperando você' END, 'você'\nFROM ponto_ancoragem pt JOIN processo_aplicado p ON p.id = pt.processo_id JOIN contato c ON c.id = p.dono_id\nJOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id JOIN modelo_processo mp ON mp.id = vp.modelo_id\nWHERE pt.estado = 'aguardando_validacao'\nUNION ALL\nSELECT 'Compromisso', k.titulo, coalesce(c.empresa, '—'), substr(k.inicio, 12, 5), 'hoje', 'você'\nFROM compromisso k LEFT JOIN contato c ON c.id = k.contato_id\nWHERE k.inicio >= '2027-01-20' AND k.inicio < date('2027-01-20', '+1 day') AND k.recorrencia IS NULL\nORDER BY 5 DESC, 4",
    "colunas": [
     "tipo",
     "o_que",
@@ -51,7 +51,7 @@
      "Agência Exemplo",
      "2027-01-20",
      "hoje",
-     "Claude"
+     "agente"
     ],
     [
      "Tarefa",
@@ -128,7 +128,7 @@
   },
   {
    "id": "P02",
-   "pergunta": "O que está na fila do Claude agora?",
+   "pergunta": "O que está na fila do agente agora?",
    "sql": "WITH ctx AS (\n  SELECT t.id, t.estado, t.modo, t.prazo, t.processo_id,\n         coalesce(t.dono_id, p.dono_id) AS dono_id,\n         coalesce(t.projeto_id, p.projeto_id) AS projeto_id,\n         coalesce(p.tipo_prazo,\n                  CASE c.tipo WHEN 'externo' THEN 'rigido' ELSE 'flexivel' END) AS tipo_prazo,\n         c.tipo AS contexto, coalesce(c.empresa, c.instagram) AS dono,\n         m.nome AS tarefa, mp.nome AS processo\n  FROM tarefa t\n  JOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa m ON m.id = v.modelo_id\n  LEFT JOIN processo_aplicado p ON p.id = t.processo_id\n  LEFT JOIN versao_modelo_processo vp ON vp.id = p.versao_modelo_id LEFT JOIN modelo_processo mp ON mp.id = vp.modelo_id\n  JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\n)\nSELECT ctx.tarefa, ctx.processo, ctx.dono, ctx.prazo, ctx.contexto, ctx.tipo_prazo,\n       CASE WHEN t.reservada_ate IS NOT NULL THEN 'reserva venceu às ' || substr(t.reservada_ate, 12, 5) ELSE 'livre' END AS reserva\nFROM ctx JOIN tarefa t ON t.id = ctx.id\nWHERE ctx.estado = 'pronta' AND ctx.modo = 'ia' AND (t.reservada_ate IS NULL OR t.reservada_ate < '2027-01-20T10:30:00Z')\nORDER BY (ctx.contexto = 'externo' AND ctx.tipo_prazo = 'rigido') DESC, ctx.prazo",
    "colunas": [
     "tarefa",
@@ -263,7 +263,7 @@
   {
    "id": "P08",
    "pergunta": "Como está o pacote da Clínica Y em janeiro?",
-   "sql": "SELECT te.nome AS tipo, pv.quantidade AS previsto_no_pacote,\n  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.ajuste_origem_id IS NOT NULL) AS veio_de_dezembro,\n  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS entregue,\n  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'extra') AS extras,\n  pv.quantidade\n  + (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.ajuste_origem_id IS NOT NULL)\n  - (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS ainda_faltam\nFROM previsao_entregaveis pv JOIN tipo_entregavel te ON te.id = pv.tipo_entregavel_id\nWHERE pv.item_comercial_id = 'ctr_y_i1' ORDER BY te.nome",
+   "sql": "SELECT te.nome AS tipo, pv.quantidade AS previsto_no_pacote,\n  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.ajuste_origem_id IS NOT NULL) AS veio_de_dezembro,\n  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS entregue,\n  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'extra') AS extras,\n  pv.quantidade\n  + (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.ajuste_origem_id IS NOT NULL)\n  - (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS ainda_faltam\nFROM previsao_entregaveis pv JOIN tipo_entregavel te ON te.id = pv.tipo_entregavel_id\nWHERE pv.item_comercial_id = 'ctr_y_i1' ORDER BY te.nome",
    "colunas": [
     "tipo",
     "previsto_no_pacote",
@@ -300,6 +300,7 @@
    ],
    "tabelas": [
     "entregavel",
+    "entregavel_pacote",
     "previsao_entregaveis",
     "tipo_entregavel"
    ],
@@ -524,7 +525,7 @@
      "item_sugestao",
      "criar",
      "Claude",
-     5,
+     4,
      "2027-01-19T18:45:00Z",
      "2027-01-20T09:41:00Z"
     ],
@@ -774,7 +775,7 @@
   },
   {
    "id": "P15",
-   "pergunta": "Onde o Claude falhou, e para onde a tarefa voltou?",
+   "pergunta": "Onde o agente falhou, e para onde a tarefa voltou?",
    "sql": "SELECT e.inicio, coalesce(c.empresa, c.instagram) AS de_quem, mt.nome AS tarefa, e.motivo_falha, t.modo AS modo_agora, t.estado AS estado_agora\nFROM execucao e JOIN ator a ON a.id = e.ator_id AND a.tipo = 'agente' JOIN tarefa t ON t.id = e.tarefa_id\nJOIN versao_modelo_tarefa v ON v.id = t.versao_modelo_id JOIN modelo_tarefa mt ON mt.id = v.modelo_id\nLEFT JOIN processo_aplicado p ON p.id = t.processo_id JOIN contato c ON c.id = coalesce(t.dono_id, p.dono_id)\nWHERE e.resultado = 'falhou'",
    "colunas": [
     "inicio",
@@ -817,7 +818,7 @@
   },
   {
    "id": "P16",
-   "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+   "pergunta": "O que o agente recebe a partir do aviso nº 2?",
    "sql": "SELECT ordem, tipo, entidade_id AS id, criado_em AS momento FROM evento_sistema WHERE ordem > 2 ORDER BY ordem",
    "colunas": [
     "ordem",
@@ -902,17 +903,10 @@
    "linhas": [
     [
      "Remanejar a semana: layout da Clínica X atrasado",
-     "claude",
+     "agente",
      "pendente",
      1,
      "alterar_prazo"
-    ],
-    [
-     "Ata da reunião de 19/01",
-     "reuniao",
-     "parcialmente_aprovado",
-     1,
-     "criar_nota"
     ]
    ],
    "tabelas": [
@@ -921,7 +915,7 @@
    ],
    "ok": true,
    "falhas": [],
-   "nota": "A sugestão da reunião de 19/01 está parcialmente aprovada: um item ainda espera você."
+   "nota": "Só a sugestão de 20/01 espera você. A da reunião de 19/01 já foi decidida: dois itens aplicados e um rejeitado, por isso está parcialmente aprovada."
   },
   {
    "id": "P18",
@@ -970,7 +964,7 @@
   {
    "id": "P19",
    "pergunta": "Tela de entregáveis filtrada: Clínica Y, janeiro",
-   "sql": "WITH e AS (\n  SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em IS NULL AND data_prevista >= '2027-01-01' AND data_prevista < '2027-02-01'\n  UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em >= '2027-01-01' AND entregue_em < '2027-02-01'\n  UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em IS NULL AND data_prevista IS NULL AND situacao = 'pronto')\nSELECT coalesce(e.data_prevista, 'sem data') AS data, e.titulo, coalesce(te.nome, '—') AS tipo, sv.nome AS servico, e.situacao,\n       CASE e.relacao_pacote WHEN 'do_pacote' THEN 'do pacote' WHEN 'extra' THEN 'extra: ' || e.motivo_extra ELSE 'reserva' END AS relacao,\n       CASE WHEN e.valido_ate IS NOT NULL THEN 'válido até ' || e.valido_ate END AS validade\nFROM e LEFT JOIN tipo_entregavel te ON te.id = e.tipo_entregavel_id LEFT JOIN servico sv ON sv.id = e.servico_id\nORDER BY e.data_prevista IS NULL, e.data_prevista",
+   "sql": "WITH e AS (\n  SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em IS NULL AND data_prevista >= '2027-01-01' AND data_prevista < '2027-02-01'\n  UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em >= '2027-01-01' AND entregue_em < '2027-02-01'\n  UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em IS NULL AND data_prevista IS NULL AND situacao = 'pronto')\nSELECT coalesce(e.data_prevista, 'sem data') AS data, e.titulo, coalesce(te.nome, '—') AS tipo, sv.nome AS servico, e.situacao,\n       CASE ep.relacao_pacote WHEN 'do_pacote' THEN 'do pacote' WHEN 'extra' THEN 'extra: ' || ep.motivo_extra ELSE 'reserva' END AS relacao,\n       CASE WHEN e.valido_ate IS NOT NULL THEN 'válido até ' || e.valido_ate END AS validade\nFROM e LEFT JOIN entregavel_pacote ep ON ep.entregavel_id = e.id\nLEFT JOIN tipo_entregavel te ON te.id = e.tipo_entregavel_id LEFT JOIN servico sv ON sv.id = e.servico_id\nORDER BY e.data_prevista IS NULL, e.data_prevista",
    "colunas": [
     "data",
     "titulo",
@@ -1120,6 +1114,7 @@
    "tabelas": [
     "e",
     "entregavel",
+    "entregavel_pacote",
     "servico",
     "tipo_entregavel"
    ],
@@ -1232,7 +1227,7 @@
   {
    "id": "P22",
    "pergunta": "Como foi fechado dezembro no pacote da Clínica Y?",
-   "sql": "SELECT m.periodo, m.situacao, te.nome AS tipo, a.quantidade, a.decisao, a.justificativa,\n       coalesce((SELECT 'virou \"' || e.titulo || '\", previsto para ' || e.data_prevista FROM entregavel e WHERE e.ajuste_origem_id = a.id),\n                (SELECT 'parcela \"' || pa.descricao || '\" de R$ ' || CAST(pa.valor / 100 AS INT) || ', prazo ' || pa.prazo FROM parcela pa WHERE pa.ajuste_origem_id = a.id)) AS consequencia\nFROM medicao m JOIN ajuste_medicao a ON a.medicao_id = m.id LEFT JOIN tipo_entregavel te ON te.id = a.tipo_entregavel_id\nWHERE m.id = 'md_y_2026_12' ORDER BY a.criado_em",
+   "sql": "SELECT m.periodo, m.situacao, te.nome AS tipo, a.quantidade, a.decisao, a.justificativa,\n       coalesce((SELECT 'virou \"' || e.titulo || '\", previsto para ' || e.data_prevista FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.ajuste_origem_id = a.id),\n                (SELECT 'parcela \"' || pa.descricao || '\" de R$ ' || CAST(pa.valor / 100 AS INT) || ', prazo ' || pa.prazo FROM parcela pa WHERE pa.ajuste_origem_id = a.id)) AS consequencia\nFROM medicao m JOIN ajuste_medicao a ON a.medicao_id = m.id LEFT JOIN tipo_entregavel te ON te.id = a.tipo_entregavel_id\nWHERE m.id = 'md_y_2026_12' ORDER BY a.criado_em",
    "colunas": [
     "periodo",
     "situacao",
@@ -1265,6 +1260,7 @@
    "tabelas": [
     "ajuste_medicao",
     "entregavel",
+    "entregavel_pacote",
     "medicao",
     "parcela",
     "tipo_entregavel"
@@ -1505,7 +1501,7 @@
     ],
     [
      "2026-11",
-     "falhas_claude",
+     "falhas_agente",
      0
     ],
     [
@@ -1535,7 +1531,7 @@
     ],
     [
      "2026-11",
-     "tarefas_concluidas_claude",
+     "tarefas_concluidas_agente",
      1
     ],
     [
@@ -1570,7 +1566,7 @@
     ],
     [
      "2026-12",
-     "falhas_claude",
+     "falhas_agente",
      0
     ],
     [
@@ -1600,7 +1596,7 @@
     ],
     [
      "2026-12",
-     "tarefas_concluidas_claude",
+     "tarefas_concluidas_agente",
      4
     ],
     [
@@ -1624,7 +1620,7 @@
   {
    "id": "P29",
    "pergunta": "Como está o mês em andamento? (calculado na hora)",
-   "sql": "SELECT (SELECT count(*) FROM contato WHERE tipo = 'externo' AND criado_em >= '2027-01-01' AND criado_em < '2027-02-01' AND excluido_em IS NULL) AS leads_novos,\n       (SELECT count(*) FROM proposta WHERE enviada_em >= '2027-01-01' AND enviada_em < '2027-02-01' AND excluido_em IS NULL) AS propostas_enviadas,\n       (SELECT count(*) FROM oportunidade o WHERE o.situacao = 'ganha' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS negociacoes_ganhas,\n       (SELECT count(*) FROM oportunidade o WHERE o.situacao = 'perdida' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS negociacoes_perdidas,\n       (SELECT coalesce(sum(o.valor_estimado), 0) FROM oportunidade o WHERE o.situacao = 'ganha' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS valor_ganho_centavos,\n       (SELECT coalesce(sum(pa.valor), 0) FROM parcela pa JOIN contrato ct ON ct.id = pa.contrato_id JOIN contato c ON c.id = ct.contato_id WHERE pa.contrato_id IS NOT NULL AND pa.paga = 1 AND pa.paga_em >= '2027-01-01' AND pa.paga_em < '2027-02-01' AND pa.excluido_em IS NULL) AS recebido_centavos,\n       (SELECT coalesce(sum(pa.valor), 0) FROM (SELECT * FROM parcela WHERE contrato_id IS NOT NULL AND paga = 0 AND prazo < '2027-01-20' AND excluido_em IS NULL       UNION ALL SELECT * FROM parcela WHERE contrato_id IS NOT NULL AND paga = 1 AND paga_em >= '2027-01-20' AND prazo < '2027-01-20' AND excluido_em IS NULL) pa JOIN contrato ct ON ct.id = pa.contrato_id JOIN contato c ON c.id = ct.contato_id) AS em_atraso_centavos,\n       (SELECT count(*) FROM entregavel e WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL) AS entregues,\n       (SELECT count(*) FROM entregavel e WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL AND substr(e.entregue_em, 1, 10) <= e.data_prevista) AS entregues_no_prazo,\n       (SELECT count(*) FROM entregavel e WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL AND e.relacao_pacote = 'extra') AS extras,\n       (SELECT count(*) FROM evento_historico h WHERE h.momento >= '2027-01-01' AND h.momento < '2027-02-01' AND +h.entidade = 'tarefa' AND h.acao IN ('criar', 'alterar') AND json_extract(h.depois, '$.estado') = 'concluida') AS tarefas_concluidas_voce,\n       (SELECT count(*) FROM evento_historico h WHERE h.momento >= '2027-01-01' AND h.momento < '2027-02-01' AND +h.entidade = 'tarefa' AND h.acao IN ('criar', 'alterar') AND json_extract(h.depois, '$.estado') = 'concluida_por_ia') AS tarefas_concluidas_claude,\n       (SELECT count(*) FROM execucao e JOIN ator a ON a.id = e.ator_id WHERE a.tipo = 'agente' AND e.resultado = 'falhou' AND e.inicio >= '2027-01-01' AND e.inicio < '2027-02-01' AND e.excluido_em IS NULL) AS falhas_claude",
+   "sql": "SELECT (SELECT count(*) FROM contato WHERE tipo = 'externo' AND criado_em >= '2027-01-01' AND criado_em < '2027-02-01' AND excluido_em IS NULL) AS leads_novos,\n       (SELECT count(*) FROM proposta WHERE enviada_em >= '2027-01-01' AND enviada_em < '2027-02-01' AND excluido_em IS NULL) AS propostas_enviadas,\n       (SELECT count(*) FROM oportunidade o WHERE o.situacao = 'ganha' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS negociacoes_ganhas,\n       (SELECT count(*) FROM oportunidade o WHERE o.situacao = 'perdida' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS negociacoes_perdidas,\n       (SELECT coalesce(sum(o.valor_estimado), 0) FROM oportunidade o WHERE o.situacao = 'ganha' AND o.fechada_em >= '2027-01-01' AND o.fechada_em < '2027-02-01' AND o.excluido_em IS NULL) AS valor_ganho_centavos,\n       (SELECT coalesce(sum(pa.valor), 0) FROM parcela pa JOIN contrato ct ON ct.id = pa.contrato_id JOIN contato c ON c.id = ct.contato_id WHERE pa.contrato_id IS NOT NULL AND pa.paga = 1 AND pa.paga_em >= '2027-01-01' AND pa.paga_em < '2027-02-01' AND pa.excluido_em IS NULL) AS recebido_centavos,\n       (SELECT coalesce(sum(pa.valor), 0) FROM (SELECT * FROM parcela WHERE contrato_id IS NOT NULL AND paga = 0 AND prazo < '2027-01-20' AND excluido_em IS NULL       UNION ALL SELECT * FROM parcela WHERE contrato_id IS NOT NULL AND paga = 1 AND paga_em >= '2027-01-20' AND prazo < '2027-01-20' AND excluido_em IS NULL) pa JOIN contrato ct ON ct.id = pa.contrato_id JOIN contato c ON c.id = ct.contato_id) AS em_atraso_centavos,\n       (SELECT count(*) FROM entregavel e WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL) AS entregues,\n       (SELECT count(*) FROM entregavel e WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL AND substr(e.entregue_em, 1, 10) <= e.data_prevista) AS entregues_no_prazo,\n       (SELECT count(*) FROM entregavel e JOIN entregavel_pacote ep ON ep.entregavel_id = e.id AND ep.excluido_em IS NULL WHERE +e.situacao = 'entregue' AND e.entregue_em >= '2027-01-01' AND e.entregue_em < '2027-02-01' AND e.excluido_em IS NULL AND ep.relacao_pacote = 'extra') AS extras,\n       (SELECT count(*) FROM evento_historico h WHERE h.momento >= '2027-01-01' AND h.momento < '2027-02-01' AND +h.entidade = 'tarefa' AND h.acao IN ('criar', 'alterar') AND json_extract(h.depois, '$.estado') = 'concluida') AS tarefas_concluidas_voce,\n       (SELECT count(*) FROM evento_historico h WHERE h.momento >= '2027-01-01' AND h.momento < '2027-02-01' AND +h.entidade = 'tarefa' AND h.acao IN ('criar', 'alterar') AND json_extract(h.depois, '$.estado') = 'concluida_por_ia') AS tarefas_concluidas_agente,\n       (SELECT count(*) FROM execucao e JOIN ator a ON a.id = e.ator_id WHERE a.tipo = 'agente' AND e.resultado = 'falhou' AND e.inicio >= '2027-01-01' AND e.inicio < '2027-02-01' AND e.excluido_em IS NULL) AS falhas_agente",
    "colunas": [
     "leads_novos",
     "propostas_enviadas",
@@ -1637,8 +1633,8 @@
     "entregues_no_prazo",
     "extras",
     "tarefas_concluidas_voce",
-    "tarefas_concluidas_claude",
-    "falhas_claude"
+    "tarefas_concluidas_agente",
+    "falhas_agente"
    ],
    "linhas": [
     [
@@ -1662,6 +1658,7 @@
     "contato",
     "contrato",
     "entregavel",
+    "entregavel_pacote",
     "evento_historico",
     "execucao",
     "oportunidade",
@@ -1864,7 +1861,7 @@
   },
   {
    "id": "R14",
-   "regra": "Tarefa do Claude em andamento está sempre reservada",
+   "regra": "Tarefa do agente em andamento está sempre reservada",
    "como": "Procurei tarefas de IA em andamento sem reserva",
    "ok": true,
    "detalhe": "0 encontradas",
@@ -1876,7 +1873,7 @@
    "regra": "Todo extra tem um motivo",
    "como": "Tentei registrar um extra sem motivo",
    "ok": true,
-   "detalhe": "CHECK constraint failed: ck_entregavel__extra_tem_motivo_r15",
+   "detalhe": "CHECK constraint failed: ck_entregavel_pacote__extra_tem_motivo_r15",
    "quem_garante": "banco (CHECK)",
    "nota": ""
   },

@@ -1,10 +1,10 @@
 {
- "tabelas": 70,
- "registros": 1344,
+ "tabelas": 71,
+ "registros": 1414,
  "registros_com_erro": 0,
  "erros": [],
- "json_conferidos": 1073,
- "formatos_conferidos": 39,
+ "json_conferidos": 1123,
+ "formatos_conferidos": 40,
  "json_por_formato": {
   "AcompanhamentoTestes": 1,
   "AgendamentoPadrao": 10,
@@ -12,6 +12,7 @@
   "Briefing": 1,
   "CaminhosFonte": 10,
   "CamposExtra": 19,
+  "CanaisAviso": 5,
   "CondicoesComerciais": 2,
   "ConsumoExecucao": 5,
   "ConteudoPagina": 2,
@@ -25,7 +26,7 @@
   "ListaApelidos": 37,
   "MetricasPublicacao": 25,
   "OpcoesCampo": 1,
-  "OperacaoSugerida": 6,
+  "OperacaoSugerida": 5,
   "ParametrosAlternancia": 2,
   "ParametrosLembrete": 5,
   "ParametrosProcesso": 7,
@@ -34,7 +35,7 @@
   "PreenchimentoGatilho": 1,
   "PreparoPonto": 2,
   "ProcessosLigados": 1,
-  "Registro": 702,
+  "Registro": 740,
   "RegraRecorrencia": 5,
   "RespostasFormulario": 1,
   "ResultadoMedicao": 1,
@@ -42,7 +43,7 @@
   "SequenciaProcesso": 10,
   "SnapshotProcesso": 38,
   "ValorAjuste": 4,
-  "ValorConfiguracao": 32,
+  "ValorConfiguracao": 40,
   "ValoresParametros": 35,
   "ValoresSaidas": 1
  },
@@ -152,6 +153,52 @@
  "ligacoes_erradas_que_passaram": [],
  "ligacoes_boas": 16,
  "ligacoes_boas_barradas": [],
- "esquemas_em_json_schema": 116,
- "sem_json_schema": []
+ "esquemas_em_json_schema": 118,
+ "sem_json_schema": [],
+ "operacoes": {
+  "total": 185,
+  "nomeadas": 67,
+  "de_cadastro": 118,
+  "usadas_nos_efeitos": {
+   "aplicar_processo": 1,
+   "aplicar_processos_dos_servicos": 1,
+   "criar_pastas": 1,
+   "criar_projetos_do_contrato": 1,
+   "criar_proposta": 1,
+   "criar_publicacao": 1,
+   "planejar_entregavel": 1,
+   "registrar_entrega": 1
+  },
+  "usadas_nas_sugestoes": {
+   "alterar_prazo": 2,
+   "criar_compromisso": 1,
+   "criar_decisao": 1,
+   "criar_parcela": 1
+  },
+  "achados_no_prototipo": [],
+  "regras_do_banco": 248,
+  "erros_do_banco_traduzidos": [
+   "parcela marcada como paga sem a data → parcela: paga tem a data do pagamento",
+   "parcela de proposta e de contrato ao mesmo tempo → parcela: exatamente um entre proposta e contrato (A-8)",
+   "contato sem nenhum identificador → contato: um identificador qualquer (D-031)",
+   "tarefa com estado que não existe → tarefa: estado só aceita: bloqueada, pronta, aguardando_entrada, em_andamento, concluida, concluida_por_ia, dispensada",
+   "o mesmo e-mail em dois atores → ator: não pode repetir: email"
+  ],
+  "pendencias_excluir_clinica_x": [
+   "contrato ctr_x (vigente)",
+   "projeto pj_x_iv (em_andamento)",
+   "projeto pj_x_site (planejado)",
+   "entregavel eg_x_logo (em_producao)",
+   "entregavel eg_x_manual (previsto)",
+   "entregavel eg_x_site (previsto)",
+   "processo_aplicado pa_x_iv (em_andamento)",
+   "processo_aplicado pa_x_site (planejado)"
+  ],
+  "chamadas_erradas": 36,
+  "chamadas_erradas_que_passaram": [],
+  "chamadas_boas": 14,
+  "chamadas_boas_barradas": [],
+  "esquemas_em_json_schema": 370,
+  "problemas": []
+ }
 }

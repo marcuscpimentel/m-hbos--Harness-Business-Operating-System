@@ -39,9 +39,9 @@
 
 ## 2. Esquema completo e mapa
 
-**Esquema completo (todas as tabelas, todos os campos e todos os relacionamentos):** `visualizacao/esquema_completo.svg`, também na aba "Esquema completo" da página `visualizacao/modelo_conceitual.html`, onde dá para aproximar, arrastar e clicar numa tabela para destacar só as ligações dela. São 64 tabelas, 488 campos e 134 relacionamentos. Cada relacionamento sai do campo que faz a ligação (em azul) e usa a notação pé de galinha: um, zero ou um, zero ou vários; tracejado é muitos para muitos.
+**Esquema completo (todas as tabelas, todos os campos e todos os relacionamentos):** `visualizacao/esquema_completo.svg`, também na aba "Esquema completo" da página `visualizacao/modelo_conceitual.html`, onde dá para aproximar, arrastar e clicar numa tabela para destacar só as ligações dela. São 65 tabelas, 486 campos e 129 relacionamentos. Cada relacionamento sai do campo que faz a ligação (em azul) e usa a notação pé de galinha: um, zero ou um, zero ou vários; tracejado é muitos para muitos.
 
-A fonte do esquema é `visualizacao/modelo_dados.py`. O script `visualizacao/build_esquema.py` gera o desenho e **confere** que o esquema bate com este documento: as mesmas 64 coisas, e nenhum relacionamento dos diagramas de bloco sem um campo correspondente.
+A fonte do esquema é `visualizacao/modelo_dados.py`. O script `visualizacao/build_esquema.py` gera o desenho e **confere** que o esquema bate com este documento: as mesmas 65 coisas, e nenhum relacionamento dos diagramas de bloco sem um campo correspondente.
 
 ![Esquema completo](visualizacao/esquema_completo.svg)
 
@@ -218,14 +218,14 @@ Convenção das tabelas: **Dados principais** lista o que a coisa guarda (os nom
 |---|---|---|---|
 | **Ator** | Quem faz alguma coisa no sistema | tipo (`pessoa`, `agente` — o agente de IA, Claude Code ou Codex; até a versão 1.65, `claude` —, `sistema`, `cliente_externo`); nome; e-mail (pessoa e cliente); contato ligado (só `cliente_externo`: a conta do cliente); ativo | D-005, D-034 |
 | **Credencial de acesso** | Cada chave que dá acesso à API | ator (vazio no link de proposta de um lead, que ainda não tem conta; achado A-3); tipo (`token_mcp`, `token_canal`, `login_cliente`, `link_proposta`); segredo guardado só como resumo criptográfico (*hash*); escopo; alvo (por exemplo, a proposta de um link); validade; revogada em; último uso | §12, D-023, D-034, BM-06 |
-| **Evento de histórico** | O registro de cada mudança | momento; ator; origem (`ui`, `mcp`, `cron`, `evento`, `reuniao`, `canal`, `portal`); coisa e identificador; ação; antes; depois; diferença; sugestão de origem; reunião de origem; execução de origem; correlação (agrupa as mudanças de uma mesma operação) | §11, BM-01 |
-| **Evento do sistema** | Um fato de negócio que outras partes precisam ouvir: "tarefa ficou pronta", "ponto aprovado", "proposta aceita", "pagamento confirmado", "entregável ganhou data", "contrato perto do fim" | número de ordem; tipo; coisa e identificador; momento; dados mínimos | D-023, D-024, D-036 |
+| **Evento de histórico** | O registro de cada mudança | momento; ator; origem (`ui`, `mcp`, `cron`, `evento`, `reuniao`, `canal`, `portal`); coisa e identificador; ação; antes; depois; diferença; sugestão de origem; execução de origem; correlação (agrupa as mudanças de uma mesma operação) | §11, BM-01 |
+| **Evento do sistema** | Um fato de negócio que outras partes precisam ouvir: "tarefa ficou pronta", "ponto aprovado", "proposta aceita", "pagamento confirmado", "entregável ganhou data", "contrato perto do fim" | número de ordem; tipo (catálogo no código: um tipo novo não muda o banco, D-058); coisa e identificador; momento; dados mínimos | D-023, D-024, D-036 |
 | **Configuração** | Cada opção configurável | grupo; chave; valor; valor padrão; descrição. Cada mudança vai para o histórico | D-025 |
 | **Definição de campo personalizado** | Um campo extra criado por você | coisa a que se aplica (contato, proposta, contrato…); chave; rótulo; tipo de valor (os de D-027); opções; ordem; obrigatório | D-031, BM-05 |
-| **Sugestão** | Um conjunto de mudanças preparado pelo Claude (sozinho ou numa reunião) ou por você, que espera a sua aprovação. É também a porta da **entrada por JSON**: um JSON preparado por um LLM vira uma sugestão (D-043, P14). Antes se chamava "pacote de alterações" | autor (ator); origem (`claude`, `reuniao`, `usuario`); reunião (se houver); título; estado (`pendente`, `aprovado`, `parcialmente_aprovado`, `rejeitado`); decidido em | D-005, D-010, §6 |
+| **Sugestão** | Um conjunto de mudanças preparado pelo agente (sozinho ou numa reunião) ou por você, que espera a sua aprovação. É também a porta da **entrada por JSON**: um JSON preparado por um LLM vira uma sugestão (D-043, P14). Antes se chamava "pacote de alterações" | autor (ator); origem (`agente`, `reuniao`, `usuario`; até a 1.72, `claude`); reunião (se houver); título; estado (`pendente`, `aprovado`, `parcialmente_aprovado`, `rejeitado`); decidido em | D-005, D-010, §6 |
 | **Item da sugestão** | Uma mudança dentro da sugestão | sugestão; ordem; operação (qual ação do sistema e com quais dados: criar tarefa, criar decisão, aplicar processo…); estado (`pendente`, `aprovado`, `editado`, `rejeitado`, `aplicado`); registro criado ou alterado ao aplicar; decidido em | §6, §9 |
-| **Regra de lembrete** | Uma regra fixa de aviso | nome; tipo (antes do prazo, horário fixo, atraso diário, antes do compromisso, lista semanal, ponto aguardando, prazo em risco, follow-up); parâmetros (antecedência, horário, dias); canal (Telegram, e-mail); ativa | D-009, §10, D-025 |
-| **Notificação** | Cada aviso enviado | regra; coisa a que se refere; canal; chave que impede repetição; resumo; enviada em; situação do envio | §10 |
+| **Regra de lembrete** | Uma regra fixa de aviso | nome; tipo (antes do prazo, horário fixo, atraso diário, antes do compromisso, lista semanal, ponto aguardando, prazo em risco, follow-up); parâmetros (antecedência, horário, dias); canais (da lista de canais de aviso, que você edita, por exemplo Telegram e e-mail; vazio = todos os ligados, D-058); ativa | D-009, §10, D-025, D-058 |
+| **Notificação** | Cada aviso enviado, uma linha por canal (o sistema solta o aviso uma vez e cada canal ligado recebe, D-058) | regra; coisa a que se refere; canal; chave que impede repetição; resumo; enviada em; situação do envio | §10 |
 | **Indicador do mês** | Um número estratégico de um mês fechado. Na data de fechamento (padrão: dia 1º), o sistema calcula os indicadores do mês anterior e guarda aqui; as análises de meses passados leem daqui, sem refazer contas sobre o histórico. Produção conta pela data da entrega; financeiro, pela data em que o dinheiro foi recebido | mês; indicador (catálogo no código); recorte (`total`, funil, serviço ou cliente) e qual; rótulo do recorte no dia do fechamento; valor (quantidade ou centavos) | D-046 |
 
 **Por que existem dois tipos de "evento":** o **evento de histórico** responde "o que mudou, quem mudou, como era antes" (auditoria). O **evento do sistema** responde "aconteceu algo que alguém precisa saber agora" e é lido pelo canal do Claude (a cada ~30 s), pelos gatilhos de processo e pelos lembretes. Misturar os dois deixaria o canal lendo milhares de mudanças irrelevantes.
@@ -264,13 +264,12 @@ erDiagram
     json depois
     json diferenca
     ref sugestao
-    ref reuniao
     ref execucao
     id correlacao
   }
   EVENTO_SISTEMA {
     numero ordem
-    texto tipo
+    texto tipo "catálogo no código"
     texto coisa
     id coisa_id
     data momento
@@ -282,7 +281,7 @@ erDiagram
     json valor_padrao
   }
   SUGESTAO {
-    texto origem "claude, reuniao, usuario"
+    texto origem "agente, reuniao, usuario"
     texto estado
     ref reuniao
   }
@@ -295,7 +294,7 @@ erDiagram
   REGRA_LEMBRETE {
     texto tipo
     json parametros
-    texto canal
+    json canais "da lista de canais de aviso"
   }
   NOTIFICACAO {
     texto chave_unica
@@ -312,8 +311,9 @@ erDiagram
 ```
 
 - **Toda mudança em qualquer coisa gera um evento de histórico, feito por um ator.**
-- **O Claude nunca altera dado sensível direto: ele cria uma sugestão; só os itens que você aprovar são aplicados.**
-- **O canal do Claude lê só os eventos do sistema, e cada evento traz só o tipo e o identificador.**
+- **O agente nunca altera dado sensível direto: ele cria uma sugestão; só os itens que você aprovar são aplicados.**
+- **O aviso ao agente lê só os eventos do sistema, e cada evento traz só o tipo e o identificador.**
+- **O sistema solta cada aviso uma vez; cada canal ligado (e-mail, Telegram, WhatsApp, chamada a outro sistema) recebe a sua cópia (D-058).**
 
 ### 3.2 Contatos e marcas
 
@@ -365,12 +365,11 @@ erDiagram
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
-| **Serviço** | O catálogo do que a empresa vende (Identidade visual; Social media; Sites e landing pages; Vídeos; Papelaria digital) | nome; descrição; Modelo de Processo que executa o serviço; variação de página padrão; ativo | Q-033, D-031 |
 | **Funil** | Um quadro de negociações (por exemplo, "Vendas" e "Parcerias") | nome; ordem; ativo | BM-04, Q-062 |
 | **Etapa do funil** | Uma coluna do quadro. Só etapas em andamento: fechar e perder são ações no cartão | funil; nome; ordem; probabilidade (opcional); dias até ficar parado (opcional, alimenta o follow-up) | Q-062, BM-04 |
 | **Oportunidade** | Uma negociação com um contato | contato; funil; etapa; título; valor estimado; situação (`aberta`, `ganha`, `perdida`); motivo da perda; fechada em; última atividade | D-031, Q-062 |
 | **Proposta** | O que se oferece numa oportunidade. Pode ter versões (P-4, validado) | oportunidade; número da versão; estado (`rascunho`, `enviada`, `aceita`, `recusada`, `substituida`); nome do cliente exibido; título; subtítulo; escopo ("o que está incluso", uma linha por item); prazo de entrega (texto livre, "15 a 20 dias"); **mostrar valores item a item** (sim ou não); variação de página; modelo de condições usado; enviada em; aceita em e como (portal ou registro manual); validade (opcional); campos personalizados | RC-03, D-031, LEVANTAMENTO §1 |
-| **Item comercial** | Uma linha de valor de uma proposta ou de um contrato | proposta **ou** contrato; ordem; serviço (opcional); descrição; quantidade; valor; periodicidade (opcional e só informativa, por exemplo "por mês"; não gera nada, Q-078) | D-031, D-041 |
+| **Item comercial** | Uma linha de valor de uma proposta ou de um contrato | proposta **ou** contrato; ordem; serviço (opcional); descrição; quantidade; valor; periodicidade (opcional e só informativa, por exemplo "por mês"; não gera nada, Q-078); **projeto que nasceu dele** (achado A-1; até a 1.72 era o projeto que apontava para o item); **rotina do pacote** (até a 1.72 era a rotina que apontava para o pacote) | D-031, D-041, D-058 |
 | **Parcela** | Uma parcela a receber, cadastrada à mão ou por JSON (uma mensalidade, a entrada, o saldo final). A proposta mostra as parcelas oferecidas; as do **contrato** são as que valem | proposta **ou** contrato; ordem; descrição (qual parcela, por exemplo "mensalidade de março"); valor; prazo (vazio enquanto espera uma medição); **paga** (sim ou não); paga em; **medição** (opcional: a parcela vence depois dela, D-043); **ajuste de origem** (opcional: o extra cobrado no fechamento, Q-079) | D-031, D-041, D-043 |
 | **Abertura da proposta** | Cada vez que o cliente abre a proposta (registrada pela Área do cliente) | proposta; momento; dispositivo | RC-03, D-034 |
 | **Modelo de condições comerciais** | Atalho que você aplica para preencher itens e parcelas ("Social media contínuo", "50/50") | nome; conteúdo (itens e parcelas) | D-031 |
@@ -386,14 +385,12 @@ erDiagram
   OPORTUNIDADE }o--|| FUNIL : "está em"
   OPORTUNIDADE }o--o| ETAPA_FUNIL : "na coluna (se aberta)"
   OPORTUNIDADE ||--o{ PROPOSTA : "tem versões"
-  OPORTUNIDADE ||--o{ TAREFA : "follow-ups"
   PROPOSTA ||--|{ ITEM_COMERCIAL : "tem"
   PROPOSTA ||--o{ PARCELA : "tem"
   PROPOSTA ||--o{ ABERTURA_PROPOSTA : "registra"
   PROPOSTA }o--o| MODELO_CONDICOES : "partiu de"
   PROPOSTA }o--o| MODELO_PAGINA : "usa variação"
   ITEM_COMERCIAL }o--o| SERVICO : "refere"
-  SERVICO }o--o| MODELO_PROCESSO : "executado por"
   PROPOSTA ||--o| CONTRATO : "aceita, gera"
   FORMULARIO ||--o{ RESPOSTA_FORMULARIO : "recebe"
   RESPOSTA_FORMULARIO }o--|| CONTATO : "de"
@@ -421,6 +418,8 @@ erDiagram
   ITEM_COMERCIAL {
     ref proposta_ou_contrato
     ref servico
+    ref projeto "o que nasceu dele"
+    ref rotina "a do pacote"
     texto descricao
     numero quantidade
     numero valor
@@ -457,20 +456,21 @@ erDiagram
 | **Previsão de entregáveis** | O que um item do contrato promete entregar. É opcional: consultoria pode não prever nada. Pode ser um **pacote por período** ("por mês, 6 imagens, 4 carrosséis e 2 vídeos": uma linha por tipo) ou uma **entrega única** ("1 site até 30/03") | item do contrato; tipo de entregável (opcional); descrição; quantidade; por período (mensal, semanal… ou vazio = entrega única); prazo (entrega única); preferência para o saldo (só pré-preenche o fechamento) | RC-05, D-038 |
 | **Medição** | Uma medição do que foi entregue, para fechar e cobrar. **De período:** o fechamento de um pacote (previsto × entregue × extras, por tipo). **De entrega:** num contrato sem recorrência, numa data definida no contrato ou depois de entregas, parciais ou totais (D-043) | item do contrato; tipo (`periodo` ou `entrega`); período (tipo período); quando (tipo entrega: `data` ou `apos_entrega`); data prevista; entregáveis que ela espera (tipo entrega; alguns = parcial, todos = total, Q-084); situação (`aberta`, `fechada`); resultado do fechamento; fechada em e por quem | RC-05, D-038, D-043 |
 | **Ajuste da medição** | Cada decisão sua no fechamento sobre uma diferença | medição; tipo de entregável; quantidade (+ ou −); decisão (passa para o próximo período, perde, compensa com um extra, cobra, ou outra); justificativa; período de destino (se passa adiante). Quando a decisão é "cobra", você adiciona a parcela no contrato (à mão ou por JSON), e ela aponta para este ajuste (Q-079) | D-038, D-043 |
-| **Modelo de estrutura de pastas** | A árvore padrão de pastas que o sistema cria no Drive | nome; árvore de pastas; quando criar (configuração, por exemplo no pagamento) | RC-08, Q-048 |
+| **Entregável do pacote** | **O complemento de contrato de um entregável**, como a publicação é o de rede social: diz de que pacote ou entrega única ele é, em que período, e se conta no pacote ou é extra. O entregável não sabe que ele existe (D-058) | entregável; item do contrato; período; relação com o pacote (`do_pacote` ou `extra`); motivo do extra (lista aberta ou "Outro"); ajuste que o trouxe (saldo passado adiante) | D-038, D-058 |
+| **Modelo de estrutura de pastas** | A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive) | nome; árvore de pastas; quando criar (configuração, por exemplo no pagamento) | RC-08, Q-048 |
 
 **Aviso de fim de vigência** não é uma coisa nova: é uma **regra de lembrete** sobre o fim do contrato (D-041). A antecedência é configurável: 30 dias por padrão (D-043).
 
 **Fora do sistema (D-041):** contas a pagar, fluxo de caixa, contas, categorias, custos e margem, nota fiscal, impostos, renovação e reajuste automáticos. Por isso não há lançamentos, recorrência financeira, conta nem categoria financeira.
 
-**Pagamento confirmado** não é uma coisa nova: é você marcar a **parcela** do contrato como **paga** (RC-10, D-041). Isso gera o evento do sistema "pagamento confirmado", que pode iniciar processos (onboarding, pasta no Drive).
+**Pagamento confirmado** não é uma coisa nova: é você marcar a **parcela** do contrato como **paga** (RC-10, D-041). Isso gera o evento do sistema "pagamento confirmado", que pode iniciar processos (onboarding, pasta no serviço de arquivos).
 
 ```mermaid
 erDiagram
   CONTRATO ||--|{ ITEM_COMERCIAL : "tem"
   CONTRATO ||--o{ PARCELA : "tem"
-  CONTRATO ||--o{ PROJETO : "origina"
-  ITEM_COMERCIAL |o--o{ PROJETO : "originou"
+  ITEM_COMERCIAL }o--o| PROJETO : "originou"
+  ITEM_COMERCIAL }o--o| ROTINA : "rotina do pacote"
   ITEM_COMERCIAL ||--o{ PREVISAO_ENTREGAVEIS : "prevê"
   PREVISAO_ENTREGAVEIS }o--o| TIPO_ENTREGAVEL : "de que tipo"
   ITEM_COMERCIAL ||--o{ MEDICAO : "é medido em"
@@ -478,7 +478,9 @@ erDiagram
   MEDICAO |o--o{ PARCELA : "libera"
   AJUSTE_MEDICAO |o--o| PARCELA : "cobrado em"
   MEDICAO }o--o{ ENTREGAVEL : "espera a entrega de"
-  MODELO_ESTRUTURA_PASTAS ||--o{ LINK : "cria pastas"
+  ENTREGAVEL_PACOTE }o--|| ENTREGAVEL : "complemento de contrato"
+  ENTREGAVEL_PACOTE }o--|| ITEM_COMERCIAL : "previsto no pacote"
+  ENTREGAVEL_PACOTE }o--o| AJUSTE_MEDICAO : "saldo passado adiante"
   CONTRATO {
     ref contato
     ref proposta_origem
@@ -513,6 +515,13 @@ erDiagram
     texto decisao "passa, perde, compensa, cobra, outra"
     texto_longo justificativa
   }
+  ENTREGAVEL_PACOTE {
+    ref entregavel
+    ref item_comercial
+    texto periodo "do pacote"
+    texto relacao_pacote "do_pacote ou extra"
+    texto motivo_extra "lista aberta ou Outro"
+  }
 ```
 
 - **Cada parcela do contrato tem prazo e a marcação de paga; confirmar o pagamento é marcar a parcela como paga.**
@@ -526,11 +535,11 @@ erDiagram
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
-| **Projeto** | Um trabalho para um cliente (Identidade visual e Site da mesma clínica são projetos diferentes) | contato; contrato de origem (opcional); **item do contrato que o originou** (opcional, achado A-1); serviço (opcional); nome; descrição; estado (`planejado`, `em_andamento`, `pausado`, `finalizado`); início e fim previstos | Marco 01 §3.6, I-07, I-12 |
-| **Link** | Pasta do Drive, Figma, documentos e outros links, do contato ou do projeto | dono (contato ou projeto); tipo (`pasta_drive`, `figma`, `documento`, `outro`); título; descrição; endereço; identificador no Drive (se criado pelo sistema); principal (sim ou não) | I-11, RC-08 |
-| **Nota** | Anotação geral ou aprendizado | dono (contato, projeto, Modelo de Processo ou processo aplicado); tipo (`anotacao`, `aprendizado`); texto; reunião de origem (opcional) | Marco 01 §3.6, D-010 |
-| **Entregável** | **A unidade comum de tudo o que a empresa produz**, para clientes e para ela mesma: um post, um carrossel, um vídeo, um logo, um site, uma peça de papelaria. Pronto e sem data é **reserva** | dono (cliente ou empresa); projeto (opcional); área (se interno); marca (opcional); serviço; tipo (opcional); título; descrição; situação (`previsto`, `em_producao`, `pronto`, `entregue`, `cancelado`); data prevista (vazia + pronto = reserva); entregue em; válido até (opcional); item do contrato e período (quando faz parte de um pacote ou de uma entrega única); relação com o pacote (`do_pacote` ou `extra`); motivo do extra (lista aberta ou "Outro"); ajuste que o trouxe (saldo passado adiante); ocorrência da rotina que o criou; processo que o produz; tarefa de que é saída; ponto de ancoragem que o aprova; link; visível ao cliente | D-038, D-034, §5.4 |
-| **Tipo de entregável** | Cadastro livre seu: imagem, carrossel, vídeo, logo, manual da marca, site, landing page, peça de papelaria… | nome; descrição; serviço padrão; vai para rede social (sim ou não); ativo | D-038 |
+| **Projeto** | Um trabalho para um cliente (Identidade visual e Site da mesma clínica são projetos diferentes) | contato; serviço (opcional); nome; descrição; estado (`planejado`, `em_andamento`, `pausado`, `finalizado`); início e fim previstos | Marco 01 §3.6, I-07, I-12 |
+| **Link** | Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector: dá para trocar sem mudar o núcleo (D-058) | dono (contato ou projeto); tipo (`pasta`, `design`, `documento`, `outro`; até a 1.72, `pasta_drive` e `figma`); título; descrição; endereço; identificador no serviço de arquivos (se criado pelo sistema); principal (sim ou não); registro de origem (o molde que criou a pasta, como tabela e registro) | I-11, RC-08, D-058 |
+| **Nota** | Anotação geral ou aprendizado | dono (contato, projeto, Modelo de Processo ou processo aplicado); tipo (`anotacao`, `aprendizado`); texto; registro de origem (opcional, como tabela e registro: por exemplo, a reunião em que surgiu) | Marco 01 §3.6, D-010, D-058 |
+| **Entregável** | **A unidade comum de tudo o que a empresa produz**, para clientes e para ela mesma: um post, um carrossel, um vídeo, um logo, um site, uma peça de papelaria. Pronto e sem data é **reserva** | dono (cliente ou empresa); projeto (opcional); área (se interno); marca (opcional); serviço; tipo (opcional); título; descrição; situação (`previsto`, `em_producao`, `pronto`, `entregue`, `cancelado`); data prevista (vazia + pronto = reserva); entregue em; válido até (opcional); ocorrência da rotina que o criou; processo que o produz; tarefa de que é saída; ponto de ancoragem que o aprova; link; visível ao cliente | D-038, D-034, §5.4. O pacote, o período e o extra ficam no **entregável do pacote**, do lado do contrato (D-058) |
+| **Tipo de entregável** | Cadastro livre seu: imagem, carrossel, vídeo, logo, manual da marca, site, landing page, peça de papelaria… | nome; descrição; serviço padrão; ativo. Quais tipos viram publicação é uma configuração do social media (D-058) | D-038, D-058 |
 
 ```mermaid
 erDiagram
@@ -542,9 +551,7 @@ erDiagram
   CONTATO ||--o{ ENTREGAVEL : "é dono de"
   PROJETO ||--o{ ENTREGAVEL : "tem"
   ENTREGAVEL }o--o| TIPO_ENTREGAVEL : "é do tipo"
-  ENTREGAVEL }o--o| ITEM_COMERCIAL : "previsto no pacote"
   ENTREGAVEL }o--o| OCORRENCIA : "criado pela rotina"
-  ENTREGAVEL }o--o| AJUSTE_MEDICAO : "saldo passado adiante"
   ENTREGAVEL }o--o| PROCESSO_APLICADO : "produzido por"
   ENTREGAVEL }o--o| TAREFA : "saída de"
   ENTREGAVEL }o--o| PONTO_ANCORAGEM : "aprovado em"
@@ -552,7 +559,6 @@ erDiagram
   ENTREGAVEL ||--o{ COMENTARIO : "recebe"
   PROJETO {
     ref contato
-    ref contrato_origem
     ref servico
     texto nome
     texto estado "planejado, em_andamento, pausado, finalizado"
@@ -564,14 +570,14 @@ erDiagram
     texto tipo
     texto titulo
     link endereco
-    texto id_drive
+    texto id_externo "no serviço de arquivos"
     bool principal
   }
   NOTA {
     ref dono
     texto tipo "anotacao ou aprendizado"
     texto_longo texto
-    ref reuniao
+    ref registro_origem
   }
   ENTREGAVEL {
     ref dono "cliente ou empresa"
@@ -580,36 +586,33 @@ erDiagram
     data data_prevista "vazia + pronto = reserva"
     data entregue_em
     data valido_ate "opcional"
-    texto periodo "do pacote"
-    texto relacao_pacote "do_pacote ou extra"
-    texto motivo_extra "lista aberta ou Outro"
     bool visivel_ao_cliente
   }
   TIPO_ENTREGAVEL {
     texto nome
     ref servico_padrao
-    bool vai_para_rede
   }
 ```
 
 - **Um cliente pode ter vários projetos; cada projeto pertence a um único cliente.**
 - **Um projeto pode ter vários processos aplicados, tarefas avulsas, links, notas e entregáveis.**
 - **Tudo o que a empresa produz é um entregável, no mesmo nível, para qualquer serviço; pronto e sem data é reserva.**
-- **Um entregável é do pacote (conta no período) ou é extra, com um motivo; os motivos são uma lista aberta.**
+- **Um entregável é do pacote (conta no período) ou é extra, com um motivo; os motivos são uma lista aberta. Isso fica no entregável do pacote, do lado do contrato (D-058).**
 - **O sistema guarda links e textos, não arquivos.**
 
 ### 3.6 Biblioteca: os moldes
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
+| **Serviço** | O catálogo do que a empresa faz. **Cadastro livre, que começa vazio.** No exemplo da Agência Exemplo: Identidade visual; Social media; Sites e landing pages; Vídeos; Papelaria digital. Desde a 1.73 fica na Biblioteca, com os moldes: o núcleo usa o serviço para escolher o processo, e a página da proposta escolhe a variação dela pelo serviço (D-058) | nome; descrição; Modelo de Processo que executa o serviço; ativo | Q-033, D-031, D-058 |
 | **Modelo de Tarefa** | A identidade de um molde de tarefa ("Gerar legenda", "Ajuste pontual", "Follow-up") | nome; situação (ativo ou arquivado); versão atual | D-014, I-09 |
 | **Versão do Modelo de Tarefa** | Uma versão **imutável** do contrato da tarefa. A atual vale para o que é novo; as anteriores são histórico (Q-088) | modelo; número; objetivo; entradas (chave, tipo, obrigatória, processo que a produz); saídas; passos (ferramenta, instruções para pessoa, instruções para IA, o que produz); critérios de qualidade; duração padrão; modo padrão (`manual`); apta para IA; usa Skills (padrão sim); efeitos sobre registros (criar proposta, criar entregáveis, aplicar processo…); **contexto padrão** (`novo` ou `continua`, padrão `novo`); **modelo de IA** (da lista das Configurações, opcional); **tentativas da IA** (padrão 1); publicada em; nota da mudança | D-016, D-018, D-019, D-024, D-029, D-032, D-051, D-054, §11 |
-| **Modelo de Processo** | A identidade de um molde de processo ("Gerar post", "Onboarding de cliente", "Identidade visual") | nome; descrição; situação; versão atual | D-014 |
+| **Modelo de Processo** | A identidade de um molde de processo ("Gerar post", "Onboarding de cliente", "Identidade visual") | nome; descrição; **setor** (a área interna a que o processo pertence, opcional; os processos de cada setor seguem a mesma estrutura, D-058); situação; versão atual | D-014, D-058 |
 | **Versão do Modelo de Processo** | Uma versão **imutável** do processo. A atual é a que se aplica; as anteriores são histórico (Q-088) | modelo; número; parâmetros; sequência (tarefas, com as ligações de dados, e pontos de ancoragem, com itens de validação, foco e prazo de validação); dono padrão (a empresa, com a área, ou vazio para escolher ao aplicar, D-037); agendamento padrão (âncora, origem da âncora, direção, tipo de prazo); **processos ligados** (o modelo de cada processo que nasce ligado a este, com o tipo de ligação, a folga e os parâmetros, D-049); publicada em; nota da mudança | D-013, D-015, D-033, D-037, D-049, §11 |
 | **Skill** | Pasta com `SKILL.md` no repositório, cadastrada no sistema | nome; descrição; caminho no repositório; conteúdo publicado (atualizado a cada envio ao GitHub); versão (o *commit*) | D-032 |
 | **Ferramenta** | O catálogo de ferramentas dos passos | nome; tipo (design, texto, imagem, vídeo…); link; conector (opcional) | D-019 |
 | **Fonte de dados** | O catálogo do que os processos podem referenciar com `{{fonte.caminho}}` (contato, marca, projeto, entregável, proposta, contrato, briefing, empresa…). Quem resolve cada caminho é o código; o catálogo serve ao editor e à validação | chave; descrição; caminhos disponíveis | Fontes de dados, P7 |
-| **Área interna** | Marketing, Comercial, Administrativo… | nome; ativa | D-017, Q-032 |
+| **Área interna** | Os **setores** da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058) | nome; ativa | D-017, Q-032, D-058 |
 | **Gatilho por evento** | A regra "quando acontecer X, aplique o processo Y" | tipo de evento (pagamento confirmado, proposta aceita, etapa mudou…); filtro (por exemplo, um serviço); Modelo de Processo; como preencher dono, projeto, parâmetros e âncora; ativo | D-024 |
 
 ```mermaid
@@ -623,6 +626,7 @@ erDiagram
   VERSAO_MODELO_PROCESSO }o--o{ FONTE_DADOS : "referencia"
   GATILHO_EVENTO }o--|| MODELO_PROCESSO : "aplica"
   SERVICO }o--o| MODELO_PROCESSO : "executado por"
+  MODELO_PROCESSO }o--o| AREA_INTERNA : "setor"
   VERSAO_MODELO_TAREFA {
     numero numero
     texto_longo objetivo
@@ -670,12 +674,12 @@ erDiagram
 |---|---|---|---|
 | **Processo aplicado** | A cópia de uma versão de um Modelo de Processo, em uso | versão do modelo; cópia congelada (snapshot); **dono** (contato: cliente ou empresa); projeto (opcional); área (obrigatória quando o dono é a empresa); parâmetros; estado (`planejado`, `em_andamento`, `concluido`, `dispensado`: este último validado em P-2); motivo da dispensa; agendamento efetivo (âncora, origem, direção, tipo de prazo, data da âncora); início; prazo final; prioridade; data-meta (backlog); **de onde veio** (manual, ocorrência de rotina, gatilho por evento, efeito de outra tarefa, item de sugestão, **ligação com outro processo**); **evento que o disparou** (quando veio de um gatilho: o mesmo evento nunca aplica o mesmo gatilho duas vezes, achado A-2); **ligação que o criou** (quando veio de uma ligação, D-049); registro de origem (por exemplo, o entregável que ancora o "Gerar post", D-038); **nível** (camada rasa: 0 = trabalho; sobe 1 quando nasce de efeito ou de ligação de outro processo, até o máximo das Configurações, D-048). A origem da âncora também pode ser `ligacao`: a data vem do outro processo, mais a folga (D-049) | D-013, D-017, D-024, D-027, D-033, D-048, D-049 |
 | **Ajuste** | Cada desvio em relação ao molde | processo aplicado; operação (adicionar ou remover tarefa ou ponto, alterar prazo (inclusive tirar o prazo de um ponto), alterar modo, desativar Skills, liberar ponto à força, alterar os testes de um ponto, alterar o contexto, o modelo de IA ou as tentativas da IA de uma tarefa, ligar a outro processo); alvo; valor; justificativa; por onde veio (editor, texto, JSON, sugestão) | D-013, D-029, D-032, D-042, D-049, D-051, D-053, D-054 |
-| **Tarefa** | Uma unidade de trabalho em uso, dentro de um processo aplicado **ou avulsa** | processo aplicado (ou, se avulsa: dono, projeto, oportunidade e área); versão do Modelo de Tarefa; apelido e posição; estado (`bloqueada`, `pronta`, `aguardando_entrada`, `em_andamento`, `concluida`, `concluida_por_ia`, `dispensada`: este último validado em P-2); motivo da dispensa; modo (`manual` ou `ia`); prazo; início previsto; prioridade; responsável; estimativa; entradas resolvidas; saídas; entrada que falta e processo que a produz; reservada por; reservada até; usa Skills; **contexto** efetivo (`novo` ou `continua`, e as tarefas anteriores incluídas, D-051); **modelo de IA**; **tentativas da IA** e quantas já foram usadas (D-054); motivo da última falha; motivo da reabertura (quando um teste do ponto a devolve, D-042) | D-014, D-018, D-027, D-029, D-042, D-051, D-054, D-005 item 6 |
+| **Tarefa** | Uma unidade de trabalho em uso, dentro de um processo aplicado **ou avulsa** | processo aplicado (ou, se avulsa: dono, projeto, área e o registro de origem, como tabela e registro: por exemplo, a negociação de um follow-up, D-058); versão do Modelo de Tarefa; apelido e posição; estado (`bloqueada`, `pronta`, `aguardando_entrada`, `em_andamento`, `concluida`, `concluida_por_ia`, `dispensada`: este último validado em P-2); motivo da dispensa; modo (`manual` ou `ia`); prazo; início previsto; prioridade; responsável; estimativa; entradas resolvidas; saídas; entrada que falta e processo que a produz; reservada por; reservada até; usa Skills; **contexto** efetivo (`novo` ou `continua`, e as tarefas anteriores incluídas, D-051); **modelo de IA**; **tentativas da IA** e quantas já foram usadas (D-054); motivo da última falha; motivo da reabertura (quando um teste do ponto a devolve, D-042) | D-014, D-018, D-027, D-029, D-042, D-051, D-054, D-005 item 6 |
 | **Ponto de ancoragem** | O ponto de controle em uso, que trava o trecho seguinte | processo aplicado; **nome** (copiado do molde, achado A-6); apelido e posição; estado (`inativo`, `aguardando_validacao`, `aprovado`, `reprovado`, `liberado_forcado`, `parado`); foco (tarefas críticas do trecho); prazo de validação (**opcional**, D-053); tentativas (só as reprovações suas); motivo da última reprovação; **acompanhamento dos testes** (por hook: tentativas usadas, se passou, última falha; vazio se o ponto não tem testes); **preparo** (o que o agente juntou para você decidir: resumo, opções, recomendação e motivo, D-053) e quando foi preparado; liberado por (você ou, num ponto com testes configurados, o sistema) e quando. "Vencido" não é coluna: é o prazo que passou | D-013, D-027, D-042, D-053 |
 | **Item de validação** | Cada conferência dentro do ponto | ponto; texto; origem (`usuario` ou `cliente`); cumprido (sim ou não); decidido por e quando; comentário | D-014, D-034 |
-| **Execução** | O registro de cada vez que alguém trabalha numa tarefa (você ou o agente). Uma tarefa pode ter várias: por exemplo, o agente falha e depois você faz à mão | tarefa; ator; sessão do agente (se houver); início; fim; resultado (`entregue`, `falhou`, `interrompida`); entradas usadas; saídas; **ferramenta de IA** (`claude_code` ou `codex`, só quando foi o agente); **modelo** de IA usado; **consumo** (o que a ferramenta informar, opcional: nenhuma regra depende dele); ferramenta do passo e prompt usados; motivo da falha | D-018, D-020, D-051, D-052, §11 |
+| **Execução** | O registro de cada vez que alguém trabalha numa tarefa (você ou o agente). Uma tarefa pode ter várias: por exemplo, o agente falha e depois você faz à mão | tarefa; ator; sessão do agente (se houver); início; fim; resultado (`entregue`, `falhou`, `interrompida`); entradas usadas; saídas; **ferramenta de IA** (da lista de ferramentas de IA, que você edita, por exemplo `claude_code` ou `codex`; só quando foi o agente, D-058); **modelo** de IA usado; **consumo** (o que a ferramenta informar, opcional: nenhuma regra depende dele); ferramenta do passo e prompt usados; motivo da falha | D-018, D-020, D-051, D-052, §11 |
 | **Resultado de teste** | Cada vez que um hook de um ponto roda: é o histórico do loop de correção e a prova do que foi checado | ponto; hook (nome); tentativa; passou (sim ou não); motivo (o que falhou); tarefas devolvidas; quando | D-042 |
-| **Sessão do agente** | Um período de trabalho do agente na fila (até a versão 1.64, "Sessão do Claude") | ator; **ferramenta** (`claude_code` ou `codex`, D-052); como foi acionada (canal, Telegram, botão "continuar com Claude", rotina, pedido manual); início; fim; quantas tarefas fez; por que parou (ponto de ancoragem, passo humano, entrada faltando, limite por sessão, fila vazia) | D-020, D-023, D-052 |
+| **Sessão do agente** | Um período de trabalho do agente na fila (até a versão 1.64, "Sessão do Claude") | ator; **ferramenta** (da lista de ferramentas de IA, D-058); como foi acionada (`aviso` do sistema, `mensagem` sua pelo celular, `botao` "Aprovar e continuar", `rotina`; sempre o agente da ferramenta escolhida, D-058); início; fim; quantas tarefas fez; por que parou (ponto de ancoragem, passo humano, entrada faltando, limite por sessão, fila vazia) | D-020, D-023, D-052, D-058 |
 | **Ligação entre processos** | A dependência entre dois processos aplicados, no padrão do MS Project: B começa ou termina conforme A começa ou termina, com folga em dias | processo anterior (A); processo seguinte (B); tipo (`termino_inicio`, `inicio_inicio`, `termino_termino`, `inicio_termino`); folga em dias (pode ser negativa; padrão 0); origem (`modelo`, `ajuste` ou `sugestao`); quando a condição se cumpriu | D-049 |
 
 ```mermaid
@@ -774,7 +778,7 @@ erDiagram
 
 - **Cada processo aplicado nasce de uma versão de um molde e não muda se o molde mudar; todo desvio é um ajuste com justificativa.**
 - **Todo processo aplicado tem um dono (um cliente ou a empresa); o projeto é opcional; o trabalho da empresa sempre tem uma área.**
-- **A fila do Claude é: tarefas prontas em modo IA, sem reserva válida.**
+- **A fila do agente é: tarefas prontas em modo IA, sem reserva válida.**
 - **Só você libera pontos de ancoragem; a resposta do cliente entra como um item de validação, nunca libera sozinha.** *(Exceção da D-042, validada: o sistema libera um ponto sem itens manuais quando todos os testes passam, só se você configurou o ponto assim. Os testes vêm desligados.)*
 - **Dois processos podem ser ligados como no MS Project (término→início, início→início, término→término, início→término), com folga em dias. A ligação nunca liga um processo a ele mesmo, nunca forma um ciclo, e um processo criado por ligação ou efeito sobe um nível, até o máximo das Configurações (camada rasa, D-048 e D-049).**
 - **O erro é da tarefa: a tarefa que falha volta para a fila até esgotar as tentativas da IA e depois segue em modo manual; o processo continua aberto (D-054).**
@@ -785,16 +789,15 @@ erDiagram
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
-| **Rotina** | O trabalho que se repete | o que aplica (um Modelo de Processo **ou** um Modelo de Tarefa); dono; projeto (opcional); área (se interno); **pacote** (opcional: o item do contrato cuja previsão a rotina cria em cada período, D-038); parâmetros; recorrência (diária; semanal "até quarta"; mensal "até o dia X"); início; fim; ativa | I-38, D-017, D-033 |
+| **Rotina** | O trabalho que se repete | o que aplica (um Modelo de Processo **ou** um Modelo de Tarefa); dono; projeto (opcional); área (se interno); parâmetros; recorrência (diária; semanal "até quarta"; mensal "até o dia X"); início; fim; ativa | I-38, D-017, D-033. A rotina de um pacote é indicada pelo item do contrato (D-058) |
 | **Ocorrência** | Cada vez que a rotina gerou trabalho. A chave "rotina + período" é única: nunca duplica | rotina; período; o processo aplicado ou a tarefa gerada. Atrasada é calculada pelo prazo; uma atrasada não impede a próxima | I-39, I-40, §7 item 7 |
-| **Compromisso** | O que tem hora marcada: reunião, ligação, gravação, evento independente | título; descrição; início; fim; dia inteiro; fuso; recorrência (opcional); lembretes; participantes; local ou link; vínculo opcional (contato, projeto, processo aplicado, tarefa, oportunidade); identificador externo (para a futura ligação com o Google Agenda) | I-30 a I-34 |
+| **Compromisso** | O que tem hora marcada: reunião, ligação, gravação, evento independente | título; descrição; início; fim; dia inteiro; fuso; recorrência (opcional); lembretes; participantes; local ou link; vínculo opcional (contato, projeto, processo aplicado, tarefa ou outro registro, como tabela e registro: por exemplo, uma negociação, D-058); identificador externo (para a futura ligação com a agenda de fora, hoje o Google Agenda) | I-30 a I-34 |
 
 O **calendário não é uma coisa guardada**: é uma tela que junta compromissos, prazos de tarefas e de processos, ocorrências, entregáveis com data (inclusive os posts) e reuniões. A **reserva** (entregáveis prontos sem data) aparece numa gaveta ao lado, de onde se arrasta um item para um dia (D-038). Cada prazo é guardado em um só lugar. As regras por estado do projeto (pausado esconde prazos; finalizado não gera pendências) são regras de exibição (I-35). O **backlog** também é uma tela: os processos sem âncora, com prioridade e data-meta.
 
 ```mermaid
 erDiagram
   ROTINA }o--o| MODELO_PROCESSO : "aplica"
-  ROTINA }o--o| ITEM_COMERCIAL : "pacote"
   ROTINA }o--o| MODELO_TAREFA : "ou aplica"
   CONTATO ||--o{ ROTINA : "é dono de"
   ROTINA ||--o{ OCORRENCIA : "gera por período"
@@ -803,7 +806,6 @@ erDiagram
   COMPROMISSO }o--o| CONTATO : "com"
   COMPROMISSO }o--o| PROJETO : "sobre"
   COMPROMISSO }o--o| TAREFA : "ligado a"
-  COMPROMISSO }o--o| OPORTUNIDADE : "ligado a"
   ROTINA {
     ref modelo "processo ou tarefa"
     ref dono
@@ -832,6 +834,8 @@ erDiagram
 - **Uma ocorrência atrasada continua pendente e não impede a seguinte.**
 
 ### 3.9 Social media
+
+**Opcional, em duas partes independentes** (21/12/2026), cada uma ligada ou desligada nas Configurações: social media da empresa (a marca da própria empresa, começa ligado) e social media para clientes (as marcas dos clientes, começa desligado). Nenhuma outra coisa do sistema depende destas quatro; desligar não apaga nada, os dados só deixam de aparecer.
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
@@ -866,23 +870,22 @@ erDiagram
 - **Cada marca tem os seus tipos, pilares e regras de alternância; o sistema avisa quando a agenda de publicações quebra uma regra.**
 - **A rotina do pacote cria os entregáveis previstos do mês; a agenda mensal dá a cada um a data, o tipo de conteúdo e o pilar; cada post com data aplica o seu "Gerar post", contando para trás a partir dela.**
 - **Um post pronto sem data fica na reserva; a regra de alternância é conferida quando ele ganha uma data.**
-- **Métricas são opcionais; o histórico de publicações é a base para o Claude sugerir pautas sem repetir.**
+- **Métricas são opcionais; o histórico de publicações é a base para o agente sugerir pautas sem repetir.**
 
 ### 3.10 Reuniões
 
 | Coisa | O que é | Dados principais | Origem |
 |---|---|---|---|
-| **Reunião** | Uma conversa assistida com o Claude | data e hora; assunto; estado (`aberta`, `encerrada`); briefing usado (o retrato do que o sistema mandou); ata; sugestão gerada; compromisso no calendário (opcional) | D-010 |
+| **Reunião** | Uma conversa assistida com o agente | data e hora; assunto; estado (`aberta`, `encerrada`); briefing usado (o retrato do que o sistema mandou); ata; sugestão gerada; compromisso no calendário (opcional) | D-010 |
 | **Decisão** | Uma decisão de negócio | texto; estado (`proposta`, `validada`, `substituida`); reunião de origem; substituída por; ligação opcional (contato, projeto, Modelo de Processo) | D-010 |
 | **Pergunta em aberto** | Uma dúvida que ficou de uma reunião e volta no briefing seguinte | texto; estado (`aberta`, `respondida`, `descartada`); reunião de origem; resposta; respondida em | D-010 §4, §9 |
 
-As notas de aprendizado são **Notas** do tipo `aprendizado` (bloco 3.5). As tarefas e os compromissos decididos numa reunião chegam como itens da sugestão e, aprovados, viram tarefas e compromissos normais, com a reunião registrada no histórico.
+As notas de aprendizado são **Notas** do tipo `aprendizado` (bloco 3.5). As tarefas e os compromissos decididos numa reunião chegam como itens da sugestão e, aprovados, viram tarefas e compromissos normais; o histórico guarda a sugestão da reunião, e a nota guarda a reunião como registro de origem (D-058).
 
 ```mermaid
 erDiagram
   REUNIAO ||--o{ DECISAO : "gera"
   REUNIAO ||--o{ PERGUNTA_ABERTA : "deixa"
-  REUNIAO ||--o{ NOTA : "aprendizados"
   REUNIAO ||--o| SUGESTAO : "gera"
   REUNIAO |o--o| COMPROMISSO : "aparece como"
   DECISAO |o--o| DECISAO : "substitui"
@@ -1139,7 +1142,7 @@ A validação foi repetida no banco de teste com essas mudanças (rodada 3, `pro
 | R-27 | Modelos de página (envelope, proposta, onboarding) com variações por serviço | Q-043, D-025 | Modelo de página |
 | R-28 | Formulário de briefing e respostas como fonte de dados | LEVANTAMENTO §3.3 | Formulário, Resposta de formulário |
 | R-29 | Follow-up (tarefa ou regra) e "follow-ups para hoje" | LEVANTAMENTO §3.4 | Tarefa ligada à oportunidade; Regra de lembrete |
-| R-30 | Catálogo dos 5 serviços, ligados aos processos | Q-033 | Serviço |
+| R-30 | Catálogo livre de serviços, que começa vazio, ligados aos processos. Os 5 serviços de design são o exemplo da Agência Exemplo | Q-033 | Serviço |
 | R-31 | Contrato nasce da proposta aceita como rascunho | D-031 | Contrato |
 | R-32 | Assinatura no aceite como configuração | D-025, Q-044 | Configuração + Contrato |
 | R-33 | ~~Termos recorrentes configuráveis (vigência, dia, reajuste, renovação)~~ → vigência no contrato; renovação e reajuste manuais (D-041) | D-031, D-041 | Contrato (início, fim) |

@@ -2,13 +2,13 @@
  "iguais": true,
  "diferencas": [],
  "contagem": {
-  "colunas": 930,
-  "chaves estrangeiras": 258,
-  "índices": 164,
-  "únicos": 48,
-  "únicos parciais": 44,
-  "regras CHECK": 205,
-  "tabelas": 70
+  "colunas": 939,
+  "chaves estrangeiras": 255,
+  "índices": 159,
+  "únicos": 49,
+  "únicos parciais": 45,
+  "regras CHECK": 199,
+  "tabelas": 71
  },
  "migracoes_aplicadas": [
   "0000_inicial.sql"

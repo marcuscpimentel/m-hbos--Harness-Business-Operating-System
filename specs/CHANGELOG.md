@@ -1,5 +1,88 @@
 # Changelog
 
+## 1.73 — 21/12/2026 — Acoplamento fraco: nada sob medida no núcleo
+
+Decisões do usuário sobre a análise de acoplamento da 1.72: tudo são processos na mesma estrutura, agrupados por categorias, e "as categorias também precisam ser mutáveis [...] cada empresa tem os seus setores que carregam seus conjuntos de processos"; o agente numa coluna só e os avisos "tipo a ideia de aws sns"; rotinas e botões ligados ao agente escolhido; o Drive fica, mas aberto a mudar no futuro.
+- **D-058 (nova, validada):** o núcleo não aponta para nenhuma parte específica; a ligação fica do lado dela. Os setores são a área interna, que a empresa cria, e o Modelo de Processo pode dizer o seu setor. A ferramenta de IA e os canais de aviso são listas das Configurações. Os avisos saem uma vez, e cada canal ligado recebe. Rotinas e botões seguem a ferramenta escolhida. Nomes de fornecedor saíram do núcleo.
+- **Banco (71 tabelas):** tabela nova `entregavel_pacote` (o pacote, o período e o extra do entregável, do lado do contrato); `item_comercial` ganhou `projeto_id` e `rotina_id`; tarefa, compromisso, nota e link guardam a origem como tabela e registro; saíram `projeto.contrato_id` e `item_comercial_id`, `rotina.pacote_id`, `evento_historico.reuniao_id`, `servico.pagina_padrao_id` e `tipo_entregavel.vai_para_rede`; o link tem tipo `pasta` e `design` e `id_externo`; a regra de lembrete tem `canais`; o serviço foi para a Biblioteca; tipo novo `catalogo` para os tipos de aviso e os indicadores (L-28).
+- **Contratos:** CT-45; a ferramenta é um valor da lista; `planejar_entregavel` só dá a data e o tema; a tarefa avulsa recebe a origem; as portas conferem que cada ferramenta da lista tem um conector; a prova confere os valores das listas abertas contra as Configurações.
+- **Protótipo:** os mesmos dados, só mudados de lugar ou de nome (1414 registros, com as 31 linhas do entregável do pacote e 4 configurações novas: `ferramentas_ia`, `conector_por_ferramenta`, `canais_aviso` e `tipos_que_viram_publicacao`). Os indicadores com "claude" no nome viraram "agente".
+- **Bateria:** o teste 4.9 agora confere todas as partes específicas, os nomes de fornecedor no núcleo e as listas do agente e dos avisos.
+- **Documentos:** especificação (§2, §5, §8.3, §8.5, §9, §10, §17), modelo conceitual (65 coisas, com o entregável do pacote), D-025, D-036, Q-090, `ARQUITETURA_HARNESS.md` §13, glossário (canal de aviso, setor, núcleo e partes específicas, entregável do pacote), `MODULOS.md` (nota), compatibilização (C-120 a C-127), revisão manual (6.w1 a 6.w7) e `ONDE_PARAMOS.md`.
+
+## 1.72 — 21/12/2026 — Claude Code ou Codex, pelo botão
+
+Decisão do usuário na revisão da fase 2: "então, acho que eu quero que vc deixe um caminho nocódigo para isso, e se ele vai chamar o codex ou o claude code depende de um botão que eu deixei selecionado no sistema". E: "o app deve ser fracamente acoplado, isso é muito importante para dar para gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app".
+- **D-057 (nova, validada):** o agente é o Claude Code ou o Codex, conforme o botão "ferramenta preferida" das Configurações. O Claude Code é acordado pelo canal; o Codex, por um iniciador no mesmo computador, que abre o Codex pelo Codex App Server com o mesmo aviso. Os dois usam as mesmas ferramentas do MCP e são conectores fora do núcleo.
+- **Contratos:** CT-44; `contratos/src/portas.ts` ganhou o iniciador, o pedido ao Codex e o botão; `contratos/portas/canal.json` traz os dois caminhos; a conferência das portas confere o botão no protótipo e que o Codex recebe o mesmo aviso do canal.
+- **Acoplamento fraco:** complemento na D-036 e no P12 (funcionalidades como conectores).
+- **Q-090:** itens 1 e 2 respondidos; continuam em aberto a máquina na nuvem e o que fazer no limite de uso. A D-052 ganhou a nota de que o item 3 do desenho ficou superado.
+- **Método:** `apps/iniciador` na estrutura do repositório (§2); o pedido para o Antigravity vem depois da conversa e da aprovação (§12.10).
+- **Compatibilização (C-115 a C-119)**, especificação (§2, §8.1, §8.3), `ARQUITETURA_HARNESS.md` §13, glossário (iniciador), modelo lógico (descrições) e a página de revisão da fase 2.
+- Sem mudança no banco, no protótipo nem nos dados de teste.
+
+## 1.71 — 21/12/2026 — Fase 2, etapa 4: as portas e a página de revisão
+
+Pedido do usuário: "Tá, pode começar" (o próximo passo, a etapa 4), no mesmo jeito de trabalhar da etapa 3. Tudo está em `CONTRATOS.md` §8, com as decisões CT-40 a CT-43, em proposta para a porta da fase 2.
+- **API (nova):** montada do catálogo, uma rota por operação que você chama: 173 rotas num documento OpenAPI 3.1 (`contratos/portas/openapi.json`), com a chave de repetição em toda chamada que grava e um código HTTP por erro (CT-40).
+- **Ferramentas do MCP (novas):** 39 ferramentas, uma por operação com nome que o agente pode chamar, mais `ver_cadastros` e `operar_cadastro` para as 118 de cadastro; as que o agente não faz não viram ferramenta; descrição em português e as dicas do MCP (`contratos/portas/mcp.json`, CT-41).
+- **Canal (novo):** servidor local de mão única; só os 4 avisos que pedem trabalho do agente o acordam, com frase fixa e sem texto de cliente (`contratos/portas/canal.json`, CT-42).
+- **Duas leituras genéricas** no catálogo, `obter_registro` e `listar_registros`, para as telas de cadastro (C-110). O catálogo tem 185 operações.
+- **Página de revisão da fase 2 (nova):** `visualizacao/revisao_fase2.html`, em português simples, com exemplos e a lista das operações com busca e filtros. É a porta da fase 2.
+- **Prova:** as portas saem do catálogo e passam nas conferências (`node gerar_portas.ts`); o OpenAPI passa num validador independente; as operações das sugestões do protótipo passam nos esquemas publicados. 36 chamadas erradas barradas e 14 certas aceitas.
+- **Compatibilização (C-109 a C-114):** o cursor dos avisos (a ordem), a leitura dos cadastros, os avisos do §8.3, o canal fora do modo sem tela (registrado na Q-090), o JSON Schema mais fraco que o contrato (CT-43) e as referências quebradas no documento da API.
+- **Bateria:** teste novo 3.10 (as portas); a página nova entra no teste das páginas. Revisão manual: itens 6.z1 a 6.z8.
+- **Outros documentos:** especificação (§8.2, §8.3, §16), D-047, glossário (API, ferramenta, canal), Q-090, método (andamento da fase 2), `ONDE_PARAMOS.md` (próximo: a porta da fase 2), benchmark BM-F2-06.
+- Sem mudança no banco, nos modelos conceitual e lógico, no protótipo nem nos dados de teste.
+
+## 1.70 — 21/12/2026 — Limpeza de um dado de teste (C-102)
+
+Pedido do usuário, sobre a anotação sem dono achada na 1.69: "se ela não fazer sentido, você tira [...] Não quero lixo poluindo o caminho, não". Depois: "Pode fechar então essa etapa".
+- **Saiu dos dados de teste** o item `is_0119_4` da sugestão da reunião de 19/01 ("Dra. Ana aprova por áudio", uma nota sem dono). Ele não fazia sentido: repetia a nota "Dra. Ana responde melhor por áudio.", criada na mesma reunião e já presa ao contato da Clínica X. A sugestão fica com dois itens aplicados e um rejeitado e continua parcialmente aprovada (C-102 ✅).
+- **Pergunta P17** ("que sugestões esperam a minha aprovação?"): agora 1 linha, a sugestão de 20/01.
+- **Prova:** o caso não se perdeu. "Nota sem dono" virou uma das chamadas erradas de propósito: 33 barradas pelo motivo certo (eram 32), 0 achados no protótipo. O protótipo tem 1342 registros (eram 1344: o item e o registro dele no histórico).
+- Documentos acertados: D-047, `CONTRATOS.md`, `COMPATIBILIZACAO.md` (C-102), revisão manual 6.y8, `ONDE_PARAMOS.md`.
+- Sem mudança no banco, nos modelos, nos contratos nem nas regras do sistema.
+
+## 1.69 — 21/12/2026 — Fase 2, etapa 3: o catálogo de operações
+
+Pedido do usuário: "com base na versão v1.68, vamos fazer o próximo passo", sem aprovar ponto por ponto ("faça suas próprias revisões e validações, e me dê revisões mais abrangentes"). O próximo passo era a fase 2, etapa 3. Tudo está em `CONTRATOS.md` §7, com as decisões CT-32 a CT-39, em proposta para a porta da fase 2.
+- **Catálogo de operações (novo):** 65 operações com nome e as de cadastro de 41 cadastros (`criar_`, `alterar_`, `excluir_`), 183 no total, num catálogo só para a tela, a API, o MCP, o JSON colado e os efeitos de tarefa. Cada uma diz o que recebe, o que devolve, quem pode chamar, o que o agente faz com ela e os erros. Código: `contratos/src/operacoes.ts`, `operacoes_cadastro.ts` e `catalogo.ts`.
+- **O agente propõe, você aprova:** pelo MCP, o agente faz direto só a fila, o preparo dos pontos, a proposta em rascunho, a data dos entregáveis, notas, links e perguntas; o resto que grava vira sugestão; aprovar pontos, decidir sugestões, configurações, acessos, pagamentos, estado de contrato, medição e dispensa são só seus (CT-33).
+- **Efeitos de tarefa:** só as operações marcadas; as de dinheiro e as que rodam sozinhas só depois do ponto; a tarefa refeita não repete o efeito do zero (cada operação atualiza, repete ou não faz nada), com a chave guardada no histórico, sem tabela nova (CT-33, CT-34).
+- **Chamada repetida** não faz duas vezes (chave de repetição, como o rascunho do IETF; CT-35).
+- **Erros** com código e mensagem em português: edição cruzada (L-06), exclusão bloqueada com a lista do que está aberto (L-08) e regra do banco com nome e frase (F-06, as frases geradas do modelo lógico) (CT-36).
+- **Gerador dos contratos:** `entidades.ts` ganhou o que as operações precisam de cada tabela (`META`) e as frases de todas as regras com nome do banco (`REGRAS_DO_BANCO`).
+- **Prova:** as operações que o protótipo usa têm contrato; 32 chamadas erradas são barradas pelo motivo certo e 12 certas, aceitas; 5 erros de verdade do banco criado pela migração viram a frase da regra; toda entrada e saída vira JSON Schema. **Achado:** uma sugestão pendente do protótipo pede uma nota sem dono; o dado de teste ficou como está (C-102).
+- **Compatibilização (C-102 a C-108):** sobras de "Claude" na especificação (§5, §11) e a falha da IA no §7.1 como na D-054; o §8.2 com os nomes do catálogo e a sessão do agente; o agente criando trabalho direto e os efeitos sensíveis, ajustados à D-050 e à D-024; o número de tabelas do `CONTRATOS.md`.
+- **Bateria:** teste novo 3.9 (o catálogo de operações). Revisão manual: itens 6.y1 a 6.y8.
+- **Outros documentos:** especificação (§7.1, §8.2, §16), D-047, glossário (operação, porta, chave de repetição), formato de processos (efeitos), método (andamento da fase 2), `ONDE_PARAMOS.md` (próximo: etapa 4), benchmark BM-F2-05 (dicas do MCP e chave de repetição).
+- Sem mudança no banco, nos modelos conceitual e lógico, no protótipo nem nos dados de teste.
+
+## 1.68 — 21/12/2026 — Fluxo de trabalho nas fases de código
+
+Pedido do usuário: um plano para o trabalho de código com o Claude como arquiteto e desenvolvedor principal, o ChatGPT Pro para desenvolver ou revisar e o Antigravity do Google como executor no GitHub, já que nas férias ele só vai ter o celular. Vale só nas fases em que existe código e não substitui nada do método. Tudo está na nova **D-056**, com as frases dele.
+- **`METODO_IMPLEMENTACAO.md` §12 (novo):** papéis, três níveis de tarefa (A crítica, B normal, C simples), ciclo de cada tarefa, painel e fichas em linguagem simples na pasta `controle/` do repositório, formatos do pedido e do relatório, aprovação no Antigravity antes de cada ação sensível, merge só pelo usuário depois de o Claude dizer "pode juntar", e os limites conhecidos das ferramentas (pesquisa de 21/12).
+- **Aprovados por último, com um "sim":** as três barreiras de teste, a versão principal travada no GitHub, o `AGENTS.md` como arquivo único de regras (o `CLAUDE.md` aponta para ele) e o uso da cota.
+- **Toda versão nova vem com o pedido para subir (§12.10, a pedido do usuário):** quem entregar uma versão nova entrega junto o pedido pronto para o Antigravity, com o modelo do texto. A regra também está no `00_LEIA_PRIMEIRO.md` e no `ONDE_PARAMOS.md`.
+- **No resto do método:** a estrutura do repositório (§2) ganhou `AGENTS.md` e `controle/`; o ciclo (§5), os papéis (§7) e a fase 0 apontam para o §12.
+- **Glossário:** nível da tarefa de código, ficha da tarefa, painel de controle e merge.
+- **`00_LEIA_PRIMEIRO.md` e `ONDE_PARAMOS.md`:** versão, a D-056 e a regra de trabalho nas fases de código.
+- **Bateria:** o teste 4.3 passou a aceitar `AGENTS.md` e `controle/` como arquivos do repositório, fora do pacote, como já fazia com o `CLAUDE.md`.
+- Sem mudança no banco, nos contratos, no protótipo nem nos dados de teste.
+
+## 1.67 — 21/12/2026 — O sistema sem cara de agência
+
+Pedido do usuário: o mHBOS é um mapeamento de processos com pontos de checagem e revisão, para qualquer serviço que dá para fazer com ajuda de IA (administrativo, marketing e outros). Ele vai usar como agência, por isso os exemplos são da Agência Exemplo e das clínicas fictícias, que continuam como estão. Cinco pontos em que o próprio sistema tinha cara de agência foram corrigidos, um por vez, cada um com a aprovação dele:
+1. **Social media opcional, em duas partes independentes:** "social media da empresa" (a marca da própria empresa, começa ligado) e "social media para clientes" (as marcas dos clientes, começa desligado), nas Configurações. Desligar não apaga nada. Nada do núcleo depende dele. Em `MODULOS.md` (módulo 11), D-025 (duas configurações novas), D-030 (nota), especificação (§5, §5.2, §5.3 e §17), modelo conceitual (§3.9) e glossário (Publicação).
+2. **Catálogo de serviços livre, que começa vazio:** os 5 serviços de design são só o exemplo da Agência Exemplo. No modelo conceitual (Serviço e R-30), na especificação (§5.1) e no `ONDE_PARAMOS.md`.
+3. **Visão do produto (especificação §1):** o sistema é para qualquer empresa; a Agência Exemplo é a empresa fictícia dos exemplos, não um limite.
+4. **A regra comercial sem apelido:** o princípio P11 passou a se chamar "Condições comerciais configuráveis", e o `ONDE_PARAMOS.md` diz "As regras do negócio são configuradas por cada empresa. Só fica fixo o que o sistema precisa para funcionar". Também na lista de decisões (D-031) e nos itens 6.3 e 6.14 da revisão manual. A frase do usuário ("Agência é consultoria.") continua na D-031, como registro.
+5. **Papelaria digital:** na lista dos serviços respondida em 07/12 (`DECISOES.md`), "a parte digital da papelaria das clínicas" virou "Papelaria digital". A resposta da Q-033 ficou como registro.
+- **Duas sobras da busca final, trocadas a pedido do usuário ("Troca as duas"):** o campo `empresa` do contato passou a ser descrito como "Nome da empresa" (antes, "Nome da clínica ou empresa"; modelo lógico, esquema Drizzle e contratos gerados de novo), e o título da especificação §5.1 passou a ser "Condições comerciais configuráveis", igual ao P11.
+- **Teste novo 4.9** na bateria: "O núcleo do sistema não depende de nenhum tipo de negócio: agência, clínicas e social media aparecem só como exemplo ou como módulo opcional." Confere que nenhuma tabela fora do social media aponta para ele, que as duas configurações estão escritas e que as frases retiradas não voltaram.
+- Fora a descrição do campo `empresa`, sem mudança no banco, nos contratos, no protótipo nem nos dados de teste. Histórico (entradas antigas deste arquivo, `historico/` e `referencia_marco01/`) intacto.
+
 ## 1.66 — 21/12/2026 — O ator do agente passa a se chamar "agente"
 
 Resposta do usuário à Q-091: "Sim, troca".

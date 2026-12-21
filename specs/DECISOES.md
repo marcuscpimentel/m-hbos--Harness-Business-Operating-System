@@ -36,7 +36,7 @@
 | D-028 | Método de implementação (orientado por especificação, fases com portas, fatias verticais, benchmark) | **Validada** |
 | D-029 | Modo de execução (manual ou IA) decidido por tarefa no processo aplicado; contexto da tarefa acessível a pessoa e à IA | **Validada** |
 | D-030 | Social media: registro de publicações (histórico de conteúdo) com métricas opcionais | Direção do usuário / desenho em proposta |
-| D-031 | Comercial flexível ("agência é consultoria"): condições comerciais configuráveis; respostas do levantamento comercial e financeiro | **Validada** |
+| D-031 | Condições comerciais configuráveis; respostas do levantamento comercial e financeiro | **Validada** |
 | D-032 | Skills: padrão em toda tarefa, não obrigatórias, desativáveis; pasta no repositório (GitHub). O Drive pode ser usado pela API (corrigido pela D-037) | **Validada** |
 | D-033 | Agendamento de processos: âncora, direção e tipo de prazo (resolve os processos internos); marcação externo/interno | **Validada** |
 | D-034 | **Área do cliente**: app separado (sobre a mesma API) com tudo o que o cliente vê; branding; **fora do MVP**, com o sistema preparado para ela | **Validada** |
@@ -52,7 +52,7 @@
 | D-044 | Modelo lógico de dados (fase 1, etapa 2): 68 tabelas com tipos, obrigatoriedade, regras, únicos e índices, independente de banco; decisões L-01 a L-22 | **Validada** em 17/12/2026 (Q-085) |
 | D-045 | Modelo físico (fase 1, etapa 3): esquema Drizzle gerado do modelo lógico, migrações do D1, medida com três anos de histórico; decisões F-01 a F-13 e índices novos | **Validada** em 17/12/2026 (Q-086), exceto a taxa do funil, que virou a D-046 |
 | D-046 | Fechamento mensal de indicadores (Data e Analytics): no dia 1º, o sistema grava os números estratégicos do mês anterior numa tabela pequena (`indicador_mensal`); produção pela data da entrega, financeiro pela data do recebimento | **Validada** em 17/12/2026 (Q-087); a lista de indicadores foi delegada ao Claude |
-| D-047 | Contratos (fase 2): os esquemas de tudo o que entra e sai, em Zod 4, gerados do modelo lógico para as tabelas e escritos à mão para os formatos JSON, os processos e os avisos do canal; decisões CT-01 a CT-26 | Proposta em 17/12/2026 (etapas 1 e 2 de 4); a revisão é na porta da fase 2; Q-088 respondida (só a versão atual vale) |
+| D-047 | Contratos (fase 2): os esquemas de tudo o que entra e sai, em Zod 4, gerados do modelo lógico para as tabelas e escritos à mão para os formatos JSON, os processos e os avisos do canal; decisões CT-01 a CT-45 | Proposta em 17/12/2026 (etapas 1 e 2 de 4), com a etapa 3 (catálogo de operações) e a etapa 4 (portas e página de revisão) em 21/12/2026; a revisão é na porta da fase 2 (`visualizacao/revisao_fase2.html`); Q-088 respondida (só a versão atual vale) |
 | D-048 | O sistema é o harness: tudo é processo, tudo é estado, decisão só no ponto de ancoragem (decisão no meio vira duas tarefas); camada rasa de processos que organizam processos; o agente executa e cuida dos pontos pendentes | Validada (18/12/2026) |
 | D-049 | Quatro tipos de gatilho (horário, manual, ligação com outro processo, mudança nos dados) e ligações entre processos no padrão do MS Project (TI, II, TT, IT, com folga) | Validada (18/12/2026) |
 | D-050 | Fila em duas origens (regra do banco e itens estratégicos do modelo, aprovados por você); oportunidade, Scrum diário e retrospectiva como processos; mudança de skill passa por você | Validada (18/12/2026) |
@@ -61,6 +61,9 @@
 | D-053 | Pontos em aberto: prazo opcional por ponto; o agente revisa todos os pontos em aberto todo dia, sempre avisa e prepara cada um com contexto, opções e recomendação; nada se decide sozinho; quatro ritmos (na hora, manual, varredura sem modelo, Scrum preparado às 7h); estratégia dentro das rotinas das 7h e 19h | Validada (18/12/2026) |
 | D-054 | Erro é da tarefa: o processo fica aberto até tudo dar certo; tentativas da IA no Modelo (padrão 1, como a D-029) | Validada (18/12/2026) |
 | D-055 | Passo 0: a arquitetura do harness no banco e nos contratos, coluna por coluna (os 14 itens do `COMPATIBILIZACAO.md`), com três mudanças: o modelo da execução em coluna própria, o banco já preparado para Claude Code e Codex, e os limites de uso por ferramenta nas Configurações | Validada (20/12/2026), item a item |
+| D-056 | Fluxo de trabalho nas fases de código: Claude como arquiteto e desenvolvedor do código importante, Antigravity como executor com acesso ao GitHub, ChatGPT como segunda opinião; três níveis de tarefa; ciclo de cada tarefa; painel e fichas em linguagem simples; merge só pelo usuário. Testes, versão principal travada, AGENTS.md como arquivo único de regras e uso da cota; toda versão nova vem com o pedido pronto para subir | Validada (21/12/2026), item a item |
+| D-057 | Acordar o agente: Claude Code ou Codex, conforme o botão "ferramenta preferida"; o Claude Code pelo canal, o Codex pelo iniciador, dois conectores fora do núcleo, com o mesmo aviso e as mesmas ferramentas do MCP | Validada (21/12/2026); responde os itens (1) e (2) da Q-090 |
+| D-058 | Acoplamento fraco: tudo são processos na mesma estrutura, agrupados por setores que a empresa cria; o núcleo não aponta para nenhuma parte específica (a ligação fica do lado dela); o agente é uma coluna escolhida numa lista que você edita; os avisos saem uma vez e cada canal ligado recebe (como o SNS); rotinas e botões seguem o agente escolhido; nomes genéricos no lugar de nomes de fornecedor | Validada (21/12/2026), sobre a análise de acoplamento da 1.72 |
 
 Formato de cada item: **status · data · origem**, seguido de contexto, decisão, alternativas consideradas, consequências e conflitos.
 
@@ -847,9 +850,9 @@ Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referênci
 | Medição | Parâmetros de medição por contrato ou serviço: o que se mede, período, fonte de contagem, regra de faturamento (sem padrão fixo) | Q-046 |
 | Drive | Modelos de estrutura de pastas e o momento de criação (no pagamento) | Q-048 |
 | Processos | Prazos em dias úteis ou corridos (úteis), feriados, recálculo automático ou proposto (proposto) | Q-025 |
-| Processos | Áreas internas da empresa (Marketing, Comercial, Administrativo) | Q-032 |
+| Processos | Áreas internas da empresa, os setores (exemplos: Marketing, Comercial, Administrativo; a empresa cria os seus) | Q-032, D-058 |
 | Processos | Catálogo de ferramentas | D-019 |
-| Lembretes | Regras de lembrete: antecedência, horários, canal (Telegram) | Q-004 |
+| Lembretes | Regras de lembrete: antecedência, horários, canais (da lista de canais de aviso) | Q-004, D-058 |
 | Agente | Autonomia por tipo de ação: direto ou por proposta (escrita sensível por proposta) | Q-005 |
 | Agente | Limite de tarefas por execução do Claude (10) e duração da reserva (15 min) | D-020, ESPEC §6 |
 | Agente | Horário do executor local (9h–17h) e intervalo do canal (30 s) | D-023 |
@@ -860,6 +863,11 @@ Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referênci
 | Agente | Lista de modelos de IA que uma tarefa pode escolher (lista aberta) — acrescentado em 18/12/2026 | D-051 |
 | Lembretes | Horários da varredura dos pontos em aberto, feita por código, sem modelo (valores padrão na Q-004) — acrescentado em 18/12/2026 | D-053 |
 | Agente | Limite de uso por ferramenta de IA (Claude Code e Codex; vazio = sem limite; valores na Q-090) e ferramenta preferida (`claude_code`) — acrescentado em 20/12/2026 | D-052, D-055 |
+| Social media | Social media da empresa, para a marca da própria empresa (`social_media_empresa`, ligado) — acrescentado em 21/12/2026 | D-030 |
+| Social media | Social media para clientes, para as marcas dos clientes (`social_media_clientes`, desligado) — acrescentado em 21/12/2026 | D-030 |
+| Agente | Lista das ferramentas de IA (`ferramentas_ia`: `claude_code`, `codex`) e o conector que acorda cada uma (`conector_por_ferramenta`) — acrescentado em 21/12/2026 | D-058 |
+| Lembretes | Canais de aviso (`canais_aviso`: Telegram e e-mail); cada canal ligado recebe a sua cópia de cada aviso — acrescentado em 21/12/2026 | D-058 |
+| Social media | Tipos de entregável que viram publicação (`tipos_que_viram_publicacao`; até a 1.72, uma marcação no tipo de entregável) — acrescentado em 21/12/2026 | D-058 |
 
 **Consequência técnica.** As configurações ficam guardadas no D1 e são **versionadas no histórico de eventos** (quem mudou, quando, antes e depois). O núcleo lê as configurações em vez de constantes. O MCP pode **ler** as configurações, mas alterar exige ação humana ou proposta.
 
@@ -962,6 +970,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 **Status:** direção do usuário (requisito do MVP, D-026) · desenho em proposta · 07/12/2026 (noite)
 
 > **Nota de compatibilização (16/12/2026):** a publicação virou o complemento de rede social do **entregável** (D-038): o ciclo (previsto → em produção → pronto → entregue) é do entregável, a agenda distribui entregáveis, e a medição conta os entregáveis do pacote.
+>
+> **Nota (21/12/2026, usuário):** o social media é **opcional, em duas partes independentes**, cada uma ligada ou desligada nas Configurações (D-025): **social media da empresa** (a marca da própria empresa; começa ligado, porque quase toda empresa faz marketing) e **social media para clientes** (as marcas dos clientes; começa desligado). Desligar não apaga nada: os dados ficam guardados e só deixam de aparecer. Nada do núcleo (tarefas, processos, contratos, parcelas, entregáveis) depende dele. O texto abaixo fica como foi decidido.
 
 **Contexto (usuário).**
 - O recurso **nasce no social media da própria empresa** e **serve também para o social media dos clientes**.
@@ -1012,7 +1022,7 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
   2. Social media (**contínuo** e **pacote**);
   3. Desenvolvimento de sites e landing pages;
   4. Vídeos (edição e criação de vídeo institucional);
-  5. Papelaria (a parte digital da papelaria das clínicas).
+  5. Papelaria digital.
   Cada um tende a virar um Modelo de Processo externo.
 - **Imagem e vídeo** (Q-029): manual no início. No futuro, conexão com ferramentas de geração (por exemplo, Higgsfield), via catálogo de ferramentas e conectores no nível da tarefa (D-019).
 - **Autonomia do agente** (Q-005): definida no Modelo (modo por tarefa, D-029), com **padrão sempre manual**.
@@ -1314,6 +1324,8 @@ Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
   - **Recursos específicos do D1** (`batch()`, funções JSON, colunas geradas, escrita condicional) ficam **só dentro do adaptador `d1`**. A porta `UnidadeDeTrabalho` expressa "atômico". No D1 isso vira `batch()`; num Postgres, uma transação normal.
   - **SQL padrão sempre que possível** nas migrações e consultas. Recursos exclusivos do SQLite/D1 ficam documentados no adaptador.
   - O **Drizzle** ajuda, porque trabalha com SQLite, Postgres e MySQL, mas **não é ele que garante a troca**. Quem garante é o isolamento por portas.
+- **Funcionalidades como conectores (complemento de 21/12/2026, D-057).** O usuário: "lembre-se que, no geral, o app deve ser fracamente acoplado, isso é muito importante para dar para gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app, entende?" O que dá para ligar, desligar ou trocar (o social media para clientes, §5.3 da especificação; os dois caminhos que acordam o agente, D-057) fica fora do núcleo, como um conector: o núcleo publica o que acontece e oferece as suas portas, sem saber quem está do outro lado. Desligar ou trocar um conector não mexe no núcleo.
+- **Sem nada sob medida no núcleo (complemento de 21/12/2026, D-058).** Nenhuma tabela do núcleo aponta para as partes específicas: quando uma parte específica tem dados de um registro do núcleo, a ligação fica do lado dela (como a publicação e, desde a 1.73, o entregável do pacote). O agente e os canais de aviso são listas que você edita, e os nomes de fornecedor saíram do núcleo.
 - **Anti-requisitos novos:**
   - caso de uso ou núcleo que importe biblioteca de banco ou de serviço externo;
   - rota da API ou ferramenta MCP que escreva SQL direto;
@@ -1677,7 +1689,7 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ---
 
 ### D-047 — Contratos (fase 2)
-**Status:** proposta em 17/12/2026 · Claude (pedido do usuário: "pode", depois da bateria de testes; etapa 2: "Sim, por favor"). Etapas 1 e 2 de 4 feitas. A revisão é na porta da fase 2, numa página em português simples (METODO_IMPLEMENTACAO.md, fase 2).
+**Status:** proposta em 17/12/2026 · Claude (pedido do usuário: "pode", depois da bateria de testes; etapa 2: "Sim, por favor"). As 4 etapas feitas (a 3 e a 4 em 21/12/2026). A revisão é na porta da fase 2, numa página em português simples (METODO_IMPLEMENTACAO.md, fase 2).
 
 **O que é.** O formato exato de tudo o que entra e sai do sistema: cada tabela, cada coluna JSON, cada aviso do canal e, nas próximas etapas, cada operação da API e do MCP. Todas as portas usam o mesmo contrato; o que não bate é barrado com o motivo, em português, antes de chegar ao banco. Detalhes, decisões CT-01 a CT-13 e a tabela dos formatos: `CONTRATOS.md`. Pesquisa: `benchmarks/BM-F2_CONTRATOS.md`.
 
@@ -1700,7 +1712,24 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 - **Achado:** a Biblioteca do protótipo estava vazia por dentro (tarefas sem entradas, saídas e passos; processos sem ligações). Foi escrita no formato novo (C-84).
 - **Q-088 respondida (17/12/2026):** "Não existe versão 2 de um processo de template. Existe a versão atual. Pode salvar histórico, se quiser, mas só existe uma versão atual." E: "alterações nos processos de template não influenciam no que já está rodando." **Aplicado:** a sequência de um Modelo de Processo aponta para o Modelo de Tarefa, que entra sempre na versão atual; as versões anteriores ficam como histórico (D-027); a cópia congelada guarda a versão de cada tarefa usada na aplicação; salvar um Modelo de Tarefa confere os Modelos de Processo que o usam e barra a mudança que quebraria uma ligação (CT-15, CT-20). **Mudou no modelo lógico (validado na D-044):** a tabela `versao_processo_sequencia` aponta para `modelo_tarefa` (`modelo_tarefa_id`), e não mais para uma versão (C-89).
 
-**Próximas etapas:** 3) o catálogo de operações, com permissões e erros (inclui as operações dos efeitos); 4) as portas (OpenAPI, ferramentas do MCP, canal) e a página de revisão.
+**Etapa 3 (21/12/2026): o catálogo de operações** (`CONTRATOS.md` §7, decisões CT-32 a CT-39). Pedido do usuário: seguir para o próximo passo do pacote, trabalhando com autonomia ("faça suas próprias revisões e validações, e me dê revisões mais abrangentes").
+- **Um catálogo só** para a tela, a API, o MCP, o JSON colado e os efeitos de tarefa: 65 operações com nome (escritas à mão) e as de cadastro de 41 cadastros, montadas do esquema de cada tabela (`criar_`, `alterar_`, `excluir_`). Cada operação diz o que recebe, o que devolve, quem pode chamar, o que o agente faz com ela e os erros.
+- **O agente propõe, você aprova** (P3, P17): pelo MCP, ele faz direto só a fila, o preparo dos pontos, a proposta em rascunho, a data dos entregáveis, notas, links e perguntas; o resto que grava vira sugestão; aprovar pontos, decidir sugestões, configurações, acessos, pagamentos, estado de contrato, medição e dispensa são só seus.
+- **Efeitos:** só as operações marcadas; as de dinheiro e as que rodam sozinhas só depois do ponto; a tarefa refeita não repete o efeito (a chave vai no histórico, sem tabela nova).
+- **Erros** com código e mensagem em português: edição cruzada (L-06), exclusão bloqueada com a lista do que está aberto (L-08) e regra do banco com nome e frase (F-06), conferida com erros de verdade do banco criado pela migração.
+- **Prova:** todas as operações que o protótipo usa têm contrato; 33 chamadas erradas são barradas pelo motivo certo e 12 certas, aceitas; 5 erros de verdade do banco viram a frase da regra. **Achado:** uma sugestão pendente do protótipo pedia uma nota sem dono; na 1.70, com o aval do usuário, o item saiu dos dados de teste, porque repetia a nota que já está na ficha da Dra. Ana (C-102).
+
+**Etapa 4 (21/12/2026): as portas e a página de revisão** (`CONTRATOS.md` §8, decisões CT-40 a CT-43). Pedido do usuário: "Tá, pode começar", no mesmo jeito de trabalhar da etapa 3.
+- **A API** sai do catálogo: uma rota por operação que você chama, num documento OpenAPI 3.1 (`contratos/portas/openapi.json`), com a chave de repetição em toda chamada que grava e um código HTTP para cada erro. Duas leituras genéricas servem às telas de cadastro (sem as credenciais de acesso).
+- **O MCP:** uma ferramenta por operação com nome que o agente pode chamar, e os cadastros por duas ferramentas de apoio, para a lista não dobrar de tamanho. As operações que o agente não faz não viram ferramenta.
+- **O canal:** servidor local de mão única; só os 4 avisos que pedem trabalho do agente o acordam, com uma frase fixa e sem texto de cliente.
+- **A página de revisão** (`visualizacao/revisao_fase2.html`) explica a fase 2 em português simples, com exemplos e a lista das operações.
+- **Prova:** os três documentos saem do catálogo e passam nas conferências; o OpenAPI passa num validador independente; as operações das sugestões do protótipo passam nos esquemas publicados (teste 3.10).
+- **Achados:** a leitura dos avisos usava dois formatos de cursor (C-109); a tela não tinha como ler os cadastros (C-110); o canal não funciona no modo sem tela do Claude Code, o que importa para a Q-090 (C-112); o JSON Schema publicado não leva as regras de dois campos (C-113, CT-43).
+
+**Complemento (21/12/2026, versão 1.72):** na conversa de revisão, o usuário decidiu os dois caminhos para acordar o agente, Claude Code ou Codex, pelo botão "ferramenta preferida" (D-057, CT-44). **Complemento (21/12/2026, versão 1.73):** sobre a análise de acoplamento, o usuário decidiu que nada no núcleo é sob medida e que o agente e os avisos são listas que ele edita (D-058, CT-45).
+
+**Próximo passo:** a porta da fase 2. O usuário revisa a página e diz se aprova. Depois, a fase 0.
 
 ---
 
@@ -1816,7 +1845,7 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ---
 
 ### D-052 — Ferramentas de execução: Claude Code e Codex, e como o harness aciona cada uma
-**Status:** proposta · 18/12/2026 · em aberto na Q-090 (o usuário quer estudar antes de decidir)
+**Status:** proposta · 18/12/2026 · os itens (1) e (2) da Q-090 foram respondidos em 21/12/2026 (D-057); o item (3) continua em aberto
 
 **Contexto (usuário).** "Quando eu falei que o sistema deveria poder rodar tanto no Claude Code quanto no Codex, e que deveria existir uma forma inteligente de direcionar isso, seria para tentar fazer esse controle de cota." Em 18/12, perguntado se o executor pode chamar o Claude Code e o Codex direto, uma chamada por tarefa, ele respondeu: "O número 2 eu ainda não sei. Porque se eles chamam o Claude Code e o Codex, eles tinham que chamar um dos dois, eles tinham que decidir qual chamar. Realmente eu ainda preciso estudar um pouco mais... Então por enquanto eu deixo isso como uma pendência."
 
@@ -1831,6 +1860,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 4. **Como chamar cada uma.** Pela página oficial da Anthropic conferida em 18/12/2026 (atualizada em 30/10/2026), o Claude Code original rodando sem tela (`claude -p`), logado com a própria assinatura, é aceito e gasta o limite da assinatura; continua proibido usar o login da assinatura no Agent SDK ou em programas de terceiros, e os limites supõem uso comum, individual. O Codex (`codex exec`) teria de ser conferido nas regras da OpenAI. Isso mudaria a proibição da D-007 (§8.1 e §15), e o executor rodaria 24h numa VPS, que hoje é "fase futura" (D-008, D-023).
 
 **Para decidir na Q-090:** usar ou não o Codex; quem escolhe a ferramenta; se o executor chama as ferramentas direto e onde ele roda.
+
+> **Respondido em 21/12/2026 (D-057):** usar os dois, e quem escolhe é você, por um botão no sistema (a ferramenta preferida), e não o sistema pela cota (o item 3 do desenho acima fica superado). Continuam em aberto o executor na VPS (item 4 do desenho) e o que fazer quando a ferramenta escolhida chega no limite de uso.
 
 ---
 
@@ -1911,3 +1942,62 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 **O que continua em aberto:** a Q-090 (usar o Codex de fato, quem escolhe a ferramenta de cada tarefa e como chamar cada uma); os valores dos limites de uso (Q-090) e dos horários da varredura (Q-004); e a Q-091 (o tipo de ator `claude`), respondida em 21/12/2026: "Sim, troca". O tipo de ator passou a se chamar `agente` (versão 1.66).
 
 **Como foi aplicado (20/12/2026, versão 1.65):** modelo conceitual (64 coisas), lógico (70 tabelas, decisões L-23 a L-27), físico (migração inicial gerada de novo, F-03), contratos (CT-27 a CT-31) e protótipo (P30, P31, R21 a R23), com a conferência completa. As escolhas de detalhe feitas no caminho estão no `COMPATIBILIZACAO.md` (C-97 a C-101).
+
+### D-056 — Fluxo de trabalho nas fases de código
+**Status:** validada · 21/12/2026 · usuário, item a item
+
+**Contexto.** Nas férias, o usuário vai ter tempo, mas só o celular. A conversa de especificação com o Claude não escreve no GitHub, e o ChatGPT do usuário também não tem acesso ao repositório. O Jules, do Google, já não aceita tarefas e sai do ar em 31/12/2026. O Antigravity do Google (plano Google AI Pro do usuário) roda agentes na nuvem, funciona no navegador do celular, mexe no GitHub e oferece os modelos Claude. O primeiro teste deu certo em 21/12/2026: o Antigravity subiu as especificações 1.66 para `specs/`, com a tag `specs-v1.66`. O usuário pediu, então, um plano para o trabalho de código com o Claude como arquiteto e desenvolvedor principal, o ChatGPT Pro para desenvolver ou revisar e o Antigravity.
+
+**Alcance (frase do usuário).** "esse que eu tô falando é apenas para as fases de code; ou seja, ele não substitui nada, apenas acrescente um nível de planejamento para os casos que existe código". O método (D-026, D-028) continua inteiro. Esta decisão é sobre construir o mHBOS; os agentes que vão trabalhar dentro dele continuam na Q-090.
+
+**Decisão (validada).** Texto completo no `METODO_IMPLEMENTACAO.md` §12.
+1. **Papéis (§12.1):** o Claude planeja, divide em tarefas, escreve o código e os testes importantes e confere cada entrega; o Antigravity executa no GitHub; o ChatGPT é a segunda opinião; o usuário faz o trabalho braçal e as aprovações. Frase: "eu não quero ter que gerenciar na parte técnica, pensante, de planejamento. o trabalho braçal eu vou fazer". Aprovação dos itens 1 a 4 do plano: "até o 4 eu aprovo".
+2. **Três níveis de tarefa (§12.2):** A (crítica), B (normal) e C (simples), e o nível decide quem escreve e quem revisa.
+3. **Ciclo de cada tarefa (§12.3 e §12.5):** pedido, execução numa cópia separada, relatório com a saída real dos testes, conferência pelo Claude, revisão extra no nível A, merge.
+4. **Controle (§12.4):** pasta `controle/`, fora de `specs/`, com o painel e uma ficha por tarefa. Frase: "eu preciso que tudo siga procedimento documental que permita eu entender e saber se teremos problemas, se vai dar erros, etc". Formato da ficha (o que vai ser feito, risco, o que pode dar errado, resultado) e cores do painel: "sim".
+5. **Aprovação no Antigravity (§12.7):** modo que pede aprovação antes de cada ação sensível. Frase: "não tem problema eu dar aprovação toda hora".
+6. **Merge só pelo usuário (§12.3, passo 7),** depois de o Claude dizer "pode juntar". Frase: "pode ser".
+7. **A conversa de especificação** fica com o Claude normal. O usuário tirou o Duet do plano por enquanto, porque a cota dele vai só até 07/01 e gasta mais.
+
+8. **Testes, versão principal travada, regras e cota (§12.6 a §12.9):** as três barreiras de teste, a versão principal travada no GitHub, o `AGENTS.md` como arquivo único de regras (o `CLAUDE.md` aponta para ele) e o uso da cota. Antes, o usuário pediu para estudar melhor os recursos ("precisamos estudar um pouco melhor os recursos que existem"); a pesquisa foi feita no mesmo dia (§12.11). Depois de ler, aprovou os quatro: "sim".
+9. **Toda versão nova vem com o pedido para subir (§12.10):** quem entregar uma versão nova do pacote entrega junto o pedido pronto para o Antigravity subir essa versão para `specs/`. Frase: "sempre que fosse feito coisas e surgissem novas versões, surgisse uma opção para já me dar um prompt e mandar subir no antigravity".
+
+**Como foi aplicado (21/12/2026, versão 1.68):** `METODO_IMPLEMENTACAO.md` (§2, §5, §7, fase 0 e o §12 novo), glossário, `00_LEIA_PRIMEIRO.md` e `ONDE_PARAMOS.md`. A bateria passou a aceitar `AGENTS.md` e `controle/` como arquivos do repositório, fora do pacote.
+
+---
+
+### D-057 — Acordar o agente: Claude Code ou Codex, pelo botão
+**Status:** validada · 21/12/2026 · usuário
+
+**Contexto.** Na revisão da fase 2, o usuário soube que o canal (D-023) acorda só o Claude Code, com a janela aberta. O Codex não tem esse aviso numa sessão aberta, mas pode ser aberto por outro programa, pelo Codex App Server, que a OpenAI documenta. O usuário decidiu: "então, acho que eu quero que vc deixe um caminho nocódigo para isso, e se ele vai chamar o codex ou o claude code depende de um botão que eu deixei selecionado no sistema".
+
+**Decisão (validada):**
+1. **Os dois caminhos ficam no código.** O Claude Code é acordado pelo canal (CT-42), como já era. O Codex é acordado por um **iniciador**: um programa no mesmo computador e no mesmo horário do canal, que faz a mesma consulta aos avisos e, quando chega um dos 4 avisos que pedem trabalho do agente, abre o Codex pelo Codex App Server e começa uma conversa com o pedido do aviso.
+2. **O botão é a ferramenta preferida** das Configurações (`ferramenta_preferida`, grupo agente, criada na D-055, padrão `claude_code`). Os dois programas olham o botão; só o da ferramenta escolhida age.
+3. **O mesmo aviso e as mesmas ferramentas.** O Codex recebe a mesma frase fixa e os mesmos dados de roteamento do canal, sem texto de cliente (§12), e trabalha pelas mesmas ferramentas do MCP do mHBOS. As regras do que o agente pode fazer (CT-33) valem para os dois.
+4. **Os dois caminhos são conectores** (P12, D-036). Na mesma conversa, o usuário lembrou: "lembre-se que, no geral, o app deve ser fracamente acoplado, isso é muito importante para dar para gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app, entende?" O núcleo só publica os avisos (`GET /api/eventos`) e não sabe quem acorda o agente. O canal e o iniciador ficam fora do núcleo, cada um no seu app (`apps/channel` e `apps/iniciador`), e trocar ou desligar um não mexe no núcleo. Uma terceira ferramenta, no futuro, seria um conector novo e um valor novo no botão.
+
+**O que fica em aberto (Q-090):** o executor na VPS (`claude -p` e `codex exec`), o que fazer quando a ferramenta escolhida chega no limite de uso e os valores desses limites. Antes de construir o iniciador, conferir nas regras da OpenAI o uso do Codex com a assinatura por outro programa.
+
+**Como foi aplicado (21/12/2026, versão 1.72):** D-036 e P12 (funcionalidades como conectores), `METODO_IMPLEMENTACAO.md` §2 (`apps/iniciador`), `CONTRATOS.md` (CT-44, §8.3, `contratos/src/portas.ts`, `contratos/portas/canal.json`), especificação (§8.1, §8.3), `ARQUITETURA_HARNESS.md` §13, Q-090, glossário (iniciador), modelo lógico (descrição da ferramenta e de "acionada por") e a página de revisão da fase 2.
+
+### D-058 — Acoplamento fraco: processos por setor, núcleo sem nada sob medida, agente e avisos como listas
+**Status:** validada · 21/12/2026 · usuário
+
+**Contexto.** O usuário pediu uma análise a fundo pela premissa da D-057: "o app deve ser fracamente acoplado, isso é muito importante para dar para gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app". A análise (`analise_acoplamento_v1.72.md`, fora do pacote) achou listas fechadas no banco, o núcleo apontando para as partes específicas em 13 lugares e nomes de fornecedor no núcleo. Sobre ela, o usuário decidiu:
+- sobre "módulos": "eles tem a mesma estrutura, de processos montados na mesma estrutura de etapas, pontos e agente. o que muda de um para outro é que são agrupados em categorias, tipo categoria de comercial, de operações, etc";
+- e completou: "as categorias também precisam ser mutáveis: estamos falando de um sistema generalista, que pode se elasticar para qualquer tipo de empresa, e isso, do mesmo jeito que funciona na vida real, cada empresa tem os seus setores que carregam seus conjuntos de processos";
+- sobre o agente e os avisos: "não deveria ter uma coluna única que dá para selecionar qual é o agente? [...] ou uma forma generalista para mensageria, independente se for email, telegram, whatsapp, ou até mesmo requisição api? tipo a ideia de aws sns?" ("ótimo", na confirmação);
+- sobre as rotinas e os botões: "isso não deveria estar atrelado ao agente que estivesse escolhido/selecionado?" ("ótimo");
+- sobre o Drive: "acho que pode ser o drive. mas vc entende que seria inteligente deixar aberto a possibilidade de mduar futuramente? não estou falando de já fazer tudo isso agora".
+
+**Decisão (validada):**
+1. **Não há "módulos".** Comercial, contratos, social media, operações e o que mais a empresa tiver são processos na mesma estrutura (etapas, pontos de ancoragem, agente), agrupados por **setor**. Os setores são a área interna (D-017), que a empresa cria, renomeia e desativa; Comercial, Operações e Marketing são só exemplos. O Modelo de Processo ganha o setor a que pertence (opcional).
+2. **O núcleo não tem nada sob medida para um serviço ou um tipo de negócio.** Nenhuma tabela do núcleo aponta para uma tabela das partes específicas (Comercial, Contratos e pagamentos, Social media, Reuniões, Área do cliente). Quando uma parte específica tem dados de um registro do núcleo, a ligação fica do lado dela, e o núcleo nem sabe que ela existe, como a publicação já fazia (D-038). Assim: o pacote, o período e o extra do entregável vão para o **entregável do pacote**, do lado do contrato; o item do contrato guarda o projeto que nasceu dele e a rotina do pacote; a tarefa avulsa, o compromisso, a nota e o link guardam a origem como tabela e registro (como o processo aplicado, L-14); o histórico liga a reunião pela sugestão; quais tipos de entregável viram publicação é uma configuração do social media. O serviço vai para a Biblioteca, com os moldes. O `contato.instagram` fica (D-031).
+3. **O agente é uma coluna só, escolhida numa lista que você edita.** As ferramentas de IA são a lista `ferramentas_ia` das Configurações (hoje `claude_code` e `codex`), e não uma lista fechada no banco. O botão continua sendo a ferramenta preferida (D-057), escolhida nessa lista. A configuração `conector_por_ferramenta` diz qual conector acorda cada ferramenta. Uma ferramenta nova é um valor novo na lista e um conector novo, sem mudar o banco.
+4. **Avisos como o SNS.** O sistema solta cada aviso uma vez; cada canal ligado (hoje Telegram e e-mail; WhatsApp ou uma chamada a outro sistema entram como conector novo) recebe a sua cópia, e a notificação registra cada canal, uma vez só. Os canais são a lista `canais_aviso` das Configurações, e a regra de lembrete pode escolher alguns (vazio = todos os ligados).
+5. **Tudo segue o agente escolhido.** As rotinas das 7h e das 19h, o botão "Aprovar e continuar", o "Iniciar reunião" e a resposta por mensagem vão para a ferramenta escolhida no botão. Como cada ferramenta faz cada um continua na Q-090.
+6. **Nomes genéricos no lugar de nomes de fornecedor**, para poder trocar depois sem quebrar o código: o link tem tipo `pasta` e `design` (antes `pasta_drive` e `figma`) e `id_externo` (antes `id_drive`); o Google Drive continua sendo o serviço de arquivos, e a troca, se um dia vier, fica só no conector. Os nomes que ainda diziam "Claude" no núcleo dizem "agente" (a origem `claude` da sugestão, os indicadores `tarefas_concluidas_agente` e `falhas_agente`).
+7. **Listas que crescem com o código não ficam presas no banco.** Os tipos de aviso do sistema e os indicadores são um **catálogo** no código: o contrato confere, o banco não. Um tipo ou indicador novo não muda o banco.
+
+**Como foi aplicado (21/12/2026, versão 1.73):** modelo lógico (tabela nova `entregavel_pacote`; tipo `catalogo`; colunas movidas, L-28) e conceitual (65 coisas), contratos (`portas.ts`, `operacoes.ts`, `json.ts`), protótipo (os mesmos dados, só mudados de lugar ou de nome; configurações novas `ferramentas_ia`, `conector_por_ferramenta`, `canais_aviso` e `tipos_que_viram_publicacao`), especificação (§2, §5, §8, §9, §10, §17), D-036 e P12, `ARQUITETURA_HARNESS.md`, `CONTRATOS.md` (CT-44), glossário, Q-090 e o teste 4.9 da bateria, que agora confere todas as partes específicas.

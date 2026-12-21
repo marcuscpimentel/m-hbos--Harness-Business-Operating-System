@@ -3,7 +3,7 @@
 
 PRAGMA foreign_keys = ON;
 
--- Ator: Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente.
+-- Ator: Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente.
 CREATE TABLE ator (
   id TEXT PRIMARY KEY,
   tipo TEXT NOT NULL CHECK (tipo IN ('pessoa', 'agente', 'sistema', 'cliente_externo')),
@@ -55,16 +55,15 @@ CREATE TABLE evento_historico (
   depois TEXT CHECK (json_valid(depois)),
   diferenca TEXT CHECK (json_valid(diferenca)),
   sugestao_id TEXT REFERENCES sugestao(id),
-  reuniao_id TEXT REFERENCES reuniao(id),
   execucao_id TEXT REFERENCES execucao(id),
   correlacao TEXT
 );
 
--- Evento do sistema: Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X".
+-- Evento do sistema: Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X".
 CREATE TABLE evento_sistema (
   id TEXT PRIMARY KEY,
   ordem INTEGER NOT NULL,
-  tipo TEXT NOT NULL CHECK (tipo IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')),
+  tipo TEXT NOT NULL,
   entidade TEXT NOT NULL,
   entidade_id TEXT NOT NULL,
   dados TEXT CHECK (json_valid(dados)),
@@ -107,11 +106,11 @@ CREATE TABLE definicao_campo_personalizado (
   CONSTRAINT ck_definicao_campo_personalizado__lista_tem_opcoes CHECK (tipo_valor <> 'lista' OR opcoes IS NOT NULL)
 );
 
--- Sugestão: Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).
+-- Sugestão: Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).
 CREATE TABLE sugestao (
   id TEXT PRIMARY KEY,
   autor_id TEXT NOT NULL REFERENCES ator(id),
-  origem TEXT NOT NULL CHECK (origem IN ('claude', 'reuniao', 'usuario')),
+  origem TEXT NOT NULL CHECK (origem IN ('agente', 'reuniao', 'usuario')),
   titulo TEXT NOT NULL,
   estado TEXT NOT NULL DEFAULT 'pendente' CHECK (estado IN ('pendente', 'aprovado', 'parcialmente_aprovado', 'rejeitado')),
   decidida_em TEXT,
@@ -149,7 +148,7 @@ CREATE TABLE regra_lembrete (
   nome TEXT NOT NULL,
   tipo TEXT NOT NULL CHECK (tipo IN ('antes_do_prazo', 'antes_do_compromisso', 'horario_fixo', 'atraso', 'prazo_em_risco', 'evento', 'sem_atividade', 'pontos_em_aberto')),
   parametros TEXT NOT NULL CHECK (json_valid(parametros)),
-  canal TEXT NOT NULL DEFAULT 'telegram' CHECK (canal IN ('telegram', 'email')),
+  canais TEXT CHECK (json_valid(canais)),
   ativa INTEGER NOT NULL DEFAULT 1 CHECK (ativa IN (0, 1)),
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
@@ -165,7 +164,7 @@ CREATE TABLE notificacao (
   regra_id TEXT NOT NULL REFERENCES regra_lembrete(id),
   entidade TEXT,
   entidade_id TEXT,
-  canal TEXT NOT NULL CHECK (canal IN ('telegram', 'email')),
+  canal TEXT NOT NULL,
   chave_unica TEXT NOT NULL,
   resumo TEXT NOT NULL,
   enviada_em TEXT,
@@ -183,8 +182,8 @@ CREATE TABLE notificacao (
 CREATE TABLE indicador_mensal (
   id TEXT PRIMARY KEY,
   periodo TEXT NOT NULL,
-  indicador TEXT NOT NULL CHECK (indicador IN ('leads_novos', 'propostas_enviadas', 'negociacoes_ganhas', 'negociacoes_perdidas', 'valor_ganho_centavos', 'recebido_centavos', 'em_atraso_centavos', 'entregues', 'entregues_no_prazo', 'extras', 'tarefas_concluidas_voce', 'tarefas_concluidas_claude', 'falhas_claude')),
-  recorte TEXT NOT NULL DEFAULT 'total' CHECK (recorte IN ('total', 'funil', 'servico', 'contato')),
+  indicador TEXT NOT NULL,
+  recorte TEXT NOT NULL DEFAULT 'total',
   recorte_id TEXT,
   rotulo TEXT,
   valor INTEGER NOT NULL,
@@ -247,13 +246,12 @@ CREATE TABLE marca (
   versao_registro INTEGER NOT NULL DEFAULT 1
 );
 
--- Serviço: O catálogo do que a empresa vende.
+-- Serviço: O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058).
 CREATE TABLE servico (
   id TEXT PRIMARY KEY,
   nome TEXT NOT NULL,
   descricao TEXT,
   modelo_processo_id TEXT REFERENCES modelo_processo(id),
-  pagina_padrao_id TEXT REFERENCES modelo_pagina(id),
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
@@ -357,6 +355,8 @@ CREATE TABLE item_comercial (
   quantidade REAL NOT NULL DEFAULT 1,
   valor INTEGER NOT NULL,
   periodicidade TEXT CHECK (periodicidade IN ('semanal', 'quinzenal', 'mensal', 'bimestral', 'trimestral', 'semestral', 'anual')),
+  projeto_id TEXT REFERENCES projeto(id),
+  rotina_id TEXT REFERENCES rotina(id),
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
   alterado_em TEXT,
@@ -550,12 +550,30 @@ CREATE TABLE ajuste_medicao (
   CONSTRAINT ck_ajuste_medicao__passa_adiante_diz_para_onde CHECK (decisao <> 'passa' OR periodo_destino IS NOT NULL)
 );
 
--- Modelo de estrutura de pastas: A árvore padrão de pastas que o sistema cria no Drive.
+-- Entregável do pacote: O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058).
+CREATE TABLE entregavel_pacote (
+  id TEXT PRIMARY KEY,
+  entregavel_id TEXT NOT NULL REFERENCES entregavel(id),
+  item_comercial_id TEXT NOT NULL REFERENCES item_comercial(id),
+  periodo TEXT,
+  relacao_pacote TEXT CHECK (relacao_pacote IN ('do_pacote', 'extra')),
+  motivo_extra TEXT,
+  ajuste_origem_id TEXT REFERENCES ajuste_medicao(id),
+  criado_em TEXT NOT NULL,
+  criado_por_id TEXT NOT NULL REFERENCES ator(id),
+  alterado_em TEXT,
+  alterado_por_id TEXT REFERENCES ator(id),
+  excluido_em TEXT,
+  versao_registro INTEGER NOT NULL DEFAULT 1,
+  CONSTRAINT ck_entregavel_pacote__extra_tem_motivo_r15 CHECK (relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL)
+);
+
+-- Modelo de estrutura de pastas: A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058).
 CREATE TABLE modelo_estrutura_pastas (
   id TEXT PRIMARY KEY,
   nome TEXT NOT NULL,
   arvore TEXT NOT NULL CHECK (json_valid(arvore)),
-  quando_criar TEXT CHECK (quando_criar IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')),
+  quando_criar TEXT,
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
   alterado_em TEXT,
@@ -568,8 +586,6 @@ CREATE TABLE modelo_estrutura_pastas (
 CREATE TABLE projeto (
   id TEXT PRIMARY KEY,
   contato_id TEXT NOT NULL REFERENCES contato(id),
-  contrato_id TEXT REFERENCES contrato(id),
-  item_comercial_id TEXT REFERENCES item_comercial(id),
   servico_id TEXT REFERENCES servico(id),
   nome TEXT NOT NULL,
   descricao TEXT,
@@ -584,25 +600,27 @@ CREATE TABLE projeto (
   versao_registro INTEGER NOT NULL DEFAULT 1
 );
 
--- Link: Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.
+-- Link: Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058).
 CREATE TABLE link (
   id TEXT PRIMARY KEY,
   contato_id TEXT REFERENCES contato(id),
   projeto_id TEXT REFERENCES projeto(id),
-  tipo TEXT NOT NULL CHECK (tipo IN ('pasta_drive', 'figma', 'documento', 'outro')),
+  tipo TEXT NOT NULL CHECK (tipo IN ('pasta', 'design', 'documento', 'outro')),
   titulo TEXT NOT NULL,
   descricao TEXT,
   endereco TEXT NOT NULL,
-  id_drive TEXT,
+  id_externo TEXT,
   principal INTEGER NOT NULL DEFAULT 0 CHECK (principal IN (0, 1)),
-  modelo_pastas_id TEXT REFERENCES modelo_estrutura_pastas(id),
+  registro_origem_entidade TEXT,
+  registro_origem_id TEXT,
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
   alterado_em TEXT,
   alterado_por_id TEXT REFERENCES ator(id),
   excluido_em TEXT,
   versao_registro INTEGER NOT NULL DEFAULT 1,
-  CONSTRAINT ck_link__exatamente_um_entre_contato_e_projeto_a_8 CHECK ((contato_id IS NULL) <> (projeto_id IS NULL))
+  CONSTRAINT ck_link__exatamente_um_entre_contato_e_projeto_a_8 CHECK ((contato_id IS NULL) <> (projeto_id IS NULL)),
+  CONSTRAINT ck_link__origem_com_tabela_e_registro_juntos CHECK ((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 
 -- Nota: Anotação ou aprendizado, com um único dono.
@@ -614,13 +632,15 @@ CREATE TABLE nota (
   processo_id TEXT REFERENCES processo_aplicado(id),
   tipo TEXT NOT NULL DEFAULT 'anotacao' CHECK (tipo IN ('anotacao', 'aprendizado')),
   texto TEXT NOT NULL,
-  reuniao_id TEXT REFERENCES reuniao(id),
+  registro_origem_entidade TEXT,
+  registro_origem_id TEXT,
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
   alterado_em TEXT,
   alterado_por_id TEXT REFERENCES ator(id),
   excluido_em TEXT,
   versao_registro INTEGER NOT NULL DEFAULT 1,
+  CONSTRAINT ck_nota__origem_com_tabela_e_registro_juntos CHECK ((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)),
   CONSTRAINT ck_nota__exatamente_um_dono_a_8 CHECK ((CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1)
 );
 
@@ -639,11 +659,6 @@ CREATE TABLE entregavel (
   data_prevista TEXT,
   entregue_em TEXT,
   valido_ate TEXT,
-  item_comercial_id TEXT REFERENCES item_comercial(id),
-  periodo TEXT,
-  relacao_pacote TEXT CHECK (relacao_pacote IN ('do_pacote', 'extra')),
-  motivo_extra TEXT,
-  ajuste_origem_id TEXT REFERENCES ajuste_medicao(id),
   ocorrencia_id TEXT REFERENCES ocorrencia(id),
   processo_id TEXT REFERENCES processo_aplicado(id),
   tarefa_id TEXT REFERENCES tarefa(id),
@@ -656,8 +671,6 @@ CREATE TABLE entregavel (
   alterado_por_id TEXT REFERENCES ator(id),
   excluido_em TEXT,
   versao_registro INTEGER NOT NULL DEFAULT 1,
-  CONSTRAINT ck_entregavel__extra_tem_motivo_r15 CHECK (relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL),
-  CONSTRAINT ck_entregavel__relacao_com_o_pacote_so_com_item CHECK (relacao_pacote IS NULL OR item_comercial_id IS NOT NULL),
   CONSTRAINT ck_entregavel__entregue_tem_data CHECK (situacao <> 'entregue' OR entregue_em IS NOT NULL)
 );
 
@@ -667,7 +680,6 @@ CREATE TABLE tipo_entregavel (
   nome TEXT NOT NULL,
   descricao TEXT,
   servico_padrao_id TEXT REFERENCES servico(id),
-  vai_para_rede INTEGER NOT NULL DEFAULT 0 CHECK (vai_para_rede IN (0, 1)),
   ativo INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
@@ -723,6 +735,7 @@ CREATE TABLE modelo_processo (
   descricao TEXT,
   situacao TEXT NOT NULL DEFAULT 'ativo' CHECK (situacao IN ('ativo', 'arquivado')),
   versao_atual INTEGER NOT NULL DEFAULT 1,
+  area_id TEXT REFERENCES area_interna(id),
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
   alterado_em TEXT,
@@ -825,7 +838,7 @@ CREATE TABLE fonte_dados (
   versao_registro INTEGER NOT NULL DEFAULT 1
 );
 
--- Área interna: Marketing, Comercial, Administrativo…
+-- Área interna: Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058).
 CREATE TABLE area_interna (
   id TEXT PRIMARY KEY,
   nome TEXT NOT NULL,
@@ -841,7 +854,7 @@ CREATE TABLE area_interna (
 -- Gatilho por evento: A regra "quando acontecer X, aplique o processo Y" (D-024).
 CREATE TABLE gatilho_evento (
   id TEXT PRIMARY KEY,
-  tipo_evento TEXT NOT NULL CHECK (tipo_evento IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')),
+  tipo_evento TEXT NOT NULL,
   filtro TEXT CHECK (json_valid(filtro)),
   modelo_processo_id TEXT NOT NULL REFERENCES modelo_processo(id),
   preenchimento TEXT NOT NULL CHECK (json_valid(preenchimento)),
@@ -915,7 +928,8 @@ CREATE TABLE tarefa (
   processo_id TEXT REFERENCES processo_aplicado(id),
   dono_id TEXT REFERENCES contato(id),
   projeto_id TEXT REFERENCES projeto(id),
-  oportunidade_id TEXT REFERENCES oportunidade(id),
+  registro_origem_entidade TEXT,
+  registro_origem_id TEXT,
   area_id TEXT REFERENCES area_interna(id),
   versao_modelo_id TEXT NOT NULL REFERENCES versao_modelo_tarefa(id),
   apelido TEXT,
@@ -952,7 +966,8 @@ CREATE TABLE tarefa (
   CONSTRAINT ck_tarefa__dispensada_tem_motivo CHECK (estado <> 'dispensada' OR motivo_dispensa IS NOT NULL),
   CONSTRAINT ck_tarefa__aguardando_entrada_diz_o_que_falta CHECK (estado <> 'aguardando_entrada' OR entrada_faltando IS NOT NULL),
   CONSTRAINT ck_tarefa__pelo_menos_uma_tentativa CHECK (tentativas_ia >= 1),
-  CONSTRAINT ck_tarefa__tentativas_usadas_nao_negativas CHECK (tentativas_ia_usadas >= 0)
+  CONSTRAINT ck_tarefa__tentativas_usadas_nao_negativas CHECK (tentativas_ia_usadas >= 0),
+  CONSTRAINT ck_tarefa__origem_com_tabela_e_registro_juntos CHECK ((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 
 -- Ponto de ancoragem: O ponto de controle em uso, que trava o trecho seguinte.
@@ -1002,7 +1017,7 @@ CREATE TABLE item_validacao (
   CONSTRAINT ck_item_validacao__decidido_diz_quem_e_quando CHECK (cumprido IS NULL OR (decidido_por_id IS NOT NULL AND decidido_em IS NOT NULL))
 );
 
--- Execução: Cada vez que alguém trabalha numa tarefa, você ou o Claude.
+-- Execução: Cada vez que alguém trabalha numa tarefa, você ou o agente.
 CREATE TABLE execucao (
   id TEXT PRIMARY KEY,
   tarefa_id TEXT NOT NULL REFERENCES tarefa(id),
@@ -1013,7 +1028,7 @@ CREATE TABLE execucao (
   resultado TEXT CHECK (resultado IN ('entregue', 'falhou', 'interrompida')),
   entradas_usadas TEXT CHECK (json_valid(entradas_usadas)),
   saidas TEXT CHECK (json_valid(saidas)),
-  ferramenta TEXT CHECK (ferramenta IN ('claude_code', 'codex')),
+  ferramenta TEXT,
   modelo TEXT,
   consumo TEXT CHECK (json_valid(consumo)),
   ferramenta_e_prompt TEXT CHECK (json_valid(ferramenta_e_prompt)),
@@ -1047,8 +1062,8 @@ CREATE TABLE resultado_teste (
 CREATE TABLE sessao_agente (
   id TEXT PRIMARY KEY,
   ator_id TEXT NOT NULL REFERENCES ator(id),
-  ferramenta TEXT NOT NULL DEFAULT 'claude_code' CHECK (ferramenta IN ('claude_code', 'codex')),
-  acionada_por TEXT NOT NULL CHECK (acionada_por IN ('canal', 'telegram', 'botao', 'rotina')),
+  ferramenta TEXT NOT NULL,
+  acionada_por TEXT NOT NULL CHECK (acionada_por IN ('aviso', 'mensagem', 'botao', 'rotina')),
   inicio TEXT NOT NULL,
   fim TEXT,
   tarefas_feitas INTEGER NOT NULL DEFAULT 0,
@@ -1087,7 +1102,6 @@ CREATE TABLE rotina (
   dono_id TEXT NOT NULL REFERENCES contato(id),
   projeto_id TEXT REFERENCES projeto(id),
   area_id TEXT REFERENCES area_interna(id),
-  pacote_id TEXT REFERENCES item_comercial(id),
   parametros TEXT CHECK (json_valid(parametros)),
   recorrencia TEXT NOT NULL CHECK (json_valid(recorrencia)),
   inicio TEXT NOT NULL,
@@ -1135,7 +1149,8 @@ CREATE TABLE compromisso (
   projeto_id TEXT REFERENCES projeto(id),
   processo_id TEXT REFERENCES processo_aplicado(id),
   tarefa_id TEXT REFERENCES tarefa(id),
-  oportunidade_id TEXT REFERENCES oportunidade(id),
+  registro_origem_entidade TEXT,
+  registro_origem_id TEXT,
   id_externo TEXT,
   criado_em TEXT NOT NULL,
   criado_por_id TEXT NOT NULL REFERENCES ator(id),
@@ -1143,7 +1158,8 @@ CREATE TABLE compromisso (
   alterado_por_id TEXT REFERENCES ator(id),
   excluido_em TEXT,
   versao_registro INTEGER NOT NULL DEFAULT 1,
-  CONSTRAINT ck_compromisso__fim_depois_do_inicio CHECK (fim IS NULL OR fim >= inicio)
+  CONSTRAINT ck_compromisso__fim_depois_do_inicio CHECK (fim IS NULL OR fim >= inicio),
+  CONSTRAINT ck_compromisso__origem_com_tabela_e_registro_juntos CHECK ((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 
 -- Tipo de conteúdo: Os tipos de post de uma marca.
@@ -1212,7 +1228,7 @@ CREATE TABLE publicacao (
   versao_registro INTEGER NOT NULL DEFAULT 1
 );
 
--- Reunião: Uma conversa assistida com o Claude.
+-- Reunião: Uma conversa assistida com o agente.
 CREATE TABLE reuniao (
   id TEXT PRIMARY KEY,
   momento TEXT NOT NULL,
@@ -1293,7 +1309,6 @@ CREATE INDEX ix_evento_historico__momento ON evento_historico (momento);
 CREATE INDEX ix_evento_historico__correlacao ON evento_historico (correlacao);
 CREATE INDEX ix_evento_historico__ator_id ON evento_historico (ator_id);
 CREATE INDEX ix_evento_historico__sugestao_id ON evento_historico (sugestao_id);
-CREATE INDEX ix_evento_historico__reuniao_id ON evento_historico (reuniao_id);
 CREATE INDEX ix_evento_historico__execucao_id ON evento_historico (execucao_id);
 CREATE UNIQUE INDEX uq_evento_sistema__ordem ON evento_sistema (ordem);
 CREATE INDEX ix_evento_sistema__tipo_ordem ON evento_sistema (tipo, ordem);
@@ -1317,7 +1332,6 @@ CREATE UNIQUE INDEX uq_marca__contato_id_nome ON marca (contato_id, nome) WHERE 
 CREATE INDEX ix_marca__contato_id ON marca (contato_id);
 CREATE UNIQUE INDEX uq_servico__nome ON servico (nome) WHERE excluido_em IS NULL;
 CREATE INDEX ix_servico__modelo_processo_id ON servico (modelo_processo_id);
-CREATE INDEX ix_servico__pagina_padrao_id ON servico (pagina_padrao_id);
 CREATE UNIQUE INDEX uq_funil__nome ON funil (nome) WHERE excluido_em IS NULL;
 CREATE UNIQUE INDEX uq_etapa_funil__funil_id_nome ON etapa_funil (funil_id, nome) WHERE excluido_em IS NULL;
 CREATE INDEX ix_etapa_funil__funil_id ON etapa_funil (funil_id);
@@ -1334,6 +1348,8 @@ CREATE INDEX ix_proposta__condicoes_id ON proposta (condicoes_id);
 CREATE INDEX ix_item_comercial__proposta_id_ordem ON item_comercial (proposta_id, ordem);
 CREATE INDEX ix_item_comercial__contrato_id_ordem ON item_comercial (contrato_id, ordem);
 CREATE INDEX ix_item_comercial__servico_id ON item_comercial (servico_id);
+CREATE INDEX ix_item_comercial__projeto_id ON item_comercial (projeto_id);
+CREATE INDEX ix_item_comercial__rotina_id ON item_comercial (rotina_id);
 CREATE UNIQUE INDEX uq_parcela__ajuste_origem_id ON parcela (ajuste_origem_id) WHERE excluido_em IS NULL AND ajuste_origem_id IS NOT NULL;
 CREATE INDEX ix_parcela__contrato_id_ordem ON parcela (contrato_id, ordem);
 CREATE INDEX ix_parcela__paga_prazo_parcial ON parcela (paga, prazo) WHERE contrato_id IS NOT NULL;
@@ -1362,23 +1378,22 @@ CREATE INDEX ix_medicao__fechada_por_id ON medicao (fechada_por_id);
 CREATE INDEX ix_medicao_entregavel__entregavel_id ON medicao_entregavel (entregavel_id);
 CREATE INDEX ix_ajuste_medicao__medicao_id ON ajuste_medicao (medicao_id);
 CREATE INDEX ix_ajuste_medicao__tipo_entregavel_id ON ajuste_medicao (tipo_entregavel_id);
+CREATE UNIQUE INDEX uq_entregavel_pacote__entregavel_id ON entregavel_pacote (entregavel_id) WHERE excluido_em IS NULL;
+CREATE INDEX ix_entregavel_pacote__item_comercial_id_periodo ON entregavel_pacote (item_comercial_id, periodo);
+CREATE INDEX ix_entregavel_pacote__entregavel_id ON entregavel_pacote (entregavel_id);
+CREATE INDEX ix_entregavel_pacote__ajuste_origem_id ON entregavel_pacote (ajuste_origem_id);
 CREATE UNIQUE INDEX uq_modelo_estrutura_pastas__nome ON modelo_estrutura_pastas (nome) WHERE excluido_em IS NULL;
 CREATE INDEX ix_projeto__contato_id_estado ON projeto (contato_id, estado);
-CREATE INDEX ix_projeto__contrato_id ON projeto (contrato_id);
-CREATE INDEX ix_projeto__item_comercial_id ON projeto (item_comercial_id);
 CREATE INDEX ix_projeto__servico_id ON projeto (servico_id);
 CREATE INDEX ix_link__contato_id ON link (contato_id);
 CREATE INDEX ix_link__projeto_id ON link (projeto_id);
-CREATE INDEX ix_link__modelo_pastas_id ON link (modelo_pastas_id);
 CREATE INDEX ix_nota__contato_id ON nota (contato_id);
 CREATE INDEX ix_nota__projeto_id ON nota (projeto_id);
 CREATE INDEX ix_nota__modelo_processo_id ON nota (modelo_processo_id);
 CREATE INDEX ix_nota__processo_id ON nota (processo_id);
-CREATE INDEX ix_nota__reuniao_id ON nota (reuniao_id);
 CREATE INDEX ix_entregavel__dono_id_data_prevista ON entregavel (dono_id, data_prevista);
 CREATE INDEX ix_entregavel__dono_id_entregue_em ON entregavel (dono_id, entregue_em);
 CREATE INDEX ix_entregavel__entregue_em ON entregavel (entregue_em);
-CREATE INDEX ix_entregavel__item_comercial_id_periodo ON entregavel (item_comercial_id, periodo);
 CREATE INDEX ix_entregavel__situacao_data_prevista ON entregavel (situacao, data_prevista);
 CREATE INDEX ix_entregavel__situacao_parcial ON entregavel (situacao) WHERE situacao IN ('previsto', 'em_producao', 'pronto');
 CREATE INDEX ix_entregavel__projeto_id ON entregavel (projeto_id);
@@ -1386,7 +1401,6 @@ CREATE INDEX ix_entregavel__area_id ON entregavel (area_id);
 CREATE INDEX ix_entregavel__marca_id ON entregavel (marca_id);
 CREATE INDEX ix_entregavel__servico_id ON entregavel (servico_id);
 CREATE INDEX ix_entregavel__tipo_entregavel_id ON entregavel (tipo_entregavel_id);
-CREATE INDEX ix_entregavel__ajuste_origem_id ON entregavel (ajuste_origem_id);
 CREATE INDEX ix_entregavel__ocorrencia_id ON entregavel (ocorrencia_id);
 CREATE INDEX ix_entregavel__processo_id ON entregavel (processo_id);
 CREATE INDEX ix_entregavel__tarefa_id ON entregavel (tarefa_id);
@@ -1396,6 +1410,7 @@ CREATE INDEX ix_tipo_entregavel__servico_padrao_id ON tipo_entregavel (servico_p
 CREATE UNIQUE INDEX uq_modelo_tarefa__nome ON modelo_tarefa (nome) WHERE excluido_em IS NULL;
 CREATE UNIQUE INDEX uq_versao_modelo_tarefa__modelo_id_numero ON versao_modelo_tarefa (modelo_id, numero);
 CREATE UNIQUE INDEX uq_modelo_processo__nome ON modelo_processo (nome) WHERE excluido_em IS NULL;
+CREATE INDEX ix_modelo_processo__area_id ON modelo_processo (area_id);
 CREATE UNIQUE INDEX uq_versao_modelo_processo__modelo_id_numero ON versao_modelo_processo (modelo_id, numero);
 CREATE INDEX ix_versao_modelo_processo__area_padrao_id ON versao_modelo_processo (area_padrao_id);
 CREATE UNIQUE INDEX uq_versao_processo_sequencia__versao_modelo_processo__583e80 ON versao_processo_sequencia (versao_modelo_processo_id, apelido);
@@ -1429,7 +1444,6 @@ CREATE INDEX ix_tarefa__processo_id_posicao ON tarefa (processo_id, posicao);
 CREATE INDEX ix_tarefa__estado_prazo ON tarefa (estado, prazo);
 CREATE INDEX ix_tarefa__dono_id_estado ON tarefa (dono_id, estado);
 CREATE INDEX ix_tarefa__projeto_id ON tarefa (projeto_id);
-CREATE INDEX ix_tarefa__oportunidade_id ON tarefa (oportunidade_id);
 CREATE INDEX ix_tarefa__area_id ON tarefa (area_id);
 CREATE INDEX ix_tarefa__versao_modelo_id ON tarefa (versao_modelo_id);
 CREATE INDEX ix_tarefa__responsavel_id ON tarefa (responsavel_id);
@@ -1457,7 +1471,6 @@ CREATE INDEX ix_rotina__modelo_tarefa_id ON rotina (modelo_tarefa_id);
 CREATE INDEX ix_rotina__dono_id ON rotina (dono_id);
 CREATE INDEX ix_rotina__projeto_id ON rotina (projeto_id);
 CREATE INDEX ix_rotina__area_id ON rotina (area_id);
-CREATE INDEX ix_rotina__pacote_id ON rotina (pacote_id);
 CREATE UNIQUE INDEX uq_ocorrencia__rotina_id_periodo ON ocorrencia (rotina_id, periodo) WHERE excluido_em IS NULL;
 CREATE UNIQUE INDEX uq_ocorrencia__processo_id ON ocorrencia (processo_id) WHERE excluido_em IS NULL AND processo_id IS NOT NULL;
 CREATE UNIQUE INDEX uq_ocorrencia__tarefa_id ON ocorrencia (tarefa_id) WHERE excluido_em IS NULL AND tarefa_id IS NOT NULL;
@@ -1470,7 +1483,6 @@ CREATE INDEX ix_compromisso__contato_id ON compromisso (contato_id);
 CREATE INDEX ix_compromisso__projeto_id ON compromisso (projeto_id);
 CREATE INDEX ix_compromisso__processo_id ON compromisso (processo_id);
 CREATE INDEX ix_compromisso__tarefa_id ON compromisso (tarefa_id);
-CREATE INDEX ix_compromisso__oportunidade_id ON compromisso (oportunidade_id);
 CREATE UNIQUE INDEX uq_tipo_conteudo__marca_id_nome ON tipo_conteudo (marca_id, nome) WHERE excluido_em IS NULL;
 CREATE INDEX ix_tipo_conteudo__marca_id ON tipo_conteudo (marca_id);
 CREATE UNIQUE INDEX uq_pilar__marca_id_nome ON pilar (marca_id, nome) WHERE excluido_em IS NULL;

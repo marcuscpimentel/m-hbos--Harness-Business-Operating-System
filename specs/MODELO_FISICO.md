@@ -6,11 +6,11 @@
 **O que é:** o banco do D1 de verdade. O esquema do Drizzle, gerado do `MODELO_LOGICO.md`; as migrações SQL que criam o banco; e a prova, no D1 local (o mesmo motor da Cloudflare), de que o banco é o modelo lógico e de que as consultas do dia a dia continuam baratas com anos de dados.
 
 **Resultado:**
-- O D1 criado pelas migrações é **igual ao modelo lógico**: 70 tabelas, 930 colunas, 258 chaves estrangeiras, 164 índices, 48 únicos e 205 regras CHECK, conferidos um a um (§4.1).
+- O D1 criado pelas migrações é **igual ao modelo lógico**: 71 tabelas, 939 colunas, 255 chaves estrangeiras, 159 índices, 49 únicos e 199 regras CHECK, conferidos um a um (§4.1).
 - No D1, as 28 perguntas do dia a dia e as 21 regras do protótipo passaram: **49 de 49**, com respostas iguais às do SQLite (§4.2).
 - Uma mudança que recria a tabela mais ligada do banco (`contato`), com dados, **passou** com o ajuste da F-10 e falhou sem ele (§4.3).
-- Com **154.046 registros** (três anos de histórico fictício), as 25 consultas do dia a dia leem praticamente o mesmo número de linhas que com um mês; as 3 que crescem mostram o histórico por natureza (§5).
-- Um dia de uso estimado gasta **116.524 linhas lidas (2,3% do plano gratuito)** e **2.652 escritas (2,65%)**. O plano gratuito (D-003) sobra.
+- Com **154.082 registros** (três anos de histórico fictício), as 25 consultas do dia a dia leem praticamente o mesmo número de linhas que com um mês; as 3 que crescem mostram o histórico por natureza (§5).
+- Um dia de uso estimado gasta **117.692 linhas lidas (2,4% do plano gratuito)** e **2.461 escritas (2,46%)**. O plano gratuito (D-003) sobra.
 
 **Arquivos:** `modelo_fisico/projeto/src/schema.ts` (esquema) · `modelo_fisico/projeto/migrations/` (migrações) · `modelo_fisico/dados/exemplo.sql` (seed) · `modelo_fisico/orcamento_linhas.json` (tetos) · os scripts das conferências em `modelo_fisico/`.
 
@@ -64,11 +64,11 @@ A única diferença de forma é a favor do físico: a chave primária de texto g
 
 ### 4.2 Perguntas e regras no D1
 
-`rodar_no_d1.py` carrega os 1.344 registros do protótipo num D1 local criado pelas migrações e roda as mesmas perguntas e regras. Resultado: **49 de 49**, respostas iguais às do SQLite. As regras são testadas tentando quebrá-las de verdade: cada escrita vai num lote com um comando que sempre falha, e o lote atômico do D1 desfaz tudo.
+`rodar_no_d1.py` carrega os 1.414 registros do protótipo num D1 local criado pelas migrações e roda as mesmas perguntas e regras. Resultado: **49 de 49**, respostas iguais às do SQLite. As regras são testadas tentando quebrá-las de verdade: cada escrita vai num lote com um comando que sempre falha, e o lote atômico do D1 desfaz tudo.
 
 ### 4.3 Mudança que recria uma tabela, com dados
 
-`testar_mudanca.py` muda a lista de tipos de `contato` (só para o teste), gera a migração e a aplica num D1 com os 1.344 registros:
+`testar_mudanca.py` muda a lista de tipos de `contato` (só para o teste), gera a migração e a aplica num D1 com os 1.414 registros:
 - o drizzle-kit recriou a tabela e desligou as chaves: sim;
 - sem o ajuste, a migração falhou ("FOREIGN KEY constraint failed"): sim;
 - com o ajuste, passou, sem perder registro e sem ligação quebrada: sim;
@@ -80,7 +80,7 @@ A única diferença de forma é a favor do físico: a chave primária de texto g
 
 | Tabela | Linhas |
 |---|---|
-| `evento_historico` | 69.058 |
+| `evento_historico` | 69.094 |
 | `tarefa` | 22.077 |
 | `evento_sistema` | 21.971 |
 | `entregavel` | 9.042 |
@@ -90,7 +90,7 @@ A única diferença de forma é a favor do físico: a chave primária de texto g
 | `parcela` | 2.182 |
 | `item_comercial` | 2.171 |
 | `oportunidade` | 1.809 |
-| **total** | **154.046** |
+| **total** | **154.082** |
 
 Para comparar: 15 clientes com 12 posts por mês dão uns 6.500 posts em três anos. O volume aqui é maior que isso, de propósito.
 
@@ -99,31 +99,31 @@ Para comparar: 15 clientes com 12 posts por mês dão uns 6.500 posts em três a
 | Pergunta | 1 mês | 3 anos (sem / com estatísticas) | Linhas devolvidas (1 mês → 3 anos) | Vezes por dia | Linhas por dia | Teto (F-11) |
 |---|---|---|---|---|---|---|
 | P01 · O que eu tenho para hoje? | 85 | 85 / 85 | 12 → 12 | 40 (tela Hoje aberta) | 3.400 | 170 |
-| P02 · O que está na fila do Claude agora? | 19 | 19 / 19 | 2 → 2 | 100 (o Claude consulta a fila) | 1.900 | 50 |
+| P02 · O que está na fila do agente agora? | 19 | 19 / 19 | 2 → 2 | 100 (o Claude consulta a fila) | 1.900 | 50 |
 | P03 · Que pontos de ancoragem esperam a minha validação? | 24 | 24 / 28 | 2 → 2 | 20 (pontos esperando você) | 560 | 60 |
 | P04 · Como estão os funis de vendas e de parcerias? (abertas agora, fechadas neste mês e a taxa dos 3 últimos meses fechados) | 53 | 68 / 65 | 2 → 2 | 5 (funil) | 340 | 140 |
-| P08 · Como está o pacote da Clínica Y em janeiro? | 219 | 219 / 219 | 3 → 3 | 5 (pacote do cliente no mês) | 1.095 | 440 |
+| P08 · Como está o pacote da Clínica Y em janeiro? | 306 | 306 / 306 | 3 → 3 | 5 (pacote do cliente no mês) | 1.530 | 620 |
 | P09 · Que posts de janeiro quebram a regra de alternância de tipos? | 232 | 232 / 462 | 1 → 1 | 3 (regra de alternância) | 1.386 | 930 |
 | P10 · O que está atrasado? (externo com prazo rígido primeiro) | 39 | 39 / 39 | 4 → 4 | 106 (atrasados: 10 na tela + o motor de lembretes a cada 15 min) | 4.134 | 80 |
 | P11 · Quem fez cada etapa da identidade visual da Clínica X, e quando? | 68 | 68 / 68 | 9 → 9 | 3 (quem fez cada etapa) | 204 | 140 |
-| P12 · O que mudou desde a última reunião? | 86 | 86 / 86 | 13 → 13 | 3 (o que mudou desde a reunião) | 258 | 180 |
+| P12 · O que mudou desde a última reunião? | 83 | 83 / 83 | 13 → 13 | 3 (o que mudou desde a reunião) | 249 | 170 |
 | P13 · O que está no backlog interno? | 10 | 10 / 20 | 2 → 2 | 5 (backlog interno) | 100 | 50 |
 | P14 · Tudo sobre a Clínica X, numa tela *página do cliente: mostra todo o histórico do cliente; na tela, o histórico vem por páginas* | 42 | 3.282 / 3.286 | 18 → 1.818 | 15 (página do cliente) | 49.290 | 6.580 |
-| P15 · Onde o Claude falhou, e para onde a tarefa voltou? | 14 | 14 / 15 | 2 → 2 | 2 (falhas do Claude) | 30 | 50 |
-| P16 · O que o canal do Claude recebe a partir do aviso nº 2? | 9 | 9 / 9 | 9 → 9 | 2.880 (canal do Claude: consulta a cada 30 s (D-021)) | 25.920 | 50 |
-| P17 · Que sugestões esperam a minha aprovação? | 9 | 9 / 9 | 2 → 2 | 20 (sugestões pendentes) | 180 | 50 |
+| P15 · Onde o agente falhou, e para onde a tarefa voltou? | 14 | 14 / 15 | 2 → 2 | 2 (falhas do Claude) | 30 | 50 |
+| P16 · O que o agente recebe a partir do aviso nº 2? | 9 | 9 / 9 | 9 → 9 | 2.880 (canal do Claude: consulta a cada 30 s (D-021)) | 25.920 | 50 |
+| P17 · Que sugestões esperam a minha aprovação? | 5 | 5 / 5 | 1 → 1 | 20 (sugestões pendentes) | 100 | 50 |
 | P18 · Que processos usam a tarefa "Gerar legenda", e em que versão? *análise rara (onde um modelo é usado): lê as tarefas daquele modelo em todos os tempos* | 68 | 13.028 / 13.029 | 3 → 3 | 1 (onde um modelo é usado) | 13.029 | 26.060 |
-| P19 · Tela de entregáveis filtrada: Clínica Y, janeiro | 71 | 71 / 69 | 15 → 15 | 20 (tela de entregáveis filtrada) | 1.420 | 150 |
+| P19 · Tela de entregáveis filtrada: Clínica Y, janeiro | 100 | 100 / 98 | 15 → 15 | 20 (tela de entregáveis filtrada) | 2.000 | 200 |
 | P20 · O que está na reserva (pronto, sem data)? | 13 | 13 / 13 | 3 → 3 | 5 (reserva) | 65 | 50 |
 | P21 · Visão geral: o que está em aberto, por serviço, interno × externo | 73 | 73 / 73 | 4 → 4 | 5 (visão geral) | 365 | 150 |
-| P22 · Como foi fechado dezembro no pacote da Clínica Y? | 9 | 9 / 10 | 2 → 2 | 2 (fechamento do mês) | 20 | 50 |
+| P22 · Como foi fechado dezembro no pacote da Clínica Y? | 10 | 10 / 11 | 2 → 2 | 2 (fechamento do mês) | 22 | 50 |
 | P23 · O que tenho a receber, e o que já foi pago em janeiro? | 26 | 26 / 30 | 6 → 6 | 3 (a receber) | 90 | 60 |
 | P24 · Que parcelas venceram e não foram pagas? | 4 | 4 / 4 | 1 → 1 | 4 (vencidas: 3 na tela + 1 do motor) | 16 | 50 |
 | P25 · Que contratos terminam nos próximos 30 dias? | 7 | 7 / 6 | 1 → 1 | 1 (contratos perto do fim: motor, 1 vez por dia) | 7 | 50 |
 | P26 · Que parcelas esperam uma medição, e o que falta entregar? | 21 | 21 / 21 | 1 → 1 | 2 (parcelas esperando medição) | 42 | 50 |
 | P27 · Em que pontos os testes automáticos rodaram, e o que aconteceu? *lista de todos os testes já rodados: na tela, por ponto ou por páginas* | 8 | 2.888 / 2.888 | 2 → 722 | 2 (testes dos pontos) | 5.776 | 5.780 |
 | P28 · Como foram os meses fechados? (do fechamento mensal) | 26 | 26 / 26 | 26 → 26 | 5 (indicadores dos meses fechados) | 130 | 60 |
-| P29 · Como está o mês em andamento? (calculado na hora) | 492 | 492 / 500 | 1 → 1 | 10 (indicadores do mês em andamento) | 5.000 | 1.000 |
+| P29 · Como está o mês em andamento? (calculado na hora) | 510 | 510 / 530 | 1 → 1 | 10 (indicadores do mês em andamento) | 5.300 | 1.060 |
 | P30 · Todos os pontos em aberto, com o preparo, os vencidos primeiro | 15 | 15 / 15 | 2 → 2 | 20 (pontos em aberto: a tela, a lista manual e a varredura sem modelo (D-053)) | 300 | 50 |
 | P31 · Que processos ligados estão prontos para começar? | 26 | 26 / 26 | 1 → 1 | 24 (processos ligados prontos: o motor, de hora em hora) | 624 | 60 |
 
@@ -133,10 +133,10 @@ Para comparar: 15 clientes com 12 posts por mês dão uns 6.500 posts em três a
 
 | Operação | Linhas escritas | Linhas lidas | Vezes por dia |
 |---|---|---|---|
-| Concluir uma tarefa e liberar a próxima (com histórico e aviso ao canal) | 30 | 11 | 60 |
-| O Claude reserva a próxima tarefa da fila (escrita condicional) | 14 | 4 | 30 |
-| Criar uma tarefa avulsa | 21 | 3 | 20 |
-| Marcar uma parcela como paga | 12 | 3 | 1 |
+| Concluir uma tarefa e liberar a próxima (com histórico e aviso ao canal) | 28 | 10 | 60 |
+| O Claude reserva a próxima tarefa da fila (escrita condicional) | 13 | 4 | 30 |
+| Criar uma tarefa avulsa | 19 | 3 | 20 |
+| Marcar uma parcela como paga | 11 | 3 | 1 |
 
 Cada índice da tabela também conta como linha escrita: uma linha de histórico custa 9 escritas (a linha e os índices dela). Mesmo assim, o dia fica longe do limite.
 
@@ -144,8 +144,8 @@ Cada índice da tabela também conta como linha escrita: uma linha de histórico
 
 | | Linhas | Limite do gratuito por dia | Uso |
 |---|---|---|---|
-| Lidas | 116.524 | 5.000.000 | 2,3% |
-| Escritas | 2.652 | 100.000 | 2,65% |
+| Lidas | 117.692 | 5.000.000 | 2,4% |
+| Escritas | 2.461 | 100.000 | 2,46% |
 
 **O que mudou para chegar aqui.** A primeira medida, com as consultas do protótipo como estavam, deu **789.182 linhas lidas por dia (15,8% do gratuito)**. As consultas que liam o histórico inteiro quando só precisavam do que está aberto ou do período atual foram reescritas (§6) e ganharam índices (`MODELO_LOGICO.md` §9):
 
@@ -154,8 +154,8 @@ Cada índice da tabela também conta como linha escrita: uma linha de histórico
 | P04 · Como estão os funis de vendas e de parcerias? (abertas agora, fechadas neste mês e a taxa dos 3 últimos meses fechados) | 7.242 | 68 |
 | P09 · Que posts de janeiro quebram a regra de alternância de tipos? | 89.563 | 462 |
 | P11 · Quem fez cada etapa da identidade visual da Clínica X, e quando? | 68.673 | 68 |
-| P12 · O que mudou desde a última reunião? | 68.323 | 86 |
-| P19 · Tela de entregáveis filtrada: Clínica Y, janeiro | 7.272 | 71 |
+| P12 · O que mudou desde a última reunião? | 68.323 | 83 |
+| P19 · Tela de entregáveis filtrada: Clínica Y, janeiro | 7.272 | 100 |
 | P21 · Visão geral: o que está em aberto, por serviço, interno × externo | 9.093 | 73 |
 | P23 · O que tenho a receber, e o que já foi pago em janeiro? | 2.201 | 30 |
 | P24 · Que parcelas venceram e não foram pagas? | 715 | 4 |
@@ -167,12 +167,12 @@ Para quem implementa o núcleo e os repositórios. Cada regra veio de uma medida
 
 | Regra | Como | Medida (linhas lidas, 3 anos) |
 |---|---|---|
-| Período é intervalo na coluna | `data >= '2027-01-01' AND data < '2027-02-01'`, nunca `substr(data, 1, 7) = '2027-01'` nem `strftime`. Função sobre a coluna impede o índice. | P19: 7.272 → 71 |
+| Período é intervalo na coluna | `data >= '2027-01-01' AND data < '2027-02-01'`, nunca `substr(data, 1, 7) = '2027-01'` nem `strftime`. Função sobre a coluna impede o índice. | P19: 7.272 → 100 |
 | Estados pelo nome | `situacao IN ('previsto', 'em_producao', 'pronto')`, e não `NOT IN ('entregue', 'cancelado')`. O NOT IN lê os encerrados de todos os tempos. | P21: 9.093 → 73 |
 | Só o que é do contrato | Parcelas a receber filtram `contrato_id IS NOT NULL`: as da proposta nunca são cobradas e se acumulam a cada versão (índice parcial, F-07). | P23: 2.201 → 30; P24: 715 → 4; P26: 1.106 → 21 |
 | Linha do tempo parte do registro | Para o histórico de um processo, buscar as tarefas e os pontos dele e, para cada um, o histórico pelo índice (`entidade`, `entidade_id`, `momento`). Nunca filtrar o histórico inteiro por uma coluna calculada. | P11: 68.673 → 68 |
 | O que se acumula tem janela | Negociações fechadas, histórico e resultados de teste: janela de tempo ou páginas ("ver mais"). Números de meses passados vêm do fechamento mensal (D-046), nunca de contas sobre todo o histórico. | P04: 7.242 → 68; P09: 89.563 → 462 |
-| Ordem fixa quando o planejador pode errar | `CROSS JOIN` fixa quem vem primeiro, e `+coluna` desliga um índice que ele escolheria errado (recursos do SQLite). Ex.: o histórico desde a reunião antes de quem fez; nos indicadores, o histórico de tarefas pelo momento, não por entidade. Sem isso, o D1 lia o histórico inteiro. | P12: 68.323 → 86 |
+| Ordem fixa quando o planejador pode errar | `CROSS JOIN` fixa quem vem primeiro, e `+coluna` desliga um índice que ele escolheria errado (recursos do SQLite). Ex.: o histórico desde a reunião antes de quem fez; nos indicadores, o histórico de tarefas pelo momento, não por entidade. Sem isso, o D1 lia o histórico inteiro. | P12: 68.323 → 83 |
 | Até 5 partes por UNION | Mais que isso, várias consultas num só lote (F-08). | P14 falhava no D1 |
 | Medir com e sem estatísticas | As estatísticas do `PRAGMA optimize` são médias: com estados muito desiguais (poucos abertos, muitos encerrados), podem levar o planejador a ler a tabela inteira. Toda consulta-chave é medida nos dois estados; vale a pior. | P12 e P21 |
 

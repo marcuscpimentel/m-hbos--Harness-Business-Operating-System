@@ -2,19 +2,19 @@
  "volume": {
   "meses": 36,
   "copias_por_mes": 10,
-  "total": 154046,
+  "total": 154082,
   "linhas_por_tabela": {
    "ator": 3,
    "credencial_acesso": 3,
-   "evento_historico": 69058,
+   "evento_historico": 69094,
    "evento_sistema": 21971,
-   "configuracao": 16,
+   "configuracao": 20,
    "definicao_campo_personalizado": 1,
    "sugestao": 3,
-   "item_sugestao": 6,
+   "item_sugestao": 5,
    "regra_lembrete": 5,
    "notificacao": 2,
-   "indicador_mensal": 817,
+   "indicador_mensal": 783,
    "contato": 10,
    "contato_etiqueta": 2,
    "marca": 5,
@@ -35,6 +35,7 @@
    "medicao": 3,
    "medicao_entregavel": 1,
    "ajuste_medicao": 2,
+   "entregavel_pacote": 31,
    "modelo_estrutura_pastas": 1,
    "projeto": 5,
    "link": 2,
@@ -95,7 +96,7 @@
   },
   {
    "id": "P02",
-   "pergunta": "O que está na fila do Claude agora?",
+   "pergunta": "O que está na fila do agente agora?",
    "lidas_base": 19,
    "lidas_volume": 19,
    "lidas_volume_sem_estatisticas": 19,
@@ -144,10 +145,10 @@
   {
    "id": "P08",
    "pergunta": "Como está o pacote da Clínica Y em janeiro?",
-   "lidas_base": 219,
-   "lidas_volume": 219,
-   "lidas_volume_sem_estatisticas": 219,
-   "lidas_volume_com_estatisticas": 219,
+   "lidas_base": 306,
+   "lidas_volume": 306,
+   "lidas_volume_sem_estatisticas": 306,
+   "lidas_volume_com_estatisticas": 306,
    "devolvidas_base": 3,
    "devolvidas_volume": 3,
    "mesma_resposta": true,
@@ -155,7 +156,7 @@
    "alerta": false,
    "vezes_por_dia": 5,
    "uso": "pacote do cliente no mês",
-   "lidas_por_dia": 1095
+   "lidas_por_dia": 1530
   },
   {
    "id": "P09",
@@ -208,10 +209,10 @@
   {
    "id": "P12",
    "pergunta": "O que mudou desde a última reunião?",
-   "lidas_base": 86,
-   "lidas_volume": 86,
-   "lidas_volume_sem_estatisticas": 86,
-   "lidas_volume_com_estatisticas": 86,
+   "lidas_base": 83,
+   "lidas_volume": 83,
+   "lidas_volume_sem_estatisticas": 83,
+   "lidas_volume_com_estatisticas": 83,
    "devolvidas_base": 13,
    "devolvidas_volume": 13,
    "mesma_resposta": true,
@@ -219,7 +220,7 @@
    "alerta": false,
    "vezes_por_dia": 3,
    "uso": "o que mudou desde a reunião",
-   "lidas_por_dia": 258
+   "lidas_por_dia": 249
   },
   {
    "id": "P13",
@@ -255,7 +256,7 @@
   },
   {
    "id": "P15",
-   "pergunta": "Onde o Claude falhou, e para onde a tarefa voltou?",
+   "pergunta": "Onde o agente falhou, e para onde a tarefa voltou?",
    "lidas_base": 14,
    "lidas_volume": 15,
    "lidas_volume_sem_estatisticas": 14,
@@ -271,7 +272,7 @@
   },
   {
    "id": "P16",
-   "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+   "pergunta": "O que o agente recebe a partir do aviso nº 2?",
    "lidas_base": 9,
    "lidas_volume": 9,
    "lidas_volume_sem_estatisticas": 9,
@@ -288,18 +289,18 @@
   {
    "id": "P17",
    "pergunta": "Que sugestões esperam a minha aprovação?",
-   "lidas_base": 9,
-   "lidas_volume": 9,
-   "lidas_volume_sem_estatisticas": 9,
-   "lidas_volume_com_estatisticas": 9,
-   "devolvidas_base": 2,
-   "devolvidas_volume": 2,
+   "lidas_base": 5,
+   "lidas_volume": 5,
+   "lidas_volume_sem_estatisticas": 5,
+   "lidas_volume_com_estatisticas": 5,
+   "devolvidas_base": 1,
+   "devolvidas_volume": 1,
    "mesma_resposta": true,
    "cresceu": 1.0,
    "alerta": false,
    "vezes_por_dia": 20,
    "uso": "sugestões pendentes",
-   "lidas_por_dia": 180
+   "lidas_por_dia": 100
   },
   {
    "id": "P18",
@@ -320,10 +321,10 @@
   {
    "id": "P19",
    "pergunta": "Tela de entregáveis filtrada: Clínica Y, janeiro",
-   "lidas_base": 71,
-   "lidas_volume": 71,
-   "lidas_volume_sem_estatisticas": 71,
-   "lidas_volume_com_estatisticas": 69,
+   "lidas_base": 100,
+   "lidas_volume": 100,
+   "lidas_volume_sem_estatisticas": 100,
+   "lidas_volume_com_estatisticas": 98,
    "devolvidas_base": 15,
    "devolvidas_volume": 15,
    "mesma_resposta": true,
@@ -331,7 +332,7 @@
    "alerta": false,
    "vezes_por_dia": 20,
    "uso": "tela de entregáveis filtrada",
-   "lidas_por_dia": 1420
+   "lidas_por_dia": 2000
   },
   {
    "id": "P20",
@@ -368,10 +369,10 @@
   {
    "id": "P22",
    "pergunta": "Como foi fechado dezembro no pacote da Clínica Y?",
-   "lidas_base": 9,
-   "lidas_volume": 10,
-   "lidas_volume_sem_estatisticas": 9,
-   "lidas_volume_com_estatisticas": 10,
+   "lidas_base": 10,
+   "lidas_volume": 11,
+   "lidas_volume_sem_estatisticas": 10,
+   "lidas_volume_com_estatisticas": 11,
    "devolvidas_base": 2,
    "devolvidas_volume": 2,
    "mesma_resposta": true,
@@ -379,7 +380,7 @@
    "alerta": false,
    "vezes_por_dia": 2,
    "uso": "fechamento do mês",
-   "lidas_por_dia": 20
+   "lidas_por_dia": 22
   },
   {
    "id": "P23",
@@ -480,10 +481,10 @@
   {
    "id": "P29",
    "pergunta": "Como está o mês em andamento? (calculado na hora)",
-   "lidas_base": 492,
-   "lidas_volume": 500,
-   "lidas_volume_sem_estatisticas": 492,
-   "lidas_volume_com_estatisticas": 500,
+   "lidas_base": 510,
+   "lidas_volume": 530,
+   "lidas_volume_sem_estatisticas": 510,
+   "lidas_volume_com_estatisticas": 530,
    "devolvidas_base": 1,
    "devolvidas_volume": 1,
    "mesma_resposta": true,
@@ -491,7 +492,7 @@
    "alerta": false,
    "vezes_por_dia": 10,
    "uso": "indicadores do mês em andamento",
-   "lidas_por_dia": 5000
+   "lidas_por_dia": 5300
   },
   {
    "id": "P30",
@@ -595,7 +596,7 @@
   {
    "id": "R15",
    "ok": true,
-   "detalhe": "D1_ERROR: CHECK constraint failed: ck_entregavel__extra_tem_motivo_r15: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)"
+   "detalhe": "D1_ERROR: CHECK constraint failed: ck_entregavel_pacote__extra_tem_motivo_r15: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_CHECK)"
   },
   {
    "id": "R16",
@@ -637,58 +638,58 @@
   "concluir_tarefa": {
    "nome": "Concluir uma tarefa e liberar a próxima (com histórico e aviso ao canal)",
    "vezes_por_dia": 60,
-   "linhas_escritas": 30,
-   "linhas_lidas": 11,
+   "linhas_escritas": 28,
+   "linhas_lidas": 10,
    "comandos": 5,
    "por_comando": [
     4,
-    9,
+    8,
     4,
-    9,
+    8,
     4
    ]
   },
   "reservar_tarefa": {
    "nome": "O Claude reserva a próxima tarefa da fila (escrita condicional)",
    "vezes_por_dia": 30,
-   "linhas_escritas": 14,
+   "linhas_escritas": 13,
    "linhas_lidas": 4,
    "comandos": 2,
    "por_comando": [
     5,
-    9
+    8
    ]
   },
   "criar_tarefa": {
    "nome": "Criar uma tarefa avulsa",
    "vezes_por_dia": 20,
-   "linhas_escritas": 21,
+   "linhas_escritas": 19,
    "linhas_lidas": 3,
    "comandos": 2,
    "por_comando": [
-    12,
-    9
+    11,
+    8
    ]
   },
   "pagar_parcela": {
    "nome": "Marcar uma parcela como paga",
    "vezes_por_dia": 1,
-   "linhas_escritas": 12,
+   "linhas_escritas": 11,
    "linhas_lidas": 3,
    "comandos": 2,
    "por_comando": [
     3,
-    9
+    8
    ]
   }
  },
  "dia": {
-  "linhas_lidas": 116524,
+  "linhas_lidas": 117692,
   "limite_lidas": 5000000,
-  "pct_lidas": 2.3,
-  "linhas_escritas": 2652,
+  "pct_lidas": 2.4,
+  "linhas_escritas": 2461,
   "limite_escritas": 100000,
-  "pct_escritas": 2.65,
+  "pct_escritas": 2.46,
   "maiores": [
    [
     "P14",
@@ -708,7 +709,7 @@
    ],
    [
     "P29",
-    5000
+    5300
    ]
   ]
  }

@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 /** Nomes das tabelas: tipam as colunas `entidade` (L-14), que apontam para qualquer registro. */
-export const NOMES_TABELAS = ["ator", "credencial_acesso", "evento_historico", "evento_sistema", "configuracao", "definicao_campo_personalizado", "sugestao", "item_sugestao", "regra_lembrete", "notificacao", "indicador_mensal", "contato", "contato_etiqueta", "marca", "servico", "funil", "etapa_funil", "oportunidade", "proposta", "item_comercial", "parcela", "abertura_proposta", "modelo_condicoes_comerciais", "modelo_pagina", "formulario", "resposta_formulario", "contrato", "previsao_entregaveis", "medicao", "medicao_entregavel", "ajuste_medicao", "modelo_estrutura_pastas", "projeto", "link", "nota", "entregavel", "tipo_entregavel", "modelo_tarefa", "versao_modelo_tarefa", "modelo_processo", "versao_modelo_processo", "versao_processo_sequencia", "versao_tarefa_skill", "versao_tarefa_ferramenta", "versao_processo_fonte", "skill", "ferramenta", "fonte_dados", "area_interna", "gatilho_evento", "processo_aplicado", "ajuste", "tarefa", "ponto_ancoragem", "item_validacao", "execucao", "resultado_teste", "sessao_agente", "ligacao_processo", "rotina", "ocorrencia", "compromisso", "tipo_conteudo", "pilar", "regra_alternancia", "publicacao", "reuniao", "decisao", "pergunta_aberta", "comentario"] as const;
+export const NOMES_TABELAS = ["ator", "credencial_acesso", "evento_historico", "evento_sistema", "configuracao", "definicao_campo_personalizado", "sugestao", "item_sugestao", "regra_lembrete", "notificacao", "indicador_mensal", "contato", "contato_etiqueta", "marca", "servico", "funil", "etapa_funil", "oportunidade", "proposta", "item_comercial", "parcela", "abertura_proposta", "modelo_condicoes_comerciais", "modelo_pagina", "formulario", "resposta_formulario", "contrato", "previsao_entregaveis", "medicao", "medicao_entregavel", "ajuste_medicao", "entregavel_pacote", "modelo_estrutura_pastas", "projeto", "link", "nota", "entregavel", "tipo_entregavel", "modelo_tarefa", "versao_modelo_tarefa", "modelo_processo", "versao_modelo_processo", "versao_processo_sequencia", "versao_tarefa_skill", "versao_tarefa_ferramenta", "versao_processo_fonte", "skill", "ferramenta", "fonte_dados", "area_interna", "gatilho_evento", "processo_aplicado", "ajuste", "tarefa", "ponto_ancoragem", "item_validacao", "execucao", "resultado_teste", "sessao_agente", "ligacao_processo", "rotina", "ocorrencia", "compromisso", "tipo_conteudo", "pilar", "regra_alternancia", "publicacao", "reuniao", "decisao", "pergunta_aberta", "comentario"] as const;
 export type NomeTabela = (typeof NOMES_TABELAS)[number];
 
 /**
@@ -22,6 +22,8 @@ export interface EsquemasJson {
   "Registro": unknown;
   /** Só as colunas que mudaram: {coluna: [antes, depois]} */
   "Diferenca": unknown;
+  /** Os canais de aviso de uma regra, da lista canais_aviso; vazio = todos os ligados (D-058) */
+  "CanaisAviso": unknown;
   /** O mínimo para quem ouve o evento (ids e datas), sem dados pessoais */
   "DadosEvento": unknown;
   /** O que a credencial pode fazer (ferramentas, cliente, proposta) */
@@ -114,7 +116,7 @@ export interface EsquemasJson {
 // Fundação
 // ====================================================================================================
 
-/** Ator (registro): Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente. */
+/** Ator (registro): Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente. */
 export const ator = sqliteTable(
   "ator",
   {
@@ -224,10 +226,8 @@ export const evento_historico = sqliteTable(
     depois: text("depois", { mode: "json" }).$type<EsquemasJson["Registro"]>(),
     /** Só o que mudou */
     diferenca: text("diferenca", { mode: "json" }).$type<EsquemasJson["Diferenca"]>(),
-    /** A sugestão que originou a mudança */
+    /** A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião) */
     sugestao_id: text("sugestao_id").references((): AnySQLiteColumn => sugestao.id),
-    /** A reunião em que aconteceu */
-    reuniao_id: text("reuniao_id").references((): AnySQLiteColumn => reuniao.id),
     /** A execução de tarefa que a fez */
     execucao_id: text("execucao_id").references((): AnySQLiteColumn => execucao.id),
     /** Agrupa os eventos de uma mesma operação (um lote) */
@@ -244,12 +244,11 @@ export const evento_historico = sqliteTable(
     index("ix_evento_historico__correlacao").on(t.correlacao),
     index("ix_evento_historico__ator_id").on(t.ator_id),
     index("ix_evento_historico__sugestao_id").on(t.sugestao_id),
-    index("ix_evento_historico__reuniao_id").on(t.reuniao_id),
     index("ix_evento_historico__execucao_id").on(t.execucao_id),
   ],
 );
 
-/** Evento do sistema (inclusao): Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X". */
+/** Evento do sistema (inclusao): Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X". */
 export const evento_sistema = sqliteTable(
   "evento_sistema",
   {
@@ -271,7 +270,6 @@ export const evento_sistema = sqliteTable(
     criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
   },
   (t) => [
-    check("ck_evento_sistema__tipo_valores", sql`tipo IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')`),
     check("ck_evento_sistema__dados_json", sql`json_valid(dados)`),
     uniqueIndex("uq_evento_sistema__ordem").on(t.ordem),
     index("ix_evento_sistema__tipo_ordem").on(t.tipo, t.ordem),
@@ -357,7 +355,7 @@ export const definicao_campo_personalizado = sqliteTable(
   ],
 );
 
-/** Sugestão (registro): Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14). */
+/** Sugestão (registro): Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14). */
 export const sugestao = sqliteTable(
   "sugestao",
   {
@@ -365,8 +363,8 @@ export const sugestao = sqliteTable(
     id: text("id").primaryKey(),
     /** Quem preparou */
     autor_id: text("autor_id").notNull().references((): AnySQLiteColumn => ator.id),
-    /** De onde veio */
-    origem: text("origem", { enum: ["claude", "reuniao", "usuario"] }).notNull(),
+    /** De onde veio (até a 1.72, claude) */
+    origem: text("origem", { enum: ["agente", "reuniao", "usuario"] }).notNull(),
     /** Resumo */
     titulo: text("titulo").notNull(),
     /** Situação (§6) */
@@ -387,7 +385,7 @@ export const sugestao = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_sugestao__origem_valores", sql`origem IN ('claude', 'reuniao', 'usuario')`),
+    check("ck_sugestao__origem_valores", sql`origem IN ('agente', 'reuniao', 'usuario')`),
     check("ck_sugestao__estado_valores", sql`estado IN ('pendente', 'aprovado', 'parcialmente_aprovado', 'rejeitado')`),
     check("ck_sugestao__decidida_tem_data", sql`estado = 'pendente' OR decidida_em IS NOT NULL`),
     index("ix_sugestao__estado_criado_em").on(t.estado, t.criado_em),
@@ -450,8 +448,8 @@ export const regra_lembrete = sqliteTable(
     tipo: text("tipo", { enum: ["antes_do_prazo", "antes_do_compromisso", "horario_fixo", "atraso", "prazo_em_risco", "evento", "sem_atividade", "pontos_em_aberto"] }).notNull(),
     /** Antecedência, horário, a que se aplica */
     parametros: text("parametros", { mode: "json" }).$type<EsquemasJson["ParametrosLembrete"]>().notNull(),
-    /** Por onde avisa */
-    canal: text("canal", { enum: ["telegram", "email"] }).notNull().default(sql`'telegram'`),
+    /** Só estes canais; vazio = todos os canais ligados (D-058) */
+    canais: text("canais", { mode: "json" }).$type<EsquemasJson["CanaisAviso"]>(),
     /** Desligada, não avisa */
     ativa: integer("ativa", { mode: "boolean" }).notNull().default(sql`1`),
     /** Quando foi criado */
@@ -470,7 +468,7 @@ export const regra_lembrete = sqliteTable(
   (t) => [
     check("ck_regra_lembrete__tipo_valores", sql`tipo IN ('antes_do_prazo', 'antes_do_compromisso', 'horario_fixo', 'atraso', 'prazo_em_risco', 'evento', 'sem_atividade', 'pontos_em_aberto')`),
     check("ck_regra_lembrete__parametros_json", sql`json_valid(parametros)`),
-    check("ck_regra_lembrete__canal_valores", sql`canal IN ('telegram', 'email')`),
+    check("ck_regra_lembrete__canais_json", sql`json_valid(canais)`),
     check("ck_regra_lembrete__ativa_booleano", sql`ativa IN (0, 1)`),
   ],
 );
@@ -487,9 +485,9 @@ export const notificacao = sqliteTable(
     entidade: text("entidade", { enum: NOMES_TABELAS }),
     /** Sobre que registro */
     entidade_id: text("entidade_id"),
-    /** Por onde foi */
-    canal: text("canal", { enum: ["telegram", "email"] }).notNull(),
-    /** Regra + registro + ocasião: não repete */
+    /** Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058) */
+    canal: text("canal").notNull(),
+    /** Regra + registro + ocasião + canal: não repete */
     chave_unica: text("chave_unica").notNull(),
     /** O texto do aviso */
     resumo: text("resumo").notNull(),
@@ -511,7 +509,6 @@ export const notificacao = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_notificacao__canal_valores", sql`canal IN ('telegram', 'email')`),
     check("ck_notificacao__situacao_envio_valores", sql`situacao_envio IN ('pendente', 'enviada', 'falhou')`),
     check("ck_notificacao__enviada_tem_data", sql`situacao_envio <> 'enviada' OR enviada_em IS NOT NULL`),
     uniqueIndex("uq_notificacao__chave_unica").on(t.chave_unica).where(sql`excluido_em IS NULL`),
@@ -528,7 +525,7 @@ export const indicador_mensal = sqliteTable(
     /** O mês (AAAA-MM) */
     periodo: text("periodo").notNull(),
     /** Qual número. Os de dinheiro terminam em _centavos */
-    indicador: text("indicador", { enum: ["leads_novos", "propostas_enviadas", "negociacoes_ganhas", "negociacoes_perdidas", "valor_ganho_centavos", "recebido_centavos", "em_atraso_centavos", "entregues", "entregues_no_prazo", "extras", "tarefas_concluidas_voce", "tarefas_concluidas_claude", "falhas_claude"] }).notNull(),
+    indicador: text("indicador", { enum: ["leads_novos", "propostas_enviadas", "negociacoes_ganhas", "negociacoes_perdidas", "valor_ganho_centavos", "recebido_centavos", "em_atraso_centavos", "entregues", "entregues_no_prazo", "extras", "tarefas_concluidas_voce", "tarefas_concluidas_agente", "falhas_agente"] }).notNull(),
     /** O número do mês inteiro, ou de um funil, de um serviço ou de um cliente */
     recorte: text("recorte", { enum: ["total", "funil", "servico", "contato"] }).notNull().default(sql`'total'`),
     /** O funil, o serviço ou o cliente; vazio no total */
@@ -551,8 +548,6 @@ export const indicador_mensal = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_indicador_mensal__indicador_valores", sql`indicador IN ('leads_novos', 'propostas_enviadas', 'negociacoes_ganhas', 'negociacoes_perdidas', 'valor_ganho_centavos', 'recebido_centavos', 'em_atraso_centavos', 'entregues', 'entregues_no_prazo', 'extras', 'tarefas_concluidas_voce', 'tarefas_concluidas_claude', 'falhas_claude')`),
-    check("ck_indicador_mensal__recorte_valores", sql`recorte IN ('total', 'funil', 'servico', 'contato')`),
     check("ck_indicador_mensal__total_nao_tem_recorte", sql`(recorte = 'total') = (recorte_id IS NULL)`),
     uniqueIndex("uq_indicador_mensal__periodo_indicador").on(t.periodo, t.indicador).where(sql`excluido_em IS NULL AND recorte = 'total'`),
     uniqueIndex("uq_indicador_mensal__periodo_indicador_recorte_recorte_id").on(t.periodo, t.indicador, t.recorte, t.recorte_id).where(sql`excluido_em IS NULL AND recorte <> 'total'`),
@@ -576,7 +571,7 @@ export const contato = sqliteTable(
     situacao: text("situacao", { enum: ["lead", "cliente", "ex_cliente"] }),
     /** Nome da pessoa */
     nome_pessoa: text("nome_pessoa"),
-    /** Nome da clínica ou empresa */
+    /** Nome da empresa */
     empresa: text("empresa"),
     /** Perfil */
     instagram: text("instagram"),
@@ -650,7 +645,7 @@ export const marca = sqliteTable(
     tom_de_voz: text("tom_de_voz"),
     /** Identidade visual descrita em texto */
     identidade_visual_texto: text("identidade_visual_texto"),
-    /** Pasta da identidade no Drive */
+    /** Pasta da identidade visual */
     identidade_visual_link: text("identidade_visual_link"),
     /** Guia de marca */
     guia_de_marca_link: text("guia_de_marca_link"),
@@ -674,10 +669,10 @@ export const marca = sqliteTable(
 );
 
 // ====================================================================================================
-// Comercial
+// Biblioteca: os moldes
 // ====================================================================================================
 
-/** Serviço (registro): O catálogo do que a empresa vende. */
+/** Serviço (registro): O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058). */
 export const servico = sqliteTable(
   "servico",
   {
@@ -689,8 +684,6 @@ export const servico = sqliteTable(
     descricao: text("descricao"),
     /** Processo padrão do serviço */
     modelo_processo_id: text("modelo_processo_id").references((): AnySQLiteColumn => modelo_processo.id),
-    /** Página padrão da proposta */
-    pagina_padrao_id: text("pagina_padrao_id").references((): AnySQLiteColumn => modelo_pagina.id),
     /** Fora do catálogo quando desativado */
     ativo: integer("ativo", { mode: "boolean" }).notNull().default(sql`1`),
     /** Quando foi criado */
@@ -710,9 +703,12 @@ export const servico = sqliteTable(
     check("ck_servico__ativo_booleano", sql`ativo IN (0, 1)`),
     uniqueIndex("uq_servico__nome").on(t.nome).where(sql`excluido_em IS NULL`),
     index("ix_servico__modelo_processo_id").on(t.modelo_processo_id),
-    index("ix_servico__pagina_padrao_id").on(t.pagina_padrao_id),
   ],
 );
+
+// ====================================================================================================
+// Comercial
+// ====================================================================================================
 
 /** Funil (registro): Um quadro de negociações (Vendas, Parcerias). */
 export const funil = sqliteTable(
@@ -918,6 +914,10 @@ export const item_comercial = sqliteTable(
     valor: integer("valor").notNull(),
     /** Só informativa, por exemplo "por mês" (Q-078) */
     periodicidade: text("periodicidade", { enum: ["semanal", "quinzenal", "mensal", "bimestral", "trimestral", "semestral", "anual"] }),
+    /** O projeto que este item do contrato originou (A-1; até a 1.72, no projeto) */
+    projeto_id: text("projeto_id").references((): AnySQLiteColumn => projeto.id),
+    /** A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina) */
+    rotina_id: text("rotina_id").references((): AnySQLiteColumn => rotina.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -937,6 +937,8 @@ export const item_comercial = sqliteTable(
     index("ix_item_comercial__proposta_id_ordem").on(t.proposta_id, t.ordem),
     index("ix_item_comercial__contrato_id_ordem").on(t.contrato_id, t.ordem),
     index("ix_item_comercial__servico_id").on(t.servico_id),
+    index("ix_item_comercial__projeto_id").on(t.projeto_id),
+    index("ix_item_comercial__rotina_id").on(t.rotina_id),
   ],
 );
 
@@ -1357,7 +1359,48 @@ export const ajuste_medicao = sqliteTable(
   ],
 );
 
-/** Modelo de estrutura de pastas (registro): A árvore padrão de pastas que o sistema cria no Drive. */
+/** Entregável do pacote (registro): O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058). */
+export const entregavel_pacote = sqliteTable(
+  "entregavel_pacote",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** O entregável */
+    entregavel_id: text("entregavel_id").notNull().references((): AnySQLiteColumn => entregavel.id),
+    /** O pacote ou a entrega única */
+    item_comercial_id: text("item_comercial_id").notNull().references((): AnySQLiteColumn => item_comercial.id),
+    /** O período do pacote */
+    periodo: text("periodo"),
+    /** Conta no pacote ou é extra */
+    relacao_pacote: text("relacao_pacote", { enum: ["do_pacote", "extra"] }),
+    /** Por que é extra */
+    motivo_extra: text("motivo_extra"),
+    /** Saldo passado adiante que o trouxe */
+    ajuste_origem_id: text("ajuste_origem_id").references((): AnySQLiteColumn => ajuste_medicao.id),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_entregavel_pacote__relacao_pacote_valores", sql`relacao_pacote IN ('do_pacote', 'extra')`),
+    check("ck_entregavel_pacote__extra_tem_motivo_r15", sql`relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL`),
+    uniqueIndex("uq_entregavel_pacote__entregavel_id").on(t.entregavel_id).where(sql`excluido_em IS NULL`),
+    index("ix_entregavel_pacote__item_comercial_id_periodo").on(t.item_comercial_id, t.periodo),
+    index("ix_entregavel_pacote__entregavel_id").on(t.entregavel_id),
+    index("ix_entregavel_pacote__ajuste_origem_id").on(t.ajuste_origem_id),
+  ],
+);
+
+/** Modelo de estrutura de pastas (registro): A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058). */
 export const modelo_estrutura_pastas = sqliteTable(
   "modelo_estrutura_pastas",
   {
@@ -1384,7 +1427,6 @@ export const modelo_estrutura_pastas = sqliteTable(
   },
   (t) => [
     check("ck_modelo_estrutura_pastas__arvore_json", sql`json_valid(arvore)`),
-    check("ck_modelo_estrutura_pastas__quando_criar_valores", sql`quando_criar IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')`),
     uniqueIndex("uq_modelo_estrutura_pastas__nome").on(t.nome).where(sql`excluido_em IS NULL`),
   ],
 );
@@ -1401,10 +1443,6 @@ export const projeto = sqliteTable(
     id: text("id").primaryKey(),
     /** O dono */
     contato_id: text("contato_id").notNull().references((): AnySQLiteColumn => contato.id),
-    /** O contrato */
-    contrato_id: text("contrato_id").references((): AnySQLiteColumn => contrato.id),
-    /** O item do contrato que o originou (A-1) */
-    item_comercial_id: text("item_comercial_id").references((): AnySQLiteColumn => item_comercial.id),
     /** O serviço */
     servico_id: text("servico_id").references((): AnySQLiteColumn => servico.id),
     /** Nome */
@@ -1433,13 +1471,11 @@ export const projeto = sqliteTable(
   (t) => [
     check("ck_projeto__estado_valores", sql`estado IN ('planejado', 'em_andamento', 'pausado', 'finalizado')`),
     index("ix_projeto__contato_id_estado").on(t.contato_id, t.estado),
-    index("ix_projeto__contrato_id").on(t.contrato_id),
-    index("ix_projeto__item_comercial_id").on(t.item_comercial_id),
     index("ix_projeto__servico_id").on(t.servico_id),
   ],
 );
 
-/** Link (registro): Pasta do Drive, Figma, documento e outros links, do contato ou do projeto. */
+/** Link (registro): Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058). */
 export const link = sqliteTable(
   "link",
   {
@@ -1449,20 +1485,22 @@ export const link = sqliteTable(
     contato_id: text("contato_id").references((): AnySQLiteColumn => contato.id),
     /** …ou do projeto */
     projeto_id: text("projeto_id").references((): AnySQLiteColumn => projeto.id),
-    /** Que link */
-    tipo: text("tipo", { enum: ["pasta_drive", "figma", "documento", "outro"] }).notNull(),
+    /** Que link (até a 1.72, pasta_drive e figma) */
+    tipo: text("tipo", { enum: ["pasta", "design", "documento", "outro"] }).notNull(),
     /** Título */
     titulo: text("titulo").notNull(),
     /** Descrição */
     descricao: text("descricao"),
     /** O link */
     endereco: text("endereco").notNull(),
-    /** Id do arquivo ou pasta no Drive */
-    id_drive: text("id_drive"),
+    /** Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive) */
+    id_externo: text("id_externo"),
     /** O link principal do tipo */
     principal: integer("principal", { mode: "boolean" }).notNull().default(sql`0`),
-    /** Se a pasta foi criada por um modelo */
-    modelo_pastas_id: text("modelo_pastas_id").references((): AnySQLiteColumn => modelo_estrutura_pastas.id),
+    /** O registro que o criou: tabela (por exemplo, um modelo de pastas) */
+    registro_origem_entidade: text("registro_origem_entidade", { enum: NOMES_TABELAS }),
+    /** O registro que o criou */
+    registro_origem_id: text("registro_origem_id"),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -1477,12 +1515,12 @@ export const link = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_link__tipo_valores", sql`tipo IN ('pasta_drive', 'figma', 'documento', 'outro')`),
+    check("ck_link__tipo_valores", sql`tipo IN ('pasta', 'design', 'documento', 'outro')`),
     check("ck_link__principal_booleano", sql`principal IN (0, 1)`),
     check("ck_link__exatamente_um_entre_contato_e_projeto_a_8", sql`(contato_id IS NULL) <> (projeto_id IS NULL)`),
+    check("ck_link__origem_com_tabela_e_registro_juntos", sql`(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`),
     index("ix_link__contato_id").on(t.contato_id),
     index("ix_link__projeto_id").on(t.projeto_id),
-    index("ix_link__modelo_pastas_id").on(t.modelo_pastas_id),
   ],
 );
 
@@ -1504,8 +1542,10 @@ export const nota = sqliteTable(
     tipo: text("tipo", { enum: ["anotacao", "aprendizado"] }).notNull().default(sql`'anotacao'`),
     /** O conteúdo */
     texto: text("texto").notNull(),
-    /** A reunião de onde saiu */
-    reuniao_id: text("reuniao_id").references((): AnySQLiteColumn => reuniao.id),
+    /** De onde saiu: tabela (por exemplo, uma reunião) */
+    registro_origem_entidade: text("registro_origem_entidade", { enum: NOMES_TABELAS }),
+    /** De onde saiu */
+    registro_origem_id: text("registro_origem_id"),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -1521,12 +1561,12 @@ export const nota = sqliteTable(
   },
   (t) => [
     check("ck_nota__tipo_valores", sql`tipo IN ('anotacao', 'aprendizado')`),
+    check("ck_nota__origem_com_tabela_e_registro_juntos", sql`(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`),
     check("ck_nota__exatamente_um_dono_a_8", sql`(CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1`),
     index("ix_nota__contato_id").on(t.contato_id),
     index("ix_nota__projeto_id").on(t.projeto_id),
     index("ix_nota__modelo_processo_id").on(t.modelo_processo_id),
     index("ix_nota__processo_id").on(t.processo_id),
-    index("ix_nota__reuniao_id").on(t.reuniao_id),
   ],
 );
 
@@ -1560,17 +1600,7 @@ export const entregavel = sqliteTable(
     entregue_em: text("entregue_em"),
     /** Opcional: depois disso, a reserva vence */
     valido_ate: text("valido_ate"),
-    /** O pacote ou a entrega única */
-    item_comercial_id: text("item_comercial_id").references((): AnySQLiteColumn => item_comercial.id),
-    /** O período do pacote */
-    periodo: text("periodo"),
-    /** Conta no pacote ou é extra */
-    relacao_pacote: text("relacao_pacote", { enum: ["do_pacote", "extra"] }),
-    /** Por que é extra */
-    motivo_extra: text("motivo_extra"),
-    /** Saldo passado adiante que o trouxe */
-    ajuste_origem_id: text("ajuste_origem_id").references((): AnySQLiteColumn => ajuste_medicao.id),
-    /** Criado pela rotina do pacote */
+    /** Criado por uma rotina */
     ocorrencia_id: text("ocorrencia_id").references((): AnySQLiteColumn => ocorrencia.id),
     /** O processo que o produz */
     processo_id: text("processo_id").references((): AnySQLiteColumn => processo_aplicado.id),
@@ -1597,15 +1627,11 @@ export const entregavel = sqliteTable(
   },
   (t) => [
     check("ck_entregavel__situacao_valores", sql`situacao IN ('previsto', 'em_producao', 'pronto', 'entregue', 'cancelado')`),
-    check("ck_entregavel__relacao_pacote_valores", sql`relacao_pacote IN ('do_pacote', 'extra')`),
     check("ck_entregavel__visivel_ao_cliente_booleano", sql`visivel_ao_cliente IN (0, 1)`),
-    check("ck_entregavel__extra_tem_motivo_r15", sql`relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL`),
-    check("ck_entregavel__relacao_com_o_pacote_so_com_item", sql`relacao_pacote IS NULL OR item_comercial_id IS NOT NULL`),
     check("ck_entregavel__entregue_tem_data", sql`situacao <> 'entregue' OR entregue_em IS NOT NULL`),
     index("ix_entregavel__dono_id_data_prevista").on(t.dono_id, t.data_prevista),
     index("ix_entregavel__dono_id_entregue_em").on(t.dono_id, t.entregue_em),
     index("ix_entregavel__entregue_em").on(t.entregue_em),
-    index("ix_entregavel__item_comercial_id_periodo").on(t.item_comercial_id, t.periodo),
     index("ix_entregavel__situacao_data_prevista").on(t.situacao, t.data_prevista),
     index("ix_entregavel__situacao_parcial").on(t.situacao).where(sql`situacao IN ('previsto', 'em_producao', 'pronto')`),
     index("ix_entregavel__projeto_id").on(t.projeto_id),
@@ -1613,7 +1639,6 @@ export const entregavel = sqliteTable(
     index("ix_entregavel__marca_id").on(t.marca_id),
     index("ix_entregavel__servico_id").on(t.servico_id),
     index("ix_entregavel__tipo_entregavel_id").on(t.tipo_entregavel_id),
-    index("ix_entregavel__ajuste_origem_id").on(t.ajuste_origem_id),
     index("ix_entregavel__ocorrencia_id").on(t.ocorrencia_id),
     index("ix_entregavel__processo_id").on(t.processo_id),
     index("ix_entregavel__tarefa_id").on(t.tarefa_id),
@@ -1633,8 +1658,6 @@ export const tipo_entregavel = sqliteTable(
     descricao: text("descricao"),
     /** Serviço mais comum */
     servico_padrao_id: text("servico_padrao_id").references((): AnySQLiteColumn => servico.id),
-    /** Ganha o complemento de publicação */
-    vai_para_rede: integer("vai_para_rede", { mode: "boolean" }).notNull().default(sql`0`),
     /** Desativado, sai das listas */
     ativo: integer("ativo", { mode: "boolean" }).notNull().default(sql`1`),
     /** Quando foi criado */
@@ -1651,7 +1674,6 @@ export const tipo_entregavel = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_tipo_entregavel__vai_para_rede_booleano", sql`vai_para_rede IN (0, 1)`),
     check("ck_tipo_entregavel__ativo_booleano", sql`ativo IN (0, 1)`),
     uniqueIndex("uq_tipo_entregavel__nome").on(t.nome).where(sql`excluido_em IS NULL`),
     index("ix_tipo_entregavel__servico_padrao_id").on(t.servico_padrao_id),
@@ -1717,7 +1739,7 @@ export const versao_modelo_tarefa = sqliteTable(
     duracao_padrao: integer("duracao_padrao"),
     /** Modo ao aplicar (D-029) */
     modo_padrao: text("modo_padrao", { enum: ["manual", "ia"] }).notNull().default(sql`'manual'`),
-    /** Pode ir para a fila do Claude */
+    /** Pode ir para a fila do agente */
     apta_para_ia: integer("apta_para_ia", { mode: "boolean" }).notNull().default(sql`0`),
     /** Usa as Skills (D-032) */
     usa_skills: integer("usa_skills", { mode: "boolean" }).notNull().default(sql`1`),
@@ -1767,6 +1789,8 @@ export const modelo_processo = sqliteTable(
     situacao: text("situacao", { enum: ["ativo", "arquivado"] }).notNull().default(sql`'ativo'`),
     /** A versão atual: a única usada ao aplicar (Q-088) */
     versao_atual: integer("versao_atual").notNull().default(sql`1`),
+    /** O setor a que o processo pertence (D-058) */
+    area_id: text("area_id").references((): AnySQLiteColumn => area_interna.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -1783,6 +1807,7 @@ export const modelo_processo = sqliteTable(
   (t) => [
     check("ck_modelo_processo__situacao_valores", sql`situacao IN ('ativo', 'arquivado')`),
     uniqueIndex("uq_modelo_processo__nome").on(t.nome).where(sql`excluido_em IS NULL`),
+    index("ix_modelo_processo__area_id").on(t.area_id),
   ],
 );
 
@@ -1995,7 +2020,7 @@ export const fonte_dados = sqliteTable(
   ],
 );
 
-/** Área interna (registro): Marketing, Comercial, Administrativo… */
+/** Área interna (registro): Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058). */
 export const area_interna = sqliteTable(
   "area_interna",
   {
@@ -2054,7 +2079,6 @@ export const gatilho_evento = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_gatilho_evento__tipo_evento_valores", sql`tipo_evento IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')`),
     check("ck_gatilho_evento__filtro_json", sql`json_valid(filtro)`),
     check("ck_gatilho_evento__preenchimento_json", sql`json_valid(preenchimento)`),
     check("ck_gatilho_evento__ativo_booleano", sql`ativo IN (0, 1)`),
@@ -2209,9 +2233,11 @@ export const tarefa = sqliteTable(
     dono_id: text("dono_id").references((): AnySQLiteColumn => contato.id),
     /** Projeto */
     projeto_id: text("projeto_id").references((): AnySQLiteColumn => projeto.id),
-    /** Follow-up de uma negociação */
-    oportunidade_id: text("oportunidade_id").references((): AnySQLiteColumn => oportunidade.id),
-    /** Área (avulsa da empresa) */
+    /** De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação) */
+    registro_origem_entidade: text("registro_origem_entidade", { enum: NOMES_TABELAS }),
+    /** De onde veio a avulsa */
+    registro_origem_id: text("registro_origem_id"),
+    /** Setor (avulsa da empresa) */
     area_id: text("area_id").references((): AnySQLiteColumn => area_interna.id),
     /** O molde */
     versao_modelo_id: text("versao_modelo_id").notNull().references((): AnySQLiteColumn => versao_modelo_tarefa.id),
@@ -2239,7 +2265,7 @@ export const tarefa = sqliteTable(
     saidas: text("saidas", { mode: "json" }).$type<EsquemasJson["ValoresSaidas"]>(),
     /** O que falta (aguardando_entrada) */
     entrada_faltando: text("entrada_faltando", { mode: "json" }).$type<EsquemasJson["EntradaFaltando"]>(),
-    /** Quem reservou (fila do Claude) */
+    /** Quem reservou (fila do agente) */
     reservada_por_id: text("reservada_por_id").references((): AnySQLiteColumn => ator.id),
     /** Até quando vale a reserva */
     reservada_ate: text("reservada_ate"),
@@ -2287,13 +2313,13 @@ export const tarefa = sqliteTable(
     check("ck_tarefa__aguardando_entrada_diz_o_que_falta", sql`estado <> 'aguardando_entrada' OR entrada_faltando IS NOT NULL`),
     check("ck_tarefa__pelo_menos_uma_tentativa", sql`tentativas_ia >= 1`),
     check("ck_tarefa__tentativas_usadas_nao_negativas", sql`tentativas_ia_usadas >= 0`),
+    check("ck_tarefa__origem_com_tabela_e_registro_juntos", sql`(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`),
     uniqueIndex("uq_tarefa__processo_id_apelido").on(t.processo_id, t.apelido).where(sql`excluido_em IS NULL AND processo_id IS NOT NULL`),
     index("ix_tarefa__estado_modo_prioridade_prazo").on(t.estado, t.modo, t.prioridade, t.prazo),
     index("ix_tarefa__processo_id_posicao").on(t.processo_id, t.posicao),
     index("ix_tarefa__estado_prazo").on(t.estado, t.prazo),
     index("ix_tarefa__dono_id_estado").on(t.dono_id, t.estado),
     index("ix_tarefa__projeto_id").on(t.projeto_id),
-    index("ix_tarefa__oportunidade_id").on(t.oportunidade_id),
     index("ix_tarefa__area_id").on(t.area_id),
     index("ix_tarefa__versao_modelo_id").on(t.versao_modelo_id),
     index("ix_tarefa__responsavel_id").on(t.responsavel_id),
@@ -2405,7 +2431,7 @@ export const item_validacao = sqliteTable(
   ],
 );
 
-/** Execução (registro): Cada vez que alguém trabalha numa tarefa, você ou o Claude. */
+/** Execução (registro): Cada vez que alguém trabalha numa tarefa, você ou o agente. */
 export const execucao = sqliteTable(
   "execucao",
   {
@@ -2427,8 +2453,8 @@ export const execucao = sqliteTable(
     entradas_usadas: text("entradas_usadas", { mode: "json" }).$type<EsquemasJson["ValoresEntradas"]>(),
     /** Saídas */
     saidas: text("saidas", { mode: "json" }).$type<EsquemasJson["ValoresSaidas"]>(),
-    /** Só quando foi o agente: a ferramenta de IA (D-051, D-052) */
-    ferramenta: text("ferramenta", { enum: ["claude_code", "codex"] }),
+    /** Só quando foi o agente: a ferramenta de IA (D-051, D-058) */
+    ferramenta: text("ferramenta"),
     /** O modelo de IA usado, como a ferramenta informou (D-051) */
     modelo: text("modelo"),
     /** O que a ferramenta informou de uso; opcional (D-051) */
@@ -2454,7 +2480,6 @@ export const execucao = sqliteTable(
     check("ck_execucao__resultado_valores", sql`resultado IN ('entregue', 'falhou', 'interrompida')`),
     check("ck_execucao__entradas_usadas_json", sql`json_valid(entradas_usadas)`),
     check("ck_execucao__saidas_json", sql`json_valid(saidas)`),
-    check("ck_execucao__ferramenta_valores", sql`ferramenta IN ('claude_code', 'codex')`),
     check("ck_execucao__consumo_json", sql`json_valid(consumo)`),
     check("ck_execucao__ferramenta_e_prompt_json", sql`json_valid(ferramenta_e_prompt)`),
     check("ck_execucao__terminada_tem_fim", sql`resultado IS NULL OR fim IS NOT NULL`),
@@ -2506,10 +2531,10 @@ export const sessao_agente = sqliteTable(
     id: text("id").primaryKey(),
     /** O agente */
     ator_id: text("ator_id").notNull().references((): AnySQLiteColumn => ator.id),
-    /** A ferramenta de IA da sessão (D-052) */
-    ferramenta: text("ferramenta", { enum: ["claude_code", "codex"] }).notNull().default(sql`'claude_code'`),
-    /** O que acordou a sessão */
-    acionada_por: text("acionada_por", { enum: ["canal", "telegram", "botao", "rotina"] }).notNull(),
+    /** A ferramenta de IA da sessão (D-057, D-058) */
+    ferramenta: text("ferramenta").notNull(),
+    /** O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058) */
+    acionada_por: text("acionada_por", { enum: ["aviso", "mensagem", "botao", "rotina"] }).notNull(),
     /** Início */
     inicio: text("inicio").notNull(),
     /** Fim */
@@ -2532,8 +2557,7 @@ export const sessao_agente = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_sessao_agente__ferramenta_valores", sql`ferramenta IN ('claude_code', 'codex')`),
-    check("ck_sessao_agente__acionada_por_valores", sql`acionada_por IN ('canal', 'telegram', 'botao', 'rotina')`),
+    check("ck_sessao_agente__acionada_por_valores", sql`acionada_por IN ('aviso', 'mensagem', 'botao', 'rotina')`),
     index("ix_sessao_agente__inicio").on(t.inicio),
     index("ix_sessao_agente__ator_id").on(t.ator_id),
   ],
@@ -2599,10 +2623,8 @@ export const rotina = sqliteTable(
     dono_id: text("dono_id").notNull().references((): AnySQLiteColumn => contato.id),
     /** Projeto */
     projeto_id: text("projeto_id").references((): AnySQLiteColumn => projeto.id),
-    /** Área (dono empresa) */
+    /** Setor (dono empresa) */
     area_id: text("area_id").references((): AnySQLiteColumn => area_interna.id),
-    /** Cria os previstos do pacote no período (D-038) */
-    pacote_id: text("pacote_id").references((): AnySQLiteColumn => item_comercial.id),
     /** Parâmetros */
     parametros: text("parametros", { mode: "json" }).$type<EsquemasJson["ValoresParametros"]>(),
     /** A regra */
@@ -2637,7 +2659,6 @@ export const rotina = sqliteTable(
     index("ix_rotina__dono_id").on(t.dono_id),
     index("ix_rotina__projeto_id").on(t.projeto_id),
     index("ix_rotina__area_id").on(t.area_id),
-    index("ix_rotina__pacote_id").on(t.pacote_id),
   ],
 );
 
@@ -2713,9 +2734,11 @@ export const compromisso = sqliteTable(
     processo_id: text("processo_id").references((): AnySQLiteColumn => processo_aplicado.id),
     /** Tarefa */
     tarefa_id: text("tarefa_id").references((): AnySQLiteColumn => tarefa.id),
-    /** Negociação */
-    oportunidade_id: text("oportunidade_id").references((): AnySQLiteColumn => oportunidade.id),
-    /** Id no Google Agenda */
+    /** Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação) */
+    registro_origem_entidade: text("registro_origem_entidade", { enum: NOMES_TABELAS }),
+    /** Sobre o quê */
+    registro_origem_id: text("registro_origem_id"),
+    /** Id no calendário externo (hoje, o Google Agenda) */
     id_externo: text("id_externo"),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
@@ -2735,13 +2758,13 @@ export const compromisso = sqliteTable(
     check("ck_compromisso__lembretes_json", sql`json_valid(lembretes)`),
     check("ck_compromisso__participantes_json", sql`json_valid(participantes)`),
     check("ck_compromisso__fim_depois_do_inicio", sql`fim IS NULL OR fim >= inicio`),
+    check("ck_compromisso__origem_com_tabela_e_registro_juntos", sql`(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`),
     uniqueIndex("uq_compromisso__id_externo").on(t.id_externo).where(sql`excluido_em IS NULL AND id_externo IS NOT NULL`),
     index("ix_compromisso__inicio").on(t.inicio),
     index("ix_compromisso__contato_id").on(t.contato_id),
     index("ix_compromisso__projeto_id").on(t.projeto_id),
     index("ix_compromisso__processo_id").on(t.processo_id),
     index("ix_compromisso__tarefa_id").on(t.tarefa_id),
-    index("ix_compromisso__oportunidade_id").on(t.oportunidade_id),
   ],
 );
 
@@ -2901,7 +2924,7 @@ export const publicacao = sqliteTable(
 // Reuniões
 // ====================================================================================================
 
-/** Reunião (registro): Uma conversa assistida com o Claude. */
+/** Reunião (registro): Uma conversa assistida com o agente. */
 export const reuniao = sqliteTable(
   "reuniao",
   {

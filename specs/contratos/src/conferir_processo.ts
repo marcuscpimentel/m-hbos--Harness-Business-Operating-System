@@ -6,6 +6,7 @@ import {
   type ItemSequencia, type TipoValor, ItemPonto, PADRAO_REFERENCIA, VALOR_POR_OPERACAO, conferirSequencia, referenciasDoTexto, referenciasDoValor,
   saidaDaReferencia, tiposCombinam, trechos, valorCombinaComTipo,
 } from "./processos.ts";
+import { conferirEfeito } from "./catalogo.ts";
 import type { Ajuste, PontoAncoragem, ProcessoAplicado, ResultadoTeste, Tarefa, VersaoModeloProcesso, VersaoModeloTarefa } from "./entidades.ts";
 
 export type Resultado = { erros: string[]; avisos: string[] };
@@ -61,6 +62,7 @@ export function conferirVersaoTarefa(v: VersaoModeloTarefa, ferramentas?: string
       }
       if (!proprias.has(raiz)) erros.push(`${onde}.${campo}: {{${ref}}} não é entrada nem saída da tarefa`);
     }
+    erros.push(...conferirEfeito(ef, onde));  // a operação do catálogo (etapa 3, CT-33)
   });
 
   if (ferramentas) {

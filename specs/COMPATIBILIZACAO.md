@@ -318,3 +318,66 @@ Os 14 itens acima entraram, na ordem do pacote: modelo conceitual (64 coisas, co
 | C-101 ✅ | A sessão virou "do agente", mas o ator do agente no histórico continuava do tipo `claude`, e dois indicadores têm `claude` no nome. Não estava na lista aprovada; ficou para o usuário (Q-091). **Respondida em 21/12/2026: "Sim, troca".** Na versão 1.66, o tipo de ator `claude` virou `agente` no conceitual, no lógico, no físico (migração inicial gerada de novo, F-03), nos contratos e no protótipo. Só o nome mudou. Os nomes dos indicadores (`tarefas_concluidas_claude`, `falhas_claude`), a origem `claude` da sugestão e a ferramenta "Claude" do catálogo ficaram como estavam, porque a pergunta era só sobre o tipo de ator. | conceitual, lógico, físico, contratos, protótipo |
 
 **Conferido de novo:** modelo físico do zero (`modelo_fisico/rodar_tudo.sh`) e a bateria completa (`TESTES_CONFORMIDADE.md`).
+
+## Fase 2, etapa 3: catálogo de operações (21/12/2026)
+
+O catálogo (`CONTRATOS.md` §7, CT-32 a CT-39) foi conferido contra a especificação (§7, §8, §11, §12), as decisões que ele toca (D-005, D-024, D-025, D-036, D-037, D-043, D-050, D-053, D-054, Q-005, Q-016) e o protótipo.
+
+| # | Achado | Onde |
+|---|---|---|
+| C-102 ✅ | **No protótipo, uma sugestão pendente pedia uma nota sem dono** (`is_0119_4`, "Dra. Ana aprova por áudio"). A nota precisa de exatamente um dono (contato, projeto, Modelo de Processo ou processo, A-8), e o contrato barrava o item pelo motivo certo. Na 1.69 o dado ficou como estava, porque os dados de teste não mudam sem o usuário pedir. **Na 1.70 o item saiu**, com o aval do usuário ("se ela não fazer sentido, você tira"): ele repetia a nota `nt_x_aprend` ("Dra. Ana responde melhor por áudio."), criada na mesma reunião e já presa ao contato `ct_x`. A sugestão da reunião de 19/01 fica com dois itens aplicados e um rejeitado (continua parcialmente aprovada); a pergunta P17 passa a ter 1 linha. A prova não perdeu o caso: "nota sem dono" virou uma das chamadas erradas de propósito. | protótipo (`dados_janeiro_2027.py`, P17), prova |
+| C-103 ✅ | **Sobras da troca de `claude` por `agente` (Q-091):** a especificação ainda dizia "Atores (pessoa, Claude, …)" na tabela do §5 e `ator (pessoa|claude|…)` no §11. Trocados por "agente". O §7.1 dizia que a falha da IA volta sempre em modo manual; agora diz o que a D-054 decidiu (em IA até `tentativas_ia`, padrão 1, depois manual). | especificação §5, §7.1 e §11 |
+| C-104 ✅ | **O §8.2 tinha "nomes indicativos"** das ferramentas do MCP; agora usa os nomes do catálogo e aponta para ele. Entraram `iniciar_sessao` e `encerrar_sessao`, que gravam a sessão do agente (a tabela já existia desde a D-055; faltava quem a escrevesse). Nenhuma funcionalidade nova. | especificação §8.2 |
+| C-105 ✅ | **O agente criando trabalho direto:** no primeiro rascunho do catálogo, criar tarefa avulsa e os cadastros simples eram "faz direto" para o agente. Isso contrariava a D-050 e o P17 (itens que o agente propõe só entram depois da sua aprovação) e o P3 (propor e aprovar). Agora, pelo agente, tudo o que grava vira sugestão, menos a fila, o preparo dos pontos, a proposta em rascunho (que o ponto revisa), a data dos entregáveis, notas, links e perguntas. A autonomia por tipo de ação continua nas Configurações (Q-005). | catálogo (CT-33) |
+| C-106 ✅ | **Efeitos sensíveis (D-024):** a D-024 diz que efeitos sensíveis passam por aprovação, mas não dizia como, para um efeito que você mesmo pôs no Modelo. Agora: o efeito roda porque você aprovou o Modelo; os de dinheiro e os que rodam sozinhos (contrato, parcelas, itens, rotinas, gatilhos) só podem ser efeito depois do ponto, com a sua aprovação na hora (CT-33). Os efeitos do protótipo já seguem isso. | catálogo (CT-33), `MODELO_PROCESSOS_E_TAREFAS.md` |
+| C-107 ✅ | **Erro de único no SQLite não traz o nome:** o D1 diz o nome das regras CHECK (`ck_…`), mas, num único, diz a tabela e as colunas. A tradução (F-06) acha o único pelas colunas. Conferido com erros de verdade do banco criado pela migração. | `catalogo.ts`, prova |
+| C-108 ✅ | **`entidades.ts` dizia "69" tabelas** no `CONTRATOS.md` §1; são 70 desde a D-055. | `CONTRATOS.md` §1 |
+
+**Conferido de novo:** a prova dos contratos, o modelo físico do zero (`modelo_fisico/rodar_tudo.sh`) e a bateria completa (`TESTES_CONFORMIDADE.md`), com o teste novo 3.9.
+
+## Fase 2, etapa 4: as portas (21/12/2026)
+
+As portas (`CONTRATOS.md` §8, CT-40 a CT-43) foram conferidas contra a especificação (§3, §8.2, §8.3, §12), as decisões que elas tocam (D-003, D-007, D-023, D-036, D-053, D-054, F-11, Q-016, Q-090), o catálogo (§7) e o protótipo.
+
+| # | Achado | Onde |
+|---|---|---|
+| C-109 ✅ | **Dois formatos para a leitura dos avisos:** `listar_eventos` pedia um id como cursor e devolvia o evento cru, enquanto o formato do canal (`RespostaCanal`) usava a ordem do aviso. A especificação diz "a partir do nº X". Agora `listar_eventos` recebe a ordem do último aviso visto e devolve `RespostaCanal`, com os avisos conferidos pelo formato de cada tipo. | `contratos/src/operacoes.ts`, `eventos.ts` |
+| C-110 ✅ | **A tela não tinha como ler os cadastros:** o catálogo só tinha leituras com nome (o dia, as pendências, um processo, um contato). As telas de cadastro precisam abrir e listar qualquer registro. Entraram duas leituras genéricas, `obter_registro` e `listar_registros` (de 50 em 50, em ordem de id, que é o índice da tabela), sem as credenciais de acesso (§12). As listas filtradas de cada tela ficam para a fase 4, com a medida de linhas lidas (F-11). | `CONTRATOS.md` CT-40 |
+| C-111 ✅ | **O §8.3 dizia que o canal avisa só `tarefa_pronta` e `ponto_aprovado`.** A D-053 (o agente prepara os pontos quando aparecem) e a D-054 (a tarefa que falha volta à fila da IA) pedem mais dois: ponto esperando você e tarefa da IA que falhou. Os outros 10 tipos não acordam o agente, porque cada aviso gasta cota (D-007). O §8.3 foi atualizado. | `ESPECIFICACAO_TECNICA.md` §8.3, CT-42 |
+| C-112 ✅ | **O canal não funciona no modo sem tela do Claude Code** (`claude -p`): pela documentação oficial, os canais só carregam numa sessão interativa. Hoje isso não muda nada (a D-023 usa o Claude Code aberto no computador), mas importa para a Q-090, item (3). Registrado na Q-090. | `PERGUNTAS_ABERTAS.md` Q-090, BM-F2-06 |
+| C-113 ✅ | **O JSON Schema publicado é mais fraco que o contrato:** as regras de dois campos (exatamente um dono, A-8) e as conferências de processo não cabem nele. Uma chamada que passa no JSON Schema ainda pode voltar com `formato_invalido`. Registrado como CT-43: o servidor confere sempre com o Zod. | `CONTRATOS.md` CT-43 |
+| C-114 ✅ | **Esquemas que se repetem dentro deles mesmos** (o valor livre, que pode ter listas de valores livres) saíam do Zod com uma referência local que quebrava quando o esquema entrava no documento da API (116 referências quebradas). Agora as definições sobem para o lugar certo; a conferência procura referências quebradas. | `contratos/src/portas.ts` |
+
+**Conferido de novo:** a prova dos contratos, as portas (`node gerar_portas.ts`), o modelo físico do zero (`modelo_fisico/rodar_tudo.sh`) e a bateria completa (`TESTES_CONFORMIDADE.md`), com o teste novo 3.10.
+
+## Claude Code ou Codex, pelo botão (21/12/2026, D-057)
+
+A decisão do usuário foi levada à especificação (§2 P12, §8.1, §8.3), à arquitetura do harness (§13), à D-036, à D-052, à Q-090, aos contratos (CT-44, §8.3) e ao método (§2 e §12.10).
+
+| # | Achado | Onde |
+|---|---|---|
+| C-115 ✅ | **A D-052 propunha que o sistema escolhesse a ferramenta pela cota.** O usuário decidiu que quem escolhe é ele, pelo botão "ferramenta preferida". O item 3 do desenho da D-052 ficou superado, com uma nota; a Q-090 ficou com o que ainda está em aberto (a máquina na nuvem e o limite de uso). | `DECISOES.md` D-052, `PERGUNTAS_ABERTAS.md` Q-090 |
+| C-116 ✅ | **A sessão do agente guarda o que a acordou** (`acionada_por`: canal, telegram, botão, rotina). O iniciador do Codex não pediu valor novo: "canal" passou a dizer "um aviso do sistema, pelo canal no Claude Code ou pelo iniciador no Codex", e a ferramenta da sessão diz qual dos dois. Sem mudança no banco. | modelo lógico (descrição), `contratos/src/operacoes.ts` |
+| C-117 ✅ | **O acoplamento fraco (P12, D-036) falava de banco e de serviços,** e não de funcionalidades. O usuário pediu: "gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app". Entrou como complemento da D-036 e do P12, ligado ao social media para clientes e aos dois caminhos que acordam o agente. | `DECISOES.md` D-036, especificação §2 |
+| C-118 ✅ | **O §12.10 dizia que o pedido para o Antigravity vem na mesma resposta da versão.** O usuário pediu que venha só depois da conversa e da aprovação. Ajustado no §12.10 e no `00_LEIA_PRIMEIRO.md`. | `METODO_IMPLEMENTACAO.md` §12.10 |
+| C-119 ✅ | **O Telegram continua do Claude Code** (plugin oficial, D-023): com o Codex no botão, os avisos ao agente vão pelo iniciador, e o Telegram segue para falar com você. Nada muda nele. | especificação §8.3 |
+
+**Conferido de novo:** a prova dos contratos, as portas, o modelo físico do zero e a bateria completa.
+
+
+## Acoplamento fraco (21/12/2026, D-058)
+
+As decisões do usuário sobre a análise de acoplamento foram levadas ao modelo lógico (L-28) e ao conceitual, aos contratos (CT-45), ao protótipo, à especificação (§2 P12, §5, §8.3, §8.5, §9, §10, §17), à D-025, à D-036, à Q-090, ao glossário e à bateria (teste 4.9). Os dados de teste são os mesmos: só mudaram de lugar ou de nome.
+
+| # | Achado | Onde |
+|---|---|---|
+| C-120 ✅ | **A operação `planejar_entregavel`, do núcleo, recebia o tipo de conteúdo e o pilar, que são do social media.** Saíram dela. O Modelo de Tarefa da agenda do mês ganhou um segundo efeito, `criar_publicacao`, que guarda o tipo e o pilar na publicação, do lado do social media. | `contratos/src/operacoes.ts`, `prototipo_validacao/biblioteca.py` |
+| C-121 ✅ | **Nada conferia se um valor de lista aberta estava na lista das Configurações** (o núcleo confere, mas a prova não). Com a ferramenta de IA virando lista, a prova dos contratos passou a conferir todas as listas que estão nas Configurações do protótipo. | `contratos/validar_prototipo.ts`, `CONTRATOS.md` §6 |
+| C-122 ✅ | **A sessão do agente tinha `claude_code` como valor padrão da ferramenta**, um nome de fornecedor no núcleo. O padrão saiu; nos dados de teste, as três sessões dizem a ferramenta (`claude_code`, o mesmo valor de antes). O que a acordou passou de `canal`/`telegram` para `aviso`/`mensagem`. | modelo lógico, `dados_janeiro_2027.py` |
+| C-123 ✅ | **Dois indicadores tinham "claude" no nome** (`tarefas_concluidas_claude`, `falhas_claude`). Viraram `tarefas_concluidas_agente` e `falhas_agente`; os meses fechados do protótipo foram refeitos com os nomes novos, com os mesmos números (pergunta P28). | `prototipo_validacao/indicadores.py`, P28 |
+| C-124 ✅ | **O serviço apontava para uma página padrão da proposta** (Comercial). O modelo de página já tem a variação por serviço, então a coluna saiu e o serviço foi para a Biblioteca, com os moldes. No protótipo, todos os serviços apontavam para a página geral da proposta, que continua sendo a geral: nada se perdeu. | modelo lógico, `MODELO_CONCEITUAL.md` §3.3 e §3.6 |
+| C-125 ✅ | **O histórico guardava a reunião de origem.** Saiu: a reunião se acha pela sugestão, que o histórico já guarda (a reunião aponta para a sugestão dela). No protótipo, a única linha do histórico com reunião também tinha a sugestão. | modelo lógico, `MODELO_CONCEITUAL.md` §3.1 |
+| C-126 ✅ | **O `ONDE_PARAMOS.md` ainda dizia que o pedido para o Antigravity vem na mesma resposta da versão** (a C-118 acertou o método e o `00_LEIA_PRIMEIRO.md`). Agora diz: depois da conversa e da aprovação, com a frase do usuário. | `ONDE_PARAMOS.md` §3 |
+| C-127 ✅ | **O `MODULOS.md` fala em "módulos".** Ganhou uma nota: é só um jeito de agrupar as telas para a conversa; no sistema, tudo são processos na mesma estrutura, agrupados por setor (D-058). | `MODULOS.md` |
+
+**Conferido de novo:** a prova dos contratos, as portas, o modelo físico do zero e a bateria completa.

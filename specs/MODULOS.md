@@ -2,6 +2,8 @@
 
 **Status:** rascunho para discussão · 07/12/2026 · proposta do Claude · **situações atualizadas em 16/12/2026** (`COMPATIBILIZACAO.md`, rodada 8) e em 18/12/2026 (Console absorvido; a base de conhecimento saiu da lista, porque as notas de aprendizado já estão no modelo como Nota)
 
+**Nota (21/12/2026, D-058):** "módulo" aqui é só um jeito de agrupar as telas e as funções para a conversa. No sistema não há módulos: tudo são processos na mesma estrutura (etapas, pontos de ancoragem, agente), agrupados por setores que a empresa cria, e o núcleo não depende de nenhuma parte específica.
+
 Situação de cada item:
 - **Especificado** — aprovado no Marco 01.
 - **Novo · MVP** — decidido nesta fase, com as decisões indicadas e os dados no `MODELO_CONCEITUAL.md`.
@@ -36,7 +38,7 @@ Situação de cada item:
 | 9c | **Entregáveis e medições** | Novo · MVP | Entregável como unidade comum, reserva, previsão por pacote, tela única de entregáveis (D-038); medição de período (fechamento do pacote) e medição de entrega (D-043, Q-084) |
 | 9d | **Indicadores** (fechamento mensal) | Novo · MVP | No dia 1º, o sistema grava os 13 números estratégicos do mês anterior (comercial, financeiro, produção) numa tabela pequena; meses passados são lidos dela, o mês em andamento é calculado na hora (D-046) |
 | 10 | ~~Gestão administrativa~~ | **Retirado** | "Isso tudo é processo": o administrativo é feito por processos internos (D-031) |
-| 11 | **Social media e conteúdo** (agenda de conteúdos, publicação como complemento do entregável, métricas opcionais, regras de alternância), para a empresa e para os clientes | Novo · MVP | D-030, D-038. Também cobre a Q-013 (marketing da própria empresa) |
+| 11 | **Social media e conteúdo** (agenda de conteúdos, publicação como complemento do entregável, métricas opcionais, regras de alternância). **Opcional, em duas partes independentes:** social media da empresa (a marca da própria empresa) e social media para clientes (as marcas dos clientes), cada uma ligada ou desligada nas Configurações | Novo · MVP · opcional | D-030, D-038, D-025 (21/12/2026). Também cobre a Q-013 (marketing da própria empresa) |
 | 12 | **Área do cliente** (app separado): propostas, cópias de contratos, entregas, aprovações | **Fora do MVP** do sistema principal | D-034. O MVP só deixa a interface pronta (API, ator `cliente_externo`, dados). Login: Q-060 |
 | — | ~~Demandas~~ · ~~Finanças PF~~ | **Fora** | Demandas: a fila de tarefas basta. Finanças PF: fora do sistema (D-031) |
 | — | ~~Gestão de referências~~ | **Fora** | O usuário escolhe as referências e as coloca num lugar pré-definido. Um app separado pode vir no futuro (D-040) |

@@ -46,6 +46,9 @@ export const ParametrosLembrete = z.strictObject({
   aplica_a: NomeTabela.optional().describe("A que tipo de registro a regra se aplica"),
   conteudo: z.string().max(300).optional().describe("O que o aviso traz (ex.: agenda do dia)"),
 }).describe("Os parâmetros de uma regra de lembrete");
+/** Os canais por onde sai um aviso. O sistema solta o aviso uma vez; cada canal ligado recebe (D-058).
+ * Os nomes vêm da lista canais_aviso nas Configurações (por exemplo, email, telegram, whatsapp, api). */
+export const CanaisAviso = z.array(Chave).describe("Os canais de aviso de uma regra, da lista canais_aviso; vazio = todos os ligados (D-058)");
 
 // ---------------------------------------------------------------- Comercial
 const ParcelaCondicao = z.strictObject({
@@ -191,9 +194,9 @@ export const OperacaoSugerida = z.strictObject({
   dados: z.record(Chave, ValorLivre).describe("Os dados da operação"),
 }).describe("Uma operação do catálogo da API e do MCP, com os dados");
 
-/** Os 45 formatos, pelo nome usado no modelo lógico. */
+/** Os 46 formatos, pelo nome usado no modelo lógico. */
 export const FORMATOS = {
-  Registro, Diferenca, DadosEvento, EscopoCredencial, ValorConfiguracao, OpcoesCampo, CamposExtra, OperacaoSugerida, ParametrosLembrete,
+  Registro, Diferenca, DadosEvento, EscopoCredencial, ValorConfiguracao, OpcoesCampo, CamposExtra, OperacaoSugerida, ParametrosLembrete, CanaisAviso,
   CondicoesComerciais, ConteudoPagina, PerguntasFormulario, RespostasFormulario, ResultadoMedicao, ArvorePastas, EntradasTarefa,
   SaidasTarefa, PassosTarefa, Criterios, EfeitosTarefa, ParametrosProcesso, SequenciaProcesso, AgendamentoPadrao, CaminhosFonte,
   FiltroGatilho, PreenchimentoGatilho, SnapshotProcesso, ValoresParametros, ValorAjuste, ValoresEntradas, ValoresSaidas, EntradaFaltando,

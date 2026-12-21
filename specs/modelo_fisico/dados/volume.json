@@ -15,20 +15,20 @@
   "parcela": 2160,
   "evento_historico": 68400,
   "evento_sistema": 21960,
-  "indicador_mensal": 782
+  "indicador_mensal": 748
  },
  "linhas_por_tabela": {
   "ator": 3,
   "credencial_acesso": 3,
-  "evento_historico": 69058,
+  "evento_historico": 69094,
   "evento_sistema": 21971,
-  "configuracao": 16,
+  "configuracao": 20,
   "definicao_campo_personalizado": 1,
   "sugestao": 3,
-  "item_sugestao": 6,
+  "item_sugestao": 5,
   "regra_lembrete": 5,
   "notificacao": 2,
-  "indicador_mensal": 817,
+  "indicador_mensal": 783,
   "contato": 10,
   "contato_etiqueta": 2,
   "marca": 5,
@@ -49,6 +49,7 @@
   "medicao": 3,
   "medicao_entregavel": 1,
   "ajuste_medicao": 2,
+  "entregavel_pacote": 31,
   "modelo_estrutura_pastas": 1,
   "projeto": 5,
   "link": 2,
@@ -89,7 +90,7 @@
   "pergunta_aberta": 1,
   "comentario": 0
  },
- "total": 154046,
+ "total": 154082,
  "ligacoes_quebradas": 0,
  "conjunto_encerrado": {
   "processo_aplicado": 20,

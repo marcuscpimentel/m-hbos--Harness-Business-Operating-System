@@ -40,7 +40,7 @@ PERGUNTAS = [
 WITH ctx AS ({CONTEXTO_TAREFA})
 SELECT 'Tarefa' AS tipo, ctx.tarefa || coalesce(' — ' || ctx.processo, '') AS o_que, ctx.dono AS de_quem,
        ctx.prazo AS quando, CASE WHEN ctx.prazo < '{HOJE}' THEN 'atrasada' ELSE 'hoje' END AS situacao,
-       CASE ctx.modo WHEN 'ia' THEN 'Claude' ELSE 'você' END AS quem_faz
+       CASE ctx.modo WHEN 'ia' THEN 'agente' ELSE 'você' END AS quem_faz
 FROM ctx LEFT JOIN projeto pj ON pj.id = ctx.projeto_id
 WHERE ctx.estado IN ('pronta','em_andamento','aguardando_entrada') AND ctx.prazo <= '{HOJE}'
   AND (pj.estado IS NULL OR pj.estado NOT IN ('pausado','finalizado'))
@@ -60,7 +60,7 @@ ORDER BY 5 DESC, 4""",
      "nao_deve_ter": ["Wireframe do site"],
      "nota": "A tarefa do projeto pausado (wireframe da Bem Viver, vencida em 18/01) não aparece, como manda o Marco 01 (I-35); a conversa com a Bem Viver aparece, porque compromissos não somem com o status do projeto. "
              "**Limite encontrado:** a \"Reunião diária com o Claude\" é recorrente e não aparece: o SQL não expande recorrências. Isso fica no núcleo (achado A-5)."},
-    {"id": "P02", "pergunta": "O que está na fila do Claude agora?",
+    {"id": "P02", "pergunta": "O que está na fila do agente agora?",
      "sql": f"""
 WITH ctx AS ({CONTEXTO_TAREFA})
 SELECT ctx.tarefa, ctx.processo, ctx.dono, ctx.prazo, ctx.contexto, ctx.tipo_prazo,
@@ -113,12 +113,12 @@ GROUP BY f.id ORDER BY f.ordem""",
     {"id": "P08", "pergunta": "Como está o pacote da Clínica Y em janeiro?",
      "sql": """
 SELECT te.nome AS tipo, pv.quantidade AS previsto_no_pacote,
-  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.ajuste_origem_id IS NOT NULL) AS veio_de_dezembro,
-  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS entregue,
-  (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'extra') AS extras,
+  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.ajuste_origem_id IS NOT NULL) AS veio_de_dezembro,
+  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS entregue,
+  (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'extra') AS extras,
   pv.quantidade
-  + (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.ajuste_origem_id IS NOT NULL)
-  - (SELECT count(*) FROM entregavel e WHERE e.item_comercial_id = pv.item_comercial_id AND e.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND e.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS ainda_faltam
+  + (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.ajuste_origem_id IS NOT NULL)
+  - (SELECT count(*) FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.item_comercial_id = pv.item_comercial_id AND ep.periodo = '2027-01' AND e.tipo_entregavel_id = pv.tipo_entregavel_id AND ep.relacao_pacote = 'do_pacote' AND e.situacao = 'entregue') AS ainda_faltam
 FROM previsao_entregaveis pv JOIN tipo_entregavel te ON te.id = pv.tipo_entregavel_id
 WHERE pv.item_comercial_id = 'ctr_y_i1' ORDER BY te.nome""",
      "deve_ter": ['"Imagem", 6, 1, 4, 0, 3', '"Carrossel", 4, 0, 2, 0, 2', '"Vídeo", 2, 0, 1, 1, 1'], "n_linhas": 3,
@@ -214,7 +214,7 @@ UNION ALL SELECT 'Nota', texto, tipo FROM nota WHERE contato_id = 'ct_x'
      "deve_ter": ["Onboarding de cliente (sem projeto)", "Identidade visual (projeto Identidade visual)", "substituida", "aceita", "sem data", "Apresentação do layout", "Logo (Logo)", "Manual da marca", "Site institucional (Site)"],
      "nota": "O onboarding aparece ligado direto à Clínica X, sem projeto, e os outros processos dentro dos projetos: é a regra do dono (P-1) funcionando. "
              "A consulta vem em dois grupos porque o D1 aceita no máximo 5 SELECTs ligados por UNION (achado da etapa 3, F-08); no sistema, a tela do cliente faz uma consulta por seção, num só lote."},
-    {"id": "P15", "pergunta": "Onde o Claude falhou, e para onde a tarefa voltou?",
+    {"id": "P15", "pergunta": "Onde o agente falhou, e para onde a tarefa voltou?",
      "sql": """
 SELECT e.inicio, coalesce(c.empresa, c.instagram) AS de_quem, mt.nome AS tarefa, e.motivo_falha, t.modo AS modo_agora, t.estado AS estado_agora
 FROM execucao e JOIN ator a ON a.id = e.ator_id AND a.tipo = 'agente' JOIN tarefa t ON t.id = e.tarefa_id
@@ -224,7 +224,7 @@ WHERE e.resultado = 'falhou'""",
      "deve_ter": ["Laboratório Vita", "Pesquisar referências", "manual", "pronta", "Selecionar pauta", "concluida_por_ia"], "n_linhas": 2,
      "nota": "É a evidência para decidir o que automatizar (D-018): cada falha fica registrada com o motivo. Desde a D-054 (20/12/2026), a tarefa volta para a fila em modo IA "
              "até esgotar as tentativas e depois segue em modo manual: a Vita tinha 1 tentativa e foi para você; a pauta do post de 22/01 tinha 2, falhou na 1ª e o Claude a fez na 2ª."},
-    {"id": "P16", "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+    {"id": "P16", "pergunta": "O que o agente recebe a partir do aviso nº 2?",
      "sql": "SELECT ordem, tipo, entidade_id AS id, criado_em AS momento FROM evento_sistema WHERE ordem > 2 ORDER BY ordem",
      "deve_ter": ["tarefa_pronta", "ponto_aprovado", "processo_iniciado", "processo_concluido", "tarefa_falhou"], "n_linhas": 9,
      "nota": "Cada aviso traz só o tipo e o identificador (D-023). O Claude busca o conteúdo pelo MCP. Desde 20/12/2026, o canal também recebe o começo e o fim dos processos e as falhas de tarefa (D-049, D-054)."},
@@ -234,8 +234,8 @@ SELECT s.titulo, s.origem, s.estado AS estado_da_sugestao, count(i.id) AS itens_
        group_concat(json_extract(i.operacao, '$.op'), ', ') AS o_que_mudaria
 FROM sugestao s JOIN item_sugestao i ON i.sugestao_id = s.id AND i.estado = 'pendente'
 GROUP BY s.id ORDER BY s.criado_em DESC""",
-     "deve_ter": ["Remanejar a semana", "Ata da reunião de 19/01", "alterar_prazo", "criar_nota"], "n_linhas": 2,
-     "nota": "A sugestão da reunião de 19/01 está parcialmente aprovada: um item ainda espera você."},
+     "deve_ter": ["Remanejar a semana", "alterar_prazo"], "n_linhas": 1,
+     "nota": "Só a sugestão de 20/01 espera você. A da reunião de 19/01 já foi decidida: dois itens aplicados e um rejeitado, por isso está parcialmente aprovada."},
     {"id": "P18", "pergunta": "Que processos usam a tarefa \"Gerar legenda\", e em que versão?",
      "sql": """
 SELECT mt.nome AS modelo, v.numero AS versao_usada, mt.versao_atual AS versao_atual, p.estado, count(*) AS processos
@@ -255,9 +255,10 @@ WITH e AS (
   UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em >= '2027-01-01' AND entregue_em < '2027-02-01'
   UNION ALL SELECT * FROM entregavel WHERE dono_id = 'ct_y' AND entregue_em IS NULL AND data_prevista IS NULL AND situacao = 'pronto')
 SELECT coalesce(e.data_prevista, 'sem data') AS data, e.titulo, coalesce(te.nome, '—') AS tipo, sv.nome AS servico, e.situacao,
-       CASE e.relacao_pacote WHEN 'do_pacote' THEN 'do pacote' WHEN 'extra' THEN 'extra: ' || e.motivo_extra ELSE 'reserva' END AS relacao,
+       CASE ep.relacao_pacote WHEN 'do_pacote' THEN 'do pacote' WHEN 'extra' THEN 'extra: ' || ep.motivo_extra ELSE 'reserva' END AS relacao,
        CASE WHEN e.valido_ate IS NOT NULL THEN 'válido até ' || e.valido_ate END AS validade
-FROM e LEFT JOIN tipo_entregavel te ON te.id = e.tipo_entregavel_id LEFT JOIN servico sv ON sv.id = e.servico_id
+FROM e LEFT JOIN entregavel_pacote ep ON ep.entregavel_id = e.id
+LEFT JOIN tipo_entregavel te ON te.id = e.tipo_entregavel_id LEFT JOIN servico sv ON sv.id = e.servico_id
 ORDER BY e.data_prevista IS NULL, e.data_prevista""",
      "deve_ter": ["Vídeo de bastidores (cortesia)", "extra: cortesia", "Post de 30/01 (veio de dezembro)", "Dica de cuidados no verão", "válido até 2027-03-31", "entregue", "em_producao", "pronto", "previsto"],
      "n_linhas": 15,
@@ -286,7 +287,7 @@ GROUP BY contexto, sv.nome ORDER BY contexto, sv.nome""",
     {"id": "P22", "pergunta": "Como foi fechado dezembro no pacote da Clínica Y?",
      "sql": """
 SELECT m.periodo, m.situacao, te.nome AS tipo, a.quantidade, a.decisao, a.justificativa,
-       coalesce((SELECT 'virou "' || e.titulo || '", previsto para ' || e.data_prevista FROM entregavel e WHERE e.ajuste_origem_id = a.id),
+       coalesce((SELECT 'virou "' || e.titulo || '", previsto para ' || e.data_prevista FROM entregavel_pacote ep JOIN entregavel e ON e.id = ep.entregavel_id WHERE ep.ajuste_origem_id = a.id),
                 (SELECT 'parcela "' || pa.descricao || '" de R$ ' || CAST(pa.valor / 100 AS INT) || ', prazo ' || pa.prazo FROM parcela pa WHERE pa.ajuste_origem_id = a.id)) AS consequencia
 FROM medicao m JOIN ajuste_medicao a ON a.medicao_id = m.id LEFT JOIN tipo_entregavel te ON te.id = a.tipo_entregavel_id
 WHERE m.id = 'md_y_2026_12' ORDER BY a.criado_em""",
@@ -344,7 +345,7 @@ ORDER BY r.criado_em""",
 SELECT periodo, indicador, valor FROM indicador_mensal
 WHERE periodo >= '2026-11' AND excluido_em IS NULL AND recorte = 'total' ORDER BY periodo, indicador""",
      "deve_ter": ['"2026-12", "entregues", 12', '"2026-12", "recebido_centavos", 220000', '"2026-12", "negociacoes_perdidas", 1',
-                  '"2026-12", "tarefas_concluidas_claude", 4', '"2026-11", "valor_ganho_centavos", 2640000'],
+                  '"2026-12", "tarefas_concluidas_agente", 4', '"2026-11", "valor_ganho_centavos", 2640000'],
      "n_linhas": 26,
      "nota": "O sistema fechou novembro em 01/12 e dezembro em 01/01 (D-046). A tela de indicadores lê só desta tabela: são 13 números por mês, mais os recortes. "
              "Produção conta pela data da entrega; financeiro, pela data em que o dinheiro chegou."},
@@ -514,12 +515,12 @@ WHERE pt.estado IN ('aprovado','liberado_forcado') AND a.tipo <> 'pessoa'"""
     n = contar(con, "SELECT count(*) FROM tarefa t WHERE NOT EXISTS (SELECT 1 FROM evento_historico h WHERE h.entidade = 'tarefa' AND h.entidade_id = t.id AND h.acao = 'criar')")
     add("R13", "Toda criação fica no histórico", "Procurei tarefas sem o evento de criação", n == 0, f"{n} encontradas", "núcleo (mesma transação)")
     n = contar(con, "SELECT count(*) FROM tarefa WHERE modo = 'ia' AND estado = 'em_andamento' AND (reservada_por_id IS NULL OR reservada_ate IS NULL)")
-    add("R14", "Tarefa do Claude em andamento está sempre reservada", "Procurei tarefas de IA em andamento sem reserva", n == 0, f"{n} encontradas", "núcleo (escrita condicional, BM-07)")
+    add("R14", "Tarefa do agente em andamento está sempre reservada", "Procurei tarefas de IA em andamento sem reserva", n == 0, f"{n} encontradas", "núcleo (escrita condicional, BM-07)")
     tabelas = {x for (x,) in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if "entregavel" in tabelas:
-        barrou, msg = tentar_motivo(con, "INSERT INTO entregavel (id, dono_id, titulo, situacao, entregue_em, item_comercial_id, relacao_pacote, criado_em, criado_por_id) "
-                                         f"VALUES ('eg_teste', 'ct_y', 'Extra sem motivo', 'entregue', '2027-01-20T10:00:00', 'ctr_y_i1', 'extra', {AGORA_T})",
-                                    "ck_entregavel__extra_tem_motivo")
+        barrou, msg = tentar_motivo(con, "INSERT INTO entregavel_pacote (id, entregavel_id, item_comercial_id, relacao_pacote, criado_em, criado_por_id) "
+                                         f"VALUES ('ep_teste', 'eg_y_estetica_0118', 'ctr_y_i1', 'extra', {AGORA_T})",
+                                    "ck_entregavel_pacote__extra_tem_motivo")
         add("R15", "Todo extra tem um motivo", "Tentei registrar um extra sem motivo", barrou, msg, "banco (CHECK)")
         barrou, msg = tentar_motivo(con, f"INSERT INTO publicacao (id, entregavel_id, rede, criado_em, criado_por_id) VALUES ('pb_teste', 'eg_y_estetica_0118', 'instagram', {AGORA_T})",
                                     "publicacao.entregavel_id")

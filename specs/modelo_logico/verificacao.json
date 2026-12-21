@@ -52,7 +52,7 @@
   },
   {
    "id": "P02",
-   "pergunta": "O que está na fila do Claude agora?",
+   "pergunta": "O que está na fila do agente agora?",
    "indices": [
     "ix_tarefa__estado_modo_prioridade_prazo",
     "sqlite_autoindex_contato_1",
@@ -133,8 +133,9 @@
    "id": "P08",
    "pergunta": "Como está o pacote da Clínica Y em janeiro?",
    "indices": [
-    "ix_entregavel__tipo_entregavel_id",
+    "ix_entregavel_pacote__item_comercial_id_periodo",
     "ix_previsao_entregaveis__item_comercial_id",
+    "sqlite_autoindex_entregavel_1",
     "sqlite_autoindex_tipo_entregavel_1"
    ],
    "varre": [],
@@ -142,15 +143,20 @@
     "SEARCH pv USING INDEX ix_previsao_entregaveis__item_comercial_id (item_comercial_id=?)",
     "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 1",
-    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__item_comercial_id_periodo (item_comercial_id=? AND periodo=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 2",
-    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__item_comercial_id_periodo (item_comercial_id=? AND periodo=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 3",
-    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__item_comercial_id_periodo (item_comercial_id=? AND periodo=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 4",
-    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__item_comercial_id_periodo (item_comercial_id=? AND periodo=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 5",
-    "SEARCH e USING INDEX ix_entregavel__tipo_entregavel_id (tipo_entregavel_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__item_comercial_id_periodo (item_comercial_id=? AND periodo=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "USE TEMP B-TREE FOR ORDER BY"
    ]
   },
@@ -345,7 +351,7 @@
   },
   {
    "id": "P15",
-   "pergunta": "Onde o Claude falhou, e para onde a tarefa voltou?",
+   "pergunta": "Onde o agente falhou, e para onde a tarefa voltou?",
    "indices": [
     "ix_execucao__resultado_inicio",
     "sqlite_autoindex_ator_1",
@@ -368,7 +374,7 @@
   },
   {
    "id": "P16",
-   "pergunta": "O que o canal do Claude recebe a partir do aviso nº 2?",
+   "pergunta": "O que o agente recebe a partir do aviso nº 2?",
    "indices": [
     "uq_evento_sistema__ordem"
    ],
@@ -418,6 +424,7 @@
     "ix_entregavel__dono_id_data_prevista",
     "ix_entregavel__dono_id_entregue_em",
     "ix_entregavel__situacao_data_prevista",
+    "ix_entregavel_pacote__entregavel_id",
     "sqlite_autoindex_servico_1",
     "sqlite_autoindex_tipo_entregavel_1"
    ],
@@ -432,6 +439,7 @@
     "UNION ALL",
     "SEARCH entregavel USING INDEX ix_entregavel__situacao_data_prevista (situacao=? AND data_prevista=?)",
     "SCAN e",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__entregavel_id (entregavel_id=?) LEFT-JOIN",
     "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
     "SEARCH sv USING INDEX sqlite_autoindex_servico_1 (id=?) LEFT-JOIN",
     "USE TEMP B-TREE FOR ORDER BY"
@@ -474,8 +482,9 @@
    "pergunta": "Como foi fechado dezembro no pacote da Clínica Y?",
    "indices": [
     "ix_ajuste_medicao__medicao_id",
-    "ix_entregavel__ajuste_origem_id",
+    "ix_entregavel_pacote__ajuste_origem_id",
     "ix_parcela__ajuste_origem_id",
+    "sqlite_autoindex_entregavel_1",
     "sqlite_autoindex_medicao_1",
     "sqlite_autoindex_tipo_entregavel_1"
    ],
@@ -485,7 +494,8 @@
     "SEARCH a USING INDEX ix_ajuste_medicao__medicao_id (medicao_id=?)",
     "SEARCH te USING INDEX sqlite_autoindex_tipo_entregavel_1 (id=?) LEFT-JOIN",
     "CORRELATED SCALAR SUBQUERY 1",
-    "SEARCH e USING INDEX ix_entregavel__ajuste_origem_id (ajuste_origem_id=?)",
+    "SEARCH ep USING INDEX ix_entregavel_pacote__ajuste_origem_id (ajuste_origem_id=?)",
+    "SEARCH e USING INDEX sqlite_autoindex_entregavel_1 (id=?)",
     "CORRELATED SCALAR SUBQUERY 2",
     "SEARCH pa USING INDEX ix_parcela__ajuste_origem_id (ajuste_origem_id=?)",
     "USE TEMP B-TREE FOR ORDER BY"
@@ -608,7 +618,8 @@
     "ix_proposta__enviada_em",
     "sqlite_autoindex_ator_1",
     "sqlite_autoindex_contato_1",
-    "sqlite_autoindex_contrato_1"
+    "sqlite_autoindex_contrato_1",
+    "uq_entregavel_pacote__entregavel_id"
    ],
    "varre": [],
    "plano": [
@@ -643,6 +654,7 @@
     "SEARCH e USING INDEX ix_entregavel__entregue_em (entregue_em>? AND entregue_em<?)",
     "SCALAR SUBQUERY 12",
     "SEARCH e USING INDEX ix_entregavel__entregue_em (entregue_em>? AND entregue_em<?)",
+    "SEARCH ep USING INDEX uq_entregavel_pacote__entregavel_id (entregavel_id=?)",
     "SCALAR SUBQUERY 13",
     "SEARCH h USING INDEX ix_evento_historico__momento (momento>? AND momento<?)",
     "SCALAR SUBQUERY 14",

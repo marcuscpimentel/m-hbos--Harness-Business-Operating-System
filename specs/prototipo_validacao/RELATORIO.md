@@ -11,7 +11,7 @@
 | Rodada 3 (com a D-038: entregáveis, pacote, fechamento, reserva) | **40 de 40** |
 | Rodada 4 (compatibilização e respostas de 17/12: só parcelas, medição de entrega, testes nos pontos; em 20/12, a arquitetura do harness) | **49 de 49** |
 
-O banco de teste é gerado do **modelo lógico** (`modelo_logico/esquema_sqlite.sql`, etapa 2; até a rodada 3, do esquema conceitual), com 1344 registros de dezembro de 2026 e janeiro de 2027. Na rodada 4 foram feitas 28 perguntas do dia a dia e testadas 21 regras, tentando quebrar cada uma de verdade. As respostas abaixo são as da rodada 4.
+O banco de teste é gerado do **modelo lógico** (`modelo_logico/esquema_sqlite.sql`, etapa 2; até a rodada 3, do esquema conceitual), com 1414 registros de dezembro de 2026 e janeiro de 2027. Na rodada 4 foram feitas 28 perguntas do dia a dia e testadas 21 regras, tentando quebrar cada uma de verdade. As respostas abaixo são as da rodada 4.
 
 ## Achados e o que foi feito
 
@@ -48,7 +48,7 @@ O banco de teste é gerado do **modelo lógico** (`modelo_logico/esquema_sqlite.
 | Compromisso | Apresentação do layout — Clínica X | Clínica X Odontologia | 14:00 | hoje | você |
 | Compromisso | Gravação de vídeos para o Instagram | — | 16:00 | hoje | você |
 | Tarefa | Publicar e registrar — Gerar post | Clínica Y | 2027-01-20 | hoje | você |
-| Tarefa | Gerar legenda — Gerar post | Agência Exemplo | 2027-01-20 | hoje | Claude |
+| Tarefa | Gerar legenda — Gerar post | Agência Exemplo | 2027-01-20 | hoje | agente |
 | Tarefa | Responder mensagens do Instagram | Agência Exemplo | 2027-01-20 | hoje | você |
 | Tarefa | Follow-up | Derma Sul | 2027-01-20 | hoje | você |
 | Ponto de ancoragem | Gerar post — Revisão do post | Clínica Y | 2027-01-21 | esperando você | você |
@@ -61,7 +61,7 @@ A tarefa do projeto pausado (wireframe da Bem Viver, vencida em 18/01) não apar
 
 Tabelas usadas: compromisso, contato, modelo_processo, modelo_tarefa, ponto_ancoragem, processo_aplicado, projeto, tarefa, versao_modelo_processo, versao_modelo_tarefa.
 
-### P02 — O que está na fila do Claude agora?
+### P02 — O que está na fila do agente agora?
 
 | tarefa | processo | dono | prazo | contexto | tipo_prazo | reserva |
 |---|---|---|---|---|---|---|
@@ -108,7 +108,7 @@ Tabelas usadas: contato, etapa_funil, funil, indicador_mensal, meses, o, oportun
 
 Refeita para a D-038. O pacote prevê 6 imagens, 4 carrosséis e 2 vídeos por mês. Janeiro tem uma imagem a mais, que veio do fechamento de dezembro, e um vídeo extra de cortesia, que aparece à parte e não conta no pacote.
 
-Tabelas usadas: entregavel, previsao_entregaveis, tipo_entregavel.
+Tabelas usadas: entregavel, entregavel_pacote, previsao_entregaveis, tipo_entregavel.
 
 ### P09 — Que posts de janeiro quebram a regra de alternância de tipos?
 
@@ -161,7 +161,7 @@ Tabelas usadas: alvo, ator, evento_historico, modelo_tarefa, ponto_ancoragem, ta
 |---|---|---|---|---|---|
 | execucao | criar | Claude | 4 | 2027-01-20T09:05:10Z | 2027-01-20T10:25:00Z |
 | sessao_agente | criar | Claude | 2 | 2027-01-20T09:05:00Z | 2027-01-20T10:20:00Z |
-| item_sugestao | criar | Claude | 5 | 2027-01-19T18:45:00Z | 2027-01-20T09:41:00Z |
+| item_sugestao | criar | Claude | 4 | 2027-01-19T18:45:00Z | 2027-01-20T09:41:00Z |
 | sugestao | criar | Claude | 2 | 2027-01-19T18:45:00Z | 2027-01-20T09:41:00Z |
 | item_validacao | criar | Sistema | 2 | 2027-01-20T09:40:00Z | 2027-01-20T09:40:00Z |
 | notificacao | criar | Sistema | 1 | 2027-01-20T07:00:00Z | 2027-01-20T07:00:00Z |
@@ -216,7 +216,7 @@ O onboarding aparece ligado direto à Clínica X, sem projeto, e os outros proce
 
 Tabelas usadas: compromisso, contrato, entregavel, modelo_processo, nota, oportunidade, parcela, processo_aplicado, projeto, proposta, tipo_entregavel, versao_modelo_processo.
 
-### P15 — Onde o Claude falhou, e para onde a tarefa voltou?
+### P15 — Onde o agente falhou, e para onde a tarefa voltou?
 
 | inicio | de_quem | tarefa | motivo_falha | modo_agora | estado_agora |
 |---|---|---|---|---|---|
@@ -227,7 +227,7 @@ Tabelas usadas: compromisso, contrato, entregavel, modelo_processo, nota, oportu
 
 Tabelas usadas: ator, contato, execucao, modelo_tarefa, processo_aplicado, tarefa, versao_modelo_tarefa.
 
-### P16 — O que o canal do Claude recebe a partir do aviso nº 2?
+### P16 — O que o agente recebe a partir do aviso nº 2?
 
 | ordem | tipo | id | momento |
 |---|---|---|---|
@@ -249,10 +249,9 @@ Tabelas usadas: evento_sistema.
 
 | titulo | origem | estado_da_sugestao | itens_pendentes | o_que_mudaria |
 |---|---|---|---|---|
-| Remanejar a semana: layout da Clínica X atrasado | claude | pendente | 1 | alterar_prazo |
-| Ata da reunião de 19/01 | reuniao | parcialmente_aprovado | 1 | criar_nota |
+| Remanejar a semana: layout da Clínica X atrasado | agente | pendente | 1 | alterar_prazo |
 
-A sugestão da reunião de 19/01 está parcialmente aprovada: um item ainda espera você.
+Só a sugestão de 20/01 espera você. A da reunião de 19/01 já foi decidida: dois itens aplicados e um rejeitado, por isso está parcialmente aprovada.
 
 Tabelas usadas: item_sugestao, sugestao.
 
@@ -292,7 +291,7 @@ Tabelas usadas: modelo_tarefa, processo_aplicado, tarefa, versao_modelo_tarefa.
 
 É a tela única de entregáveis (D-038) aberta a partir da página do cliente, com o filtro de cliente e mês. Aparecem os 13 do pacote (incluindo a imagem que veio de dezembro), o extra de cortesia e, no fim, a reserva. O filtro do mês é um intervalo de datas (entregue no mês, ou previsto no mês e ainda não entregue), para usar os índices (etapa 3).
 
-Tabelas usadas: e, entregavel, servico, tipo_entregavel.
+Tabelas usadas: e, entregavel, entregavel_pacote, servico, tipo_entregavel.
 
 ### P20 — O que está na reserva (pronto, sem data)?
 
@@ -334,7 +333,7 @@ Tabelas usadas: contato, entregavel, servico.
 
 As decisões foram suas, no fechamento: a imagem que faltou foi para janeiro, e o vídeo extra cobrado virou uma parcela que você adicionou por JSON, ligada ao ajuste (Q-079, D-043).
 
-Tabelas usadas: ajuste_medicao, entregavel, medicao, parcela, tipo_entregavel.
+Tabelas usadas: ajuste_medicao, entregavel, entregavel_pacote, medicao, parcela, tipo_entregavel.
 
 ### P23 — O que tenho a receber, e o que já foi pago em janeiro?
 
@@ -412,13 +411,13 @@ Tabelas usadas: ator, ponto_ancoragem, resultado_teste.
 | 2026-11 | entregues | 0 |
 | 2026-11 | entregues_no_prazo | 0 |
 | 2026-11 | extras | 0 |
-| 2026-11 | falhas_claude | 0 |
+| 2026-11 | falhas_agente | 0 |
 | 2026-11 | leads_novos | 1 |
 | 2026-11 | negociacoes_ganhas | 1 |
 | 2026-11 | negociacoes_perdidas | 0 |
 | 2026-11 | propostas_enviadas | 1 |
 | 2026-11 | recebido_centavos | 0 |
-| 2026-11 | tarefas_concluidas_claude | 1 |
+| 2026-11 | tarefas_concluidas_agente | 1 |
 | 2026-11 | tarefas_concluidas_voce | 0 |
 | 2026-11 | valor_ganho_centavos | 2640000 |
 | 2026-12 | em_atraso_centavos | 0 |
@@ -434,13 +433,13 @@ Tabelas usadas: indicador_mensal.
 
 **Nova na rodada 3 (D-038).**
 
-| leads_novos | propostas_enviadas | negociacoes_ganhas | negociacoes_perdidas | valor_ganho_centavos | recebido_centavos | em_atraso_centavos | entregues | entregues_no_prazo | extras | tarefas_concluidas_voce | tarefas_concluidas_claude | falhas_claude |
+| leads_novos | propostas_enviadas | negociacoes_ganhas | negociacoes_perdidas | valor_ganho_centavos | recebido_centavos | em_atraso_centavos | entregues | entregues_no_prazo | extras | tarefas_concluidas_voce | tarefas_concluidas_agente | falhas_agente |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 4 | 2 | 2 | 0 | 0 | 660000 | 150000 | 13 | 13 | 1 | 10 | 5 | 2 |
 
 As mesmas contas do fechamento, só com o mês de janeiro até hoje. O atraso conta o que venceu até hoje e não foi pago: a parcela da campanha de verão (R$ 1.500). No dia 1º de fevereiro, o sistema grava estes números na tabela de indicadores.
 
-Tabelas usadas: ator, contato, contrato, entregavel, evento_historico, execucao, oportunidade, parcela, proposta.
+Tabelas usadas: ator, contato, contrato, entregavel, entregavel_pacote, evento_historico, execucao, oportunidade, parcela, proposta.
 
 ### P30 — Todos os pontos em aberto, com o preparo, os vencidos primeiro
 
@@ -493,7 +492,7 @@ Tabelas usadas: comeco, contato, evento_sistema, fim, ligacao_processo, modelo_p
 | R11 | Só uma pessoa libera ponto, ou o sistema num ponto com testes configurados | Procurei pontos liberados por quem não é pessoa sem testes ligados, com itens manuais ou com algum hook falhando | ✅ | ✅ | ✅ | ✅ | núcleo (caso de uso) |
 | R12 | Nada se apaga de verdade | Conferi se toda tabela de registro tem 'excluído em' (as outras são só de inclusão: nunca mudam) | ✅ | ✅ | ✅ | ✅ | banco (estrutura) |
 | R13 | Toda criação fica no histórico | Procurei tarefas sem o evento de criação | ✅ | ✅ | ✅ | ✅ | núcleo (mesma transação) |
-| R14 | Tarefa do Claude em andamento está sempre reservada | Procurei tarefas de IA em andamento sem reserva | ✅ | ✅ | ✅ | ✅ | núcleo (escrita condicional, BM-07) |
+| R14 | Tarefa do agente em andamento está sempre reservada | Procurei tarefas de IA em andamento sem reserva | ✅ | ✅ | ✅ | ✅ | núcleo (escrita condicional, BM-07) |
 | R15 | Todo extra tem um motivo | Tentei registrar um extra sem motivo | — | — | ✅ | ✅ | banco (CHECK) |
 | R16 | Um entregável tem no máximo um complemento de publicação | Tentei criar uma 2ª publicação para o post de 18/01 | — | — | ✅ | ✅ | banco (chave única) |
 | R17 | Um período de um pacote tem um só fechamento | Tentei abrir uma 2ª medição de janeiro para o pacote da Clínica Y | — | — | ✅ | ✅ | banco (chave única) |
@@ -506,8 +505,8 @@ Tabelas usadas: comeco, contato, evento_sistema, fim, ligacao_processo, modelo_p
 ## Etapa 3: no D1, com três anos de histórico
 
 As mesmas perguntas e regras rodaram no D1 local (o mesmo motor da Cloudflare), num banco criado pelas migrações do modelo físico: 49 de 49, com as mesmas respostas.
-Com 154.046 registros fictícios (três anos), as consultas do dia a dia leem o mesmo número de linhas que com um mês, e um dia de uso estimado gasta
-2,3% das linhas lidas e 2,65% das escritas do plano gratuito. Detalhes em `MODELO_FISICO.md`.
+Com 154.082 registros fictícios (três anos), as consultas do dia a dia leem o mesmo número de linhas que com um mês, e um dia de uso estimado gasta
+2,4% das linhas lidas e 2,46% das escritas do plano gratuito. Detalhes em `MODELO_FISICO.md`.
 
 ## Como repetir
 

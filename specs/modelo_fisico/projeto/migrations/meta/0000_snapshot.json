@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "6252ac93-393f-4931-8466-80fe1626e9af",
+  "id": "7c731f4c-0bd6-47bf-9358-da7958b264b7",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "abertura_proposta": {
@@ -955,8 +955,15 @@
           "notNull": false,
           "autoincrement": false
         },
-        "oportunidade_id": {
-          "name": "oportunidade_id",
+        "registro_origem_entidade": {
+          "name": "registro_origem_entidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "registro_origem_id": {
+          "name": "registro_origem_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -1056,13 +1063,6 @@
             "tarefa_id"
           ],
           "isUnique": false
-        },
-        "ix_compromisso__oportunidade_id": {
-          "name": "ix_compromisso__oportunidade_id",
-          "columns": [
-            "oportunidade_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -1118,19 +1118,6 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "compromisso_oportunidade_id_oportunidade_id_fk": {
-          "name": "compromisso_oportunidade_id_oportunidade_id_fk",
-          "tableFrom": "compromisso",
-          "tableTo": "oportunidade",
-          "columnsFrom": [
-            "oportunidade_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
         "compromisso_criado_por_id_ator_id_fk": {
           "name": "compromisso_criado_por_id_ator_id_fk",
           "tableFrom": "compromisso",
@@ -1176,6 +1163,10 @@
         "ck_compromisso__fim_depois_do_inicio": {
           "name": "ck_compromisso__fim_depois_do_inicio",
           "value": "fim IS NULL OR fim >= inicio"
+        },
+        "ck_compromisso__origem_com_tabela_e_registro_juntos": {
+          "name": "ck_compromisso__origem_com_tabela_e_registro_juntos",
+          "value": "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
         }
       }
     },
@@ -2551,41 +2542,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "item_comercial_id": {
-          "name": "item_comercial_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "periodo": {
-          "name": "periodo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "relacao_pacote": {
-          "name": "relacao_pacote",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "motivo_extra": {
-          "name": "motivo_extra",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "ajuste_origem_id": {
-          "name": "ajuste_origem_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "ocorrencia_id": {
           "name": "ocorrencia_id",
           "type": "text",
@@ -2697,14 +2653,6 @@
           ],
           "isUnique": false
         },
-        "ix_entregavel__item_comercial_id_periodo": {
-          "name": "ix_entregavel__item_comercial_id_periodo",
-          "columns": [
-            "item_comercial_id",
-            "periodo"
-          ],
-          "isUnique": false
-        },
         "ix_entregavel__situacao_data_prevista": {
           "name": "ix_entregavel__situacao_data_prevista",
           "columns": [
@@ -2753,13 +2701,6 @@
           "name": "ix_entregavel__tipo_entregavel_id",
           "columns": [
             "tipo_entregavel_id"
-          ],
-          "isUnique": false
-        },
-        "ix_entregavel__ajuste_origem_id": {
-          "name": "ix_entregavel__ajuste_origem_id",
-          "columns": [
-            "ajuste_origem_id"
           ],
           "isUnique": false
         },
@@ -2871,32 +2812,6 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "entregavel_item_comercial_id_item_comercial_id_fk": {
-          "name": "entregavel_item_comercial_id_item_comercial_id_fk",
-          "tableFrom": "entregavel",
-          "tableTo": "item_comercial",
-          "columnsFrom": [
-            "item_comercial_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "entregavel_ajuste_origem_id_ajuste_medicao_id_fk": {
-          "name": "entregavel_ajuste_origem_id_ajuste_medicao_id_fk",
-          "tableFrom": "entregavel",
-          "tableTo": "ajuste_medicao",
-          "columnsFrom": [
-            "ajuste_origem_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
         "entregavel_ocorrencia_id_ocorrencia_id_fk": {
           "name": "entregavel_ocorrencia_id_ocorrencia_id_fk",
           "tableFrom": "entregavel",
@@ -2983,25 +2898,221 @@
           "name": "ck_entregavel__situacao_valores",
           "value": "situacao IN ('previsto', 'em_producao', 'pronto', 'entregue', 'cancelado')"
         },
-        "ck_entregavel__relacao_pacote_valores": {
-          "name": "ck_entregavel__relacao_pacote_valores",
-          "value": "relacao_pacote IN ('do_pacote', 'extra')"
-        },
         "ck_entregavel__visivel_ao_cliente_booleano": {
           "name": "ck_entregavel__visivel_ao_cliente_booleano",
           "value": "visivel_ao_cliente IN (0, 1)"
         },
-        "ck_entregavel__extra_tem_motivo_r15": {
-          "name": "ck_entregavel__extra_tem_motivo_r15",
-          "value": "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL"
-        },
-        "ck_entregavel__relacao_com_o_pacote_so_com_item": {
-          "name": "ck_entregavel__relacao_com_o_pacote_so_com_item",
-          "value": "relacao_pacote IS NULL OR item_comercial_id IS NOT NULL"
-        },
         "ck_entregavel__entregue_tem_data": {
           "name": "ck_entregavel__entregue_tem_data",
           "value": "situacao <> 'entregue' OR entregue_em IS NOT NULL"
+        }
+      }
+    },
+    "entregavel_pacote": {
+      "name": "entregavel_pacote",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "entregavel_id": {
+          "name": "entregavel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "item_comercial_id": {
+          "name": "item_comercial_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "periodo": {
+          "name": "periodo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "relacao_pacote": {
+          "name": "relacao_pacote",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "motivo_extra": {
+          "name": "motivo_extra",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ajuste_origem_id": {
+          "name": "ajuste_origem_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "criado_por_id": {
+          "name": "criado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alterado_em": {
+          "name": "alterado_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alterado_por_id": {
+          "name": "alterado_por_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "excluido_em": {
+          "name": "excluido_em",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "versao_registro": {
+          "name": "versao_registro",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "1"
+        }
+      },
+      "indexes": {
+        "uq_entregavel_pacote__entregavel_id": {
+          "name": "uq_entregavel_pacote__entregavel_id",
+          "columns": [
+            "entregavel_id"
+          ],
+          "isUnique": true,
+          "where": "excluido_em IS NULL"
+        },
+        "ix_entregavel_pacote__item_comercial_id_periodo": {
+          "name": "ix_entregavel_pacote__item_comercial_id_periodo",
+          "columns": [
+            "item_comercial_id",
+            "periodo"
+          ],
+          "isUnique": false
+        },
+        "ix_entregavel_pacote__entregavel_id": {
+          "name": "ix_entregavel_pacote__entregavel_id",
+          "columns": [
+            "entregavel_id"
+          ],
+          "isUnique": false
+        },
+        "ix_entregavel_pacote__ajuste_origem_id": {
+          "name": "ix_entregavel_pacote__ajuste_origem_id",
+          "columns": [
+            "ajuste_origem_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "entregavel_pacote_entregavel_id_entregavel_id_fk": {
+          "name": "entregavel_pacote_entregavel_id_entregavel_id_fk",
+          "tableFrom": "entregavel_pacote",
+          "tableTo": "entregavel",
+          "columnsFrom": [
+            "entregavel_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "entregavel_pacote_item_comercial_id_item_comercial_id_fk": {
+          "name": "entregavel_pacote_item_comercial_id_item_comercial_id_fk",
+          "tableFrom": "entregavel_pacote",
+          "tableTo": "item_comercial",
+          "columnsFrom": [
+            "item_comercial_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "entregavel_pacote_ajuste_origem_id_ajuste_medicao_id_fk": {
+          "name": "entregavel_pacote_ajuste_origem_id_ajuste_medicao_id_fk",
+          "tableFrom": "entregavel_pacote",
+          "tableTo": "ajuste_medicao",
+          "columnsFrom": [
+            "ajuste_origem_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "entregavel_pacote_criado_por_id_ator_id_fk": {
+          "name": "entregavel_pacote_criado_por_id_ator_id_fk",
+          "tableFrom": "entregavel_pacote",
+          "tableTo": "ator",
+          "columnsFrom": [
+            "criado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "entregavel_pacote_alterado_por_id_ator_id_fk": {
+          "name": "entregavel_pacote_alterado_por_id_ator_id_fk",
+          "tableFrom": "entregavel_pacote",
+          "tableTo": "ator",
+          "columnsFrom": [
+            "alterado_por_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_entregavel_pacote__relacao_pacote_valores": {
+          "name": "ck_entregavel_pacote__relacao_pacote_valores",
+          "value": "relacao_pacote IN ('do_pacote', 'extra')"
+        },
+        "ck_entregavel_pacote__extra_tem_motivo_r15": {
+          "name": "ck_entregavel_pacote__extra_tem_motivo_r15",
+          "value": "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL"
         }
       }
     },
@@ -3242,13 +3353,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "reuniao_id": {
-          "name": "reuniao_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "execucao_id": {
           "name": "execucao_id",
           "type": "text",
@@ -3302,13 +3406,6 @@
           ],
           "isUnique": false
         },
-        "ix_evento_historico__reuniao_id": {
-          "name": "ix_evento_historico__reuniao_id",
-          "columns": [
-            "reuniao_id"
-          ],
-          "isUnique": false
-        },
         "ix_evento_historico__execucao_id": {
           "name": "ix_evento_historico__execucao_id",
           "columns": [
@@ -3337,19 +3434,6 @@
           "tableTo": "sugestao",
           "columnsFrom": [
             "sugestao_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "evento_historico_reuniao_id_reuniao_id_fk": {
-          "name": "evento_historico_reuniao_id_reuniao_id_fk",
-          "tableFrom": "evento_historico",
-          "tableTo": "reuniao",
-          "columnsFrom": [
-            "reuniao_id"
           ],
           "columnsTo": [
             "id"
@@ -3491,10 +3575,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_evento_sistema__tipo_valores": {
-          "name": "ck_evento_sistema__tipo_valores",
-          "value": "tipo IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')"
-        },
         "ck_evento_sistema__dados_json": {
           "name": "ck_evento_sistema__dados_json",
           "value": "json_valid(dados)"
@@ -3759,10 +3839,6 @@
         "ck_execucao__saidas_json": {
           "name": "ck_execucao__saidas_json",
           "value": "json_valid(saidas)"
-        },
-        "ck_execucao__ferramenta_valores": {
-          "name": "ck_execucao__ferramenta_valores",
-          "value": "ferramenta IN ('claude_code', 'codex')"
         },
         "ck_execucao__consumo_json": {
           "name": "ck_execucao__consumo_json",
@@ -4449,10 +4525,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_gatilho_evento__tipo_evento_valores": {
-          "name": "ck_gatilho_evento__tipo_evento_valores",
-          "value": "tipo_evento IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')"
-        },
         "ck_gatilho_evento__filtro_json": {
           "name": "ck_gatilho_evento__filtro_json",
           "value": "json_valid(filtro)"
@@ -4625,14 +4697,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_indicador_mensal__indicador_valores": {
-          "name": "ck_indicador_mensal__indicador_valores",
-          "value": "indicador IN ('leads_novos', 'propostas_enviadas', 'negociacoes_ganhas', 'negociacoes_perdidas', 'valor_ganho_centavos', 'recebido_centavos', 'em_atraso_centavos', 'entregues', 'entregues_no_prazo', 'extras', 'tarefas_concluidas_voce', 'tarefas_concluidas_claude', 'falhas_claude')"
-        },
-        "ck_indicador_mensal__recorte_valores": {
-          "name": "ck_indicador_mensal__recorte_valores",
-          "value": "recorte IN ('total', 'funil', 'servico', 'contato')"
-        },
         "ck_indicador_mensal__total_nao_tem_recorte": {
           "name": "ck_indicador_mensal__total_nao_tem_recorte",
           "value": "(recorte = 'total') = (recorte_id IS NULL)"
@@ -4706,6 +4770,20 @@
           "notNull": false,
           "autoincrement": false
         },
+        "projeto_id": {
+          "name": "projeto_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rotina_id": {
+          "name": "rotina_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "criado_em": {
           "name": "criado_em",
           "type": "text",
@@ -4773,6 +4851,20 @@
             "servico_id"
           ],
           "isUnique": false
+        },
+        "ix_item_comercial__projeto_id": {
+          "name": "ix_item_comercial__projeto_id",
+          "columns": [
+            "projeto_id"
+          ],
+          "isUnique": false
+        },
+        "ix_item_comercial__rotina_id": {
+          "name": "ix_item_comercial__rotina_id",
+          "columns": [
+            "rotina_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -4808,6 +4900,32 @@
           "tableTo": "servico",
           "columnsFrom": [
             "servico_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "item_comercial_projeto_id_projeto_id_fk": {
+          "name": "item_comercial_projeto_id_projeto_id_fk",
+          "tableFrom": "item_comercial",
+          "tableTo": "projeto",
+          "columnsFrom": [
+            "projeto_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "item_comercial_rotina_id_rotina_id_fk": {
+          "name": "item_comercial_rotina_id_rotina_id_fk",
+          "tableFrom": "item_comercial",
+          "tableTo": "rotina",
+          "columnsFrom": [
+            "rotina_id"
           ],
           "columnsTo": [
             "id"
@@ -5489,8 +5607,8 @@
           "notNull": true,
           "autoincrement": false
         },
-        "id_drive": {
-          "name": "id_drive",
+        "id_externo": {
+          "name": "id_externo",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -5504,8 +5622,15 @@
           "autoincrement": false,
           "default": "0"
         },
-        "modelo_pastas_id": {
-          "name": "modelo_pastas_id",
+        "registro_origem_entidade": {
+          "name": "registro_origem_entidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "registro_origem_id": {
+          "name": "registro_origem_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -5569,13 +5694,6 @@
             "projeto_id"
           ],
           "isUnique": false
-        },
-        "ix_link__modelo_pastas_id": {
-          "name": "ix_link__modelo_pastas_id",
-          "columns": [
-            "modelo_pastas_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5598,19 +5716,6 @@
           "tableTo": "projeto",
           "columnsFrom": [
             "projeto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "link_modelo_pastas_id_modelo_estrutura_pastas_id_fk": {
-          "name": "link_modelo_pastas_id_modelo_estrutura_pastas_id_fk",
-          "tableFrom": "link",
-          "tableTo": "modelo_estrutura_pastas",
-          "columnsFrom": [
-            "modelo_pastas_id"
           ],
           "columnsTo": [
             "id"
@@ -5650,7 +5755,7 @@
       "checkConstraints": {
         "ck_link__tipo_valores": {
           "name": "ck_link__tipo_valores",
-          "value": "tipo IN ('pasta_drive', 'figma', 'documento', 'outro')"
+          "value": "tipo IN ('pasta', 'design', 'documento', 'outro')"
         },
         "ck_link__principal_booleano": {
           "name": "ck_link__principal_booleano",
@@ -5659,6 +5764,10 @@
         "ck_link__exatamente_um_entre_contato_e_projeto_a_8": {
           "name": "ck_link__exatamente_um_entre_contato_e_projeto_a_8",
           "value": "(contato_id IS NULL) <> (projeto_id IS NULL)"
+        },
+        "ck_link__origem_com_tabela_e_registro_juntos": {
+          "name": "ck_link__origem_com_tabela_e_registro_juntos",
+          "value": "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
         }
       }
     },
@@ -6378,10 +6487,6 @@
         "ck_modelo_estrutura_pastas__arvore_json": {
           "name": "ck_modelo_estrutura_pastas__arvore_json",
           "value": "json_valid(arvore)"
-        },
-        "ck_modelo_estrutura_pastas__quando_criar_valores": {
-          "name": "ck_modelo_estrutura_pastas__quando_criar_valores",
-          "value": "quando_criar IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')"
         }
       }
     },
@@ -6570,6 +6675,13 @@
           "autoincrement": false,
           "default": "1"
         },
+        "area_id": {
+          "name": "area_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "criado_em": {
           "name": "criado_em",
           "type": "text",
@@ -6622,9 +6734,29 @@
           ],
           "isUnique": true,
           "where": "excluido_em IS NULL"
+        },
+        "ix_modelo_processo__area_id": {
+          "name": "ix_modelo_processo__area_id",
+          "columns": [
+            "area_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
+        "modelo_processo_area_id_area_interna_id_fk": {
+          "name": "modelo_processo_area_id_area_interna_id_fk",
+          "tableFrom": "modelo_processo",
+          "tableTo": "area_interna",
+          "columnsFrom": [
+            "area_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
         "modelo_processo_criado_por_id_ator_id_fk": {
           "name": "modelo_processo_criado_por_id_ator_id_fk",
           "tableFrom": "modelo_processo",
@@ -6838,8 +6970,15 @@
           "notNull": true,
           "autoincrement": false
         },
-        "reuniao_id": {
-          "name": "reuniao_id",
+        "registro_origem_entidade": {
+          "name": "registro_origem_entidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "registro_origem_id": {
+          "name": "registro_origem_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -6917,13 +7056,6 @@
             "processo_id"
           ],
           "isUnique": false
-        },
-        "ix_nota__reuniao_id": {
-          "name": "ix_nota__reuniao_id",
-          "columns": [
-            "reuniao_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -6979,19 +7111,6 @@
           "onDelete": "no action",
           "onUpdate": "no action"
         },
-        "nota_reuniao_id_reuniao_id_fk": {
-          "name": "nota_reuniao_id_reuniao_id_fk",
-          "tableFrom": "nota",
-          "tableTo": "reuniao",
-          "columnsFrom": [
-            "reuniao_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
         "nota_criado_por_id_ator_id_fk": {
           "name": "nota_criado_por_id_ator_id_fk",
           "tableFrom": "nota",
@@ -7025,6 +7144,10 @@
         "ck_nota__tipo_valores": {
           "name": "ck_nota__tipo_valores",
           "value": "tipo IN ('anotacao', 'aprendizado')"
+        },
+        "ck_nota__origem_com_tabela_e_registro_juntos": {
+          "name": "ck_nota__origem_com_tabela_e_registro_juntos",
+          "value": "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
         },
         "ck_nota__exatamente_um_dono_a_8": {
           "name": "ck_nota__exatamente_um_dono_a_8",
@@ -7204,10 +7327,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_notificacao__canal_valores": {
-          "name": "ck_notificacao__canal_valores",
-          "value": "canal IN ('telegram', 'email')"
-        },
         "ck_notificacao__situacao_envio_valores": {
           "name": "ck_notificacao__situacao_envio_valores",
           "value": "situacao_envio IN ('pendente', 'enviada', 'falhou')"
@@ -9257,20 +9376,6 @@
           "notNull": true,
           "autoincrement": false
         },
-        "contrato_id": {
-          "name": "contrato_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "item_comercial_id": {
-          "name": "item_comercial_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "servico_id": {
           "name": "servico_id",
           "type": "text",
@@ -9367,20 +9472,6 @@
           ],
           "isUnique": false
         },
-        "ix_projeto__contrato_id": {
-          "name": "ix_projeto__contrato_id",
-          "columns": [
-            "contrato_id"
-          ],
-          "isUnique": false
-        },
-        "ix_projeto__item_comercial_id": {
-          "name": "ix_projeto__item_comercial_id",
-          "columns": [
-            "item_comercial_id"
-          ],
-          "isUnique": false
-        },
         "ix_projeto__servico_id": {
           "name": "ix_projeto__servico_id",
           "columns": [
@@ -9396,32 +9487,6 @@
           "tableTo": "contato",
           "columnsFrom": [
             "contato_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "projeto_contrato_id_contrato_id_fk": {
-          "name": "projeto_contrato_id_contrato_id_fk",
-          "tableFrom": "projeto",
-          "tableTo": "contrato",
-          "columnsFrom": [
-            "contrato_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "projeto_item_comercial_id_item_comercial_id_fk": {
-          "name": "projeto_item_comercial_id_item_comercial_id_fk",
-          "tableFrom": "projeto",
-          "tableTo": "item_comercial",
-          "columnsFrom": [
-            "item_comercial_id"
           ],
           "columnsTo": [
             "id"
@@ -10200,13 +10265,12 @@
           "notNull": true,
           "autoincrement": false
         },
-        "canal": {
-          "name": "canal",
+        "canais": {
+          "name": "canais",
           "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "'telegram'"
+          "notNull": false,
+          "autoincrement": false
         },
         "ativa": {
           "name": "ativa",
@@ -10300,9 +10364,9 @@
           "name": "ck_regra_lembrete__parametros_json",
           "value": "json_valid(parametros)"
         },
-        "ck_regra_lembrete__canal_valores": {
-          "name": "ck_regra_lembrete__canal_valores",
-          "value": "canal IN ('telegram', 'email')"
+        "ck_regra_lembrete__canais_json": {
+          "name": "ck_regra_lembrete__canais_json",
+          "value": "json_valid(canais)"
         },
         "ck_regra_lembrete__ativa_booleano": {
           "name": "ck_regra_lembrete__ativa_booleano",
@@ -10887,13 +10951,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "pacote_id": {
-          "name": "pacote_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "parametros": {
           "name": "parametros",
           "type": "text",
@@ -11016,13 +11073,6 @@
             "area_id"
           ],
           "isUnique": false
-        },
-        "ix_rotina__pacote_id": {
-          "name": "ix_rotina__pacote_id",
-          "columns": [
-            "pacote_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -11084,19 +11134,6 @@
           "tableTo": "area_interna",
           "columnsFrom": [
             "area_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "rotina_pacote_id_item_comercial_id_fk": {
-          "name": "rotina_pacote_id_item_comercial_id_fk",
-          "tableFrom": "rotina",
-          "tableTo": "item_comercial",
-          "columnsFrom": [
-            "pacote_id"
           ],
           "columnsTo": [
             "id"
@@ -11183,13 +11220,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "pagina_padrao_id": {
-          "name": "pagina_padrao_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "ativo": {
           "name": "ativo",
           "type": "integer",
@@ -11257,13 +11287,6 @@
             "modelo_processo_id"
           ],
           "isUnique": false
-        },
-        "ix_servico__pagina_padrao_id": {
-          "name": "ix_servico__pagina_padrao_id",
-          "columns": [
-            "pagina_padrao_id"
-          ],
-          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -11273,19 +11296,6 @@
           "tableTo": "modelo_processo",
           "columnsFrom": [
             "modelo_processo_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "servico_pagina_padrao_id_modelo_pagina_id_fk": {
-          "name": "servico_pagina_padrao_id_modelo_pagina_id_fk",
-          "tableFrom": "servico",
-          "tableTo": "modelo_pagina",
-          "columnsFrom": [
-            "pagina_padrao_id"
           ],
           "columnsTo": [
             "id"
@@ -11351,8 +11361,7 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false,
-          "default": "'claude_code'"
+          "autoincrement": false
         },
         "acionada_por": {
           "name": "acionada_por",
@@ -11494,13 +11503,9 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_sessao_agente__ferramenta_valores": {
-          "name": "ck_sessao_agente__ferramenta_valores",
-          "value": "ferramenta IN ('claude_code', 'codex')"
-        },
         "ck_sessao_agente__acionada_por_valores": {
           "name": "ck_sessao_agente__acionada_por_valores",
-          "value": "acionada_por IN ('canal', 'telegram', 'botao', 'rotina')"
+          "value": "acionada_por IN ('aviso', 'mensagem', 'botao', 'rotina')"
         }
       }
     },
@@ -11796,7 +11801,7 @@
       "checkConstraints": {
         "ck_sugestao__origem_valores": {
           "name": "ck_sugestao__origem_valores",
-          "value": "origem IN ('claude', 'reuniao', 'usuario')"
+          "value": "origem IN ('agente', 'reuniao', 'usuario')"
         },
         "ck_sugestao__estado_valores": {
           "name": "ck_sugestao__estado_valores",
@@ -11839,8 +11844,15 @@
           "notNull": false,
           "autoincrement": false
         },
-        "oportunidade_id": {
-          "name": "oportunidade_id",
+        "registro_origem_entidade": {
+          "name": "registro_origem_entidade",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "registro_origem_id": {
+          "name": "registro_origem_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -12114,13 +12126,6 @@
           ],
           "isUnique": false
         },
-        "ix_tarefa__oportunidade_id": {
-          "name": "ix_tarefa__oportunidade_id",
-          "columns": [
-            "oportunidade_id"
-          ],
-          "isUnique": false
-        },
         "ix_tarefa__area_id": {
           "name": "ix_tarefa__area_id",
           "columns": [
@@ -12183,19 +12188,6 @@
           "tableTo": "projeto",
           "columnsFrom": [
             "projeto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        },
-        "tarefa_oportunidade_id_oportunidade_id_fk": {
-          "name": "tarefa_oportunidade_id_oportunidade_id_fk",
-          "tableFrom": "tarefa",
-          "tableTo": "oportunidade",
-          "columnsFrom": [
-            "oportunidade_id"
           ],
           "columnsTo": [
             "id"
@@ -12340,6 +12332,10 @@
         "ck_tarefa__tentativas_usadas_nao_negativas": {
           "name": "ck_tarefa__tentativas_usadas_nao_negativas",
           "value": "tentativas_ia_usadas >= 0"
+        },
+        "ck_tarefa__origem_com_tabela_e_registro_juntos": {
+          "name": "ck_tarefa__origem_com_tabela_e_registro_juntos",
+          "value": "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"
         }
       }
     },
@@ -12512,14 +12508,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "vai_para_rede": {
-          "name": "vai_para_rede",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": "0"
-        },
         "ativo": {
           "name": "ativo",
           "type": "integer",
@@ -12633,10 +12621,6 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {
-        "ck_tipo_entregavel__vai_para_rede_booleano": {
-          "name": "ck_tipo_entregavel__vai_para_rede_booleano",
-          "value": "vai_para_rede IN (0, 1)"
-        },
         "ck_tipo_entregavel__ativo_booleano": {
           "name": "ck_tipo_entregavel__ativo_booleano",
           "value": "ativo IN (0, 1)"

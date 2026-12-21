@@ -4,7 +4,8 @@ Confere se tudo funciona, se tudo casa e se não há conflito. Seis grupos (TEST
   1. Refazer tudo do zero: uma cópia limpa do pacote gera tudo de novo, idêntico.
   2. Os modelos casam: conceitual ↔ lógico ↔ D1 ↔ Postgres.
   3. O sistema se comporta: perguntas e regras no SQLite e no D1, mudança com dados, tetos de linhas com três anos.
-  4. Os documentos não se contradizem: referências, status, arquivos, números, estados, nomes antigos, consultas-chave.
+  4. Os documentos não se contradizem: referências, status, arquivos, números, estados, nomes antigos, consultas-chave,
+     e o núcleo não depende de nenhum tipo de negócio.
   5. As páginas abrem sem erro, no computador e no celular.
   6. Releitura das decisões (manual): testes/revisao_manual.md.
 
@@ -53,7 +54,8 @@ GERADOS = ["MODELO_LOGICO.md", "MODELO_FISICO.md", "modelo_logico/esquema_sqlite
            "modelo_fisico/conferencia_fisico.json", "modelo_fisico/teste_mudanca.json", "modelo_fisico/dados/exemplo.sql",
            "modelo_fisico/dados/volume.json", "prototipo_validacao/rodada4.json", "prototipo_validacao/RELATORIO.md",
            "prototipo_validacao/validacao.html", "visualizacao/modelo_logico.html", "contratos/src/tipos.ts", "contratos/src/entidades.ts",
-           "contratos/resultado_validacao.json", "CONTRATOS.md"]
+           "contratos/resultado_validacao.json", "CONTRATOS.md", "contratos/portas/openapi.json", "contratos/portas/mcp.json",
+           "contratos/portas/canal.json", "contratos/portas/conferencia.json", "visualizacao/revisao_fase2.html"]
 
 
 def grupo1():
@@ -148,6 +150,68 @@ def grupo3():
           f"{cv['registros']} registros, {cv['json_conferidos']} valores JSON, {pc['versoes_de_tarefa']} versões de tarefa, {pc['versoes_de_processo']} de processo, "
           f"{pc['processos_aplicados']} processos aplicados, {cv['errados'] + cv['ligacoes_erradas']} errados, {cv['bons'] + cv['ligacoes_boas']} certos, "
           f"{cv['esquemas_em_json_schema']} esquemas em JSON Schema", falhas_c)
+    op = cv["operacoes"]
+    falhas_o = op["problemas"] + [f"chamada errada que passou: {x}" for x in op["chamadas_erradas_que_passaram"]] \
+        + [f"chamada certa barrada: {x}" for x in op["chamadas_boas_barradas"]]
+    teste(3, "3.9", "O catálogo de operações: cada operação que o protótipo usa tem contrato, as erradas são barradas pelo motivo certo "
+          "e os erros do banco viram mensagens claras", not falhas_o,
+          f"{op['total']} operações ({op['nomeadas']} com nome, {op['de_cadastro']} de cadastro), {op['regras_do_banco']} regras do banco com frase, "
+          f"{len(op['erros_do_banco_traduzidos'])} erros do banco traduzidos, {op['chamadas_erradas']} chamadas erradas, {op['chamadas_boas']} certas", falhas_o)
+
+
+    teste(3, "3.10", "As portas (API, MCP e canal) saem do catálogo, são documentos válidos e aceitam o que o protótipo manda", *portas())
+
+
+def portas():
+    """Confere as portas por fora do gerador: os esquemas são JSON Schema válidos, o OpenAPI é válido (quando o validador está
+    instalado) e as operações das sugestões do protótipo passam nos esquemas da API e das ferramentas, como o Zod (CT-40, CT-41)."""
+    from jsonschema import Draft202012Validator
+    from jsonschema.exceptions import SchemaError
+    d = os.path.join(RAIZ, "contratos", "portas")
+    conf = json.load(open(os.path.join(d, "conferencia.json"), encoding="utf-8"))
+    api = json.load(open(os.path.join(d, "openapi.json"), encoding="utf-8"))
+    mcp = json.load(open(os.path.join(d, "mcp.json"), encoding="utf-8"))
+    canal = json.load(open(os.path.join(d, "canal.json"), encoding="utf-8"))
+    falhas = list(conf["problemas"])
+    for f in mcp["ferramentas"]:
+        for lado in ("inputSchema", "outputSchema"):
+            try:
+                Draft202012Validator.check_schema(f[lado])
+            except SchemaError as e:
+                falhas.append(f"MCP {f['name']} {lado}: {e.message[:80]}")
+    valido = "validador do OpenAPI não instalado aqui"
+    try:
+        from openapi_spec_validator import validate
+        validate(api)
+        valido = "OpenAPI 3.1 válido"
+    except ImportError:
+        pass
+    except Exception as e:  # noqa: BLE001
+        falhas.append(f"OpenAPI inválido: {str(e)[:120]}")
+    ferr = {f["name"]: f for f in mcp["ferramentas"]}
+    rota = {o["operationId"]: (c, m) for c, ms in api["paths"].items() for m, o in ms.items()}
+    def corpo(op):
+        c, m = rota[op]
+        ptr = "/".join(["#", "paths", c.replace("~", "~0").replace("/", "~1"), m, "requestBody", "content", "application~1json", "schema"])
+        return Draft202012Validator({**api, "$ref": ptr})
+    con = sqlite3.connect(os.path.join(RAIZ, "prototipo_validacao", "teste.db"))
+    n = 0
+    for (iid, operacao) in con.execute("SELECT id, operacao FROM item_sugestao"):
+        o = json.loads(operacao)
+        op, dados = o["op"], o["dados"]
+        if op in ferr:
+            erros = list(Draft202012Validator(ferr[op]["inputSchema"]).iter_errors({**dados, "chave_repeticao": "teste-0001"}))
+        elif op.split("_", 1)[0] in ("criar", "alterar", "excluir") and op in rota and rota[op][1] == "post":
+            erros = list(corpo(op).iter_errors(dados))
+            erros += list(Draft202012Validator(ferr["operar_cadastro"]["inputSchema"]).iter_errors({"operacao": op, "dados": dados, "chave_repeticao": "teste-0001"}))
+        else:
+            erros = []
+        n += 1
+        falhas += [f"{iid} ({op}): {e.message[:100]}" for e in erros[:2]]
+    if not all(set(x["params"]["meta"]) >= {"tipo", "tabela", "id", "ordem"} for x in canal["exemplos_do_prototipo"]):
+        falhas.append("canal: aviso sem tipo, tabela, id ou ordem")
+    return (not falhas, f"{conf['api']['rotas']} rotas, {conf['mcp']['ferramentas']} ferramentas, {conf['canal']['vao_ao_agente']} de "
+            f"{conf['canal']['avisos_no_prototipo']} avisos ao agente; {valido}; {n} operações do protótipo conferidas", falhas)
 
 
 # =============================================================== 4. Os documentos não se contradizem
@@ -155,7 +219,7 @@ DOCS = sorted(glob.glob(os.path.join(RAIZ, "*.md")) + glob.glob(os.path.join(RAI
               + glob.glob(os.path.join(RAIZ, "historico", "*.md")))
 HISTORICOS = {"CHANGELOG.md", "DECISOES.md", "COMPATIBILIZACAO.md", "ATA_2026-12-07.md", "MATRIZ_MARCO01.md", "TESTES_CONFORMIDADE.md",
               "LEVANTAMENTO_COMERCIAL.md", "BM-F1_MODELAGEM.md"}
-MONOREPO = ("packages/", "apps/", "db/", "specs/", "skills/", ".github/", "CLAUDE.md", "scripts/", "src/", "migrations/", "node_modules")
+MONOREPO = ("packages/", "apps/", "db/", "specs/", "skills/", ".github/", "CLAUDE.md", "AGENTS.md", "controle/", "scripts/", "src/", "migrations/", "node_modules")
 
 
 def grupo4():
@@ -333,11 +397,46 @@ def grupo4():
             erros.append(f"{p_} sem uso por dia no perfil")
     teste(4, "4.8", "As consultas-chave apontam para perguntas e índices que existem, e toda pergunta tem teto e uso por dia", not erros,
           f"{len(CONSULTAS_CHAVE)} consultas-chave, {len(ids_p)} perguntas", erros)
+    # 4.9 o núcleo não depende de nenhum tipo de negócio (pedido do usuário em 21/12/2026, versão 1.67)
+    achados = []
+    # o núcleo não aponta para nenhuma tabela das partes específicas (D-058, que estendeu a D-030 a todas): quem guarda a
+    # ligação é a parte específica, e o núcleo nem sabe que ela existe
+    NUCLEO = {"Fundação", "Contatos e marcas", "Projetos e entregáveis", "Biblioteca: os moldes", "Execução: os processos em uso", "Agenda"}
+    sm = {t_["nome"] for t_ in tabs.values() if t_["bloco"] == "Social media"}
+    especificas = {t_["nome"] for t_ in tabs.values() if t_["bloco"] not in NUCLEO}
+    for t_ in tabs.values():
+        if t_["bloco"] not in NUCLEO:
+            continue
+        for c in t_["cols"]:
+            if c.get("ref") in especificas:
+                achados.append(f"{t_['nome']}.{c['nome']} aponta para {c['ref']} ({tabs[c['ref']]['bloco']} é uma parte específica, D-058)")
+            if re.search(r"drive|figma|telegram|claude|codex", c["nome"]):
+                achados.append(f"{t_['nome']}.{c['nome']}: nome de fornecedor numa coluna do núcleo (D-058)")
+    # o agente e os canais de aviso são listas que você edita, não listas fechadas no banco (D-058)
+    _ml = json.load(open(os.path.join(RAIZ, "modelo_logico", "modelo_logico.json"), encoding="utf-8"))
+    if "FerramentaIA" in _ml["enums"] or "ferramentas_ia" not in _ml["listas"] or "canais_aviso" not in _ml["listas"]:
+        achados.append("a ferramenta de IA ou os canais de aviso voltaram a ser lista fechada (D-058)")
+    # as duas chaves do social media estão nas Configurações
+    for arq in ("DECISOES.md", "ESPECIFICACAO_TECNICA.md"):
+        for chave in ("social_media_empresa", "social_media_clientes"):
+            if chave not in ler(arq):
+                achados.append(f"{arq}: falta a configuração {chave}")
+    # frases que tratavam a agência como parte do sistema não voltam nos documentos que descrevem o sistema
+    retiradas = [r"O primeiro uso, e o exemplo", r"Servi[cç]os iniciais", r"papelaria das cl[ií]nicas",
+                 r"Cat[aá]logo dos 5 servi[cç]os", r"\(\"ag[eê]ncia [eé] consultoria\"\)", r"ag[eê]ncia [eé] consultoria, nada r[ií]gido"]
+    for arq in ("00_LEIA_PRIMEIRO.md", "README.md", "ESPECIFICACAO_TECNICA.md", "MODELO_CONCEITUAL.md", "MODULOS.md",
+                "GLOSSARIO.md", "ONDE_PARAMOS.md", "testes/revisao_manual.md"):
+        for ln, linha in enumerate(ler(arq).splitlines(), 1):
+            for rx in retiradas:
+                if re.search(rx, linha, re.I):
+                    achados.append(f"{arq}:{ln}: {re.search(rx, linha, re.I).group(0)}")
+    teste(4, "4.9", "O núcleo do sistema não depende de nenhum tipo de negócio: agência, clínicas e social media aparecem só como exemplo "
+          "ou como módulo opcional", not achados, f"{len(especificas)} tabelas das partes específicas ({len(sm)} do social media), nenhuma apontada pelo núcleo" if not achados else "", achados)
 
 
 # =============================================================== 5. As páginas abrem sem erro
 PAGINAS = ["visualizacao/modelo_conceitual.html", "visualizacao/modelo_logico.html", "visualizacao/referencia_ux.html",
-           "prototipo_validacao/validacao.html"]
+           "prototipo_validacao/validacao.html", "visualizacao/revisao_fase2.html"]
 
 
 def grupo5():

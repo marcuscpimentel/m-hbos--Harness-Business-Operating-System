@@ -21,7 +21,7 @@ IDS = {
     "MODELO_PAGINA": "Modelo de página", "FORMULARIO": "Formulário", "RESPOSTA_FORMULARIO": "Resposta de formulário",
     "CONTRATO": "Contrato",
     "PREVISAO_ENTREGAVEIS": "Previsão de entregáveis",
-    "MEDICAO": "Medição", "AJUSTE_MEDICAO": "Ajuste da medição", "TIPO_ENTREGAVEL": "Tipo de entregável", "ENTREGAVEL": "Entregável", "MODELO_ESTRUTURA_PASTAS": "Modelo de estrutura de pastas", "PROJETO": "Projeto",
+    "MEDICAO": "Medição", "AJUSTE_MEDICAO": "Ajuste da medição", "TIPO_ENTREGAVEL": "Tipo de entregável", "ENTREGAVEL": "Entregável", "ENTREGAVEL_PACOTE": "Entregável do pacote", "MODELO_ESTRUTURA_PASTAS": "Modelo de estrutura de pastas", "PROJETO": "Projeto",
     "LINK": "Link", "NOTA": "Nota", "MODELO_TAREFA": "Modelo de Tarefa",
     "VERSAO_MODELO_TAREFA": "Versão do Modelo de Tarefa", "MODELO_PROCESSO": "Modelo de Processo",
     "VERSAO_MODELO_PROCESSO": "Versão do Modelo de Processo", "SKILL": "Skill", "FERRAMENTA": "Ferramenta",

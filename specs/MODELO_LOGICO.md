@@ -3,7 +3,7 @@
 **Status:** [VALIDADO, D-044] fase 1, etapa 2 · proposta de 17/12/2026 (Claude) · validada pelo usuário em 17/12/2026 (Q-085: "Concordo com tudo."). Os índices marcados "etapa 3" vieram da medida no D1 e foram validados com a D-045 (§9). Atualizado em 20/12/2026 com a arquitetura do harness (D-048 a D-054, decisões L-23 a L-27), com as colunas novas aprovadas pelo usuário item a item.
 **Gerado** por `modelo_logico/gerar_modelo_logico.py` a partir de `modelo_logico/modelo_logico.py`. Não editar à mão: mude a fonte e gere de novo.
 
-**O que é:** cada tabela, cada coluna com o tipo, se é obrigatória, o valor padrão e o que significa, as regras que o banco garante, os únicos e os índices. São **70 tabelas** e **930 colunas**. Sai do `MODELO_CONCEITUAL.md`, e o gerador confere que nada do conceitual ficou de fora.
+**O que é:** cada tabela, cada coluna com o tipo, se é obrigatória, o valor padrão e o que significa, as regras que o banco garante, os únicos e os índices. São **71 tabelas** e **939 colunas**. Sai do `MODELO_CONCEITUAL.md`, e o gerador confere que nada do conceitual ficou de fora.
 **O que não é:** o modelo físico. Como isso vira SQL no D1 (Drizzle, migrações) é a etapa 3. O modelo lógico é **independente de banco** (D-036): o mesmo gerador escreve um esquema SQLite (o motor do D1) e um Postgres.
 **Prova:** o banco de teste do protótipo agora é gerado daqui, e as 28 perguntas e 21 regras passam (§7). No D1 e com três anos de histórico: `MODELO_FISICO.md`.
 
@@ -40,8 +40,9 @@
 | `periodo` | Período de rotina ou de pacote: AAAA-MM (mês), AAAA-Www (semana ISO) ou AAAA-MM-DD (dia) | TEXT | varchar(10) |
 | `enum` | Lista fechada, definida no código (estados, tipos). Mudar a lista exige versão nova do sistema | TEXT + CHECK | text + CHECK |
 | `lista` | Valor de uma lista aberta das Configurações (você edita). Validado pela aplicação | TEXT | text |
+| `catalogo` | Lista que cresce com o código (tipos de aviso, indicadores): o contrato confere, o banco não. Um valor novo não muda o banco (D-058) | TEXT | text |
 | `json` | Documento JSON com esquema nomeado, validado pela aplicação (fase 2, contratos) | TEXT (JSON) | jsonb |
-| `url` | Endereço web (link do Drive, Figma, site…) | TEXT | text |
+| `url` | Endereço web (link de uma pasta, de um arquivo, de um site…) | TEXT | text |
 | `hash` | Resumo SHA-256 de um segredo, em hexadecimal. O segredo nunca é guardado | TEXT | char(64) |
 | `entidade` | Nome de uma tabela deste modelo (para registros que apontam para qualquer tabela) | TEXT | text |
 
@@ -78,6 +79,7 @@ Respondem ao §6 do `MODELO_CONCEITUAL.md` ("o que fica para a etapa 2") e ao qu
 | L-25 | Contexto, modelo e tentativas por tarefa | Na versão do Modelo de Tarefa: `contexto_padrao` (novo ou continua), `modelo_ia` (lista aberta `modelos_ia`) e `tentativas_ia` (padrão 1). Na tarefa em uso, os valores efetivos, mais `tentativas_ia_usadas`. Cada tarefa do Modelo de Processo pode mudar os três (na sequência) e um ajuste também. | D-051 e D-054. |
 | L-26 | Ferramenta, modelo e consumo da execução | Na execução: `ferramenta` (`claude_code` ou `codex`, só quando foi o agente), `modelo` (coluna própria, que saiu de dentro de `ferramenta_e_prompt`) e `consumo` (opcional; nenhuma regra depende dele). A sessão virou `sessao_agente`, com a `ferramenta`. Quem escolhe a ferramenta de cada tarefa continua em aberto (Q-090). | D-051 e D-052. Aprovado pelo usuário em 20/12/2026: "eu quero já deixar preparado para usar tanto codex quanto claude code". |
 | L-27 | Preparo do ponto | Colunas `preparo` (resumo, opções, recomendação e motivo) e `preparado_em`, sempre juntas (CHECK). "Vencido" é derivado do prazo, sem coluna. O prazo de validação continua opcional. | D-053. |
+| L-28 | O núcleo não aponta para as partes específicas | Nenhuma coluna de uma tabela do núcleo aponta para Comercial, Contratos e pagamentos, Social media, Reuniões ou Área do cliente. O lado do pacote do entregável foi para `entregavel_pacote`; o projeto e a rotina do pacote, para `item_comercial` (`projeto_id`, `rotina_id`); a origem da tarefa avulsa, do compromisso, da nota e do link virou tabela e registro (`registro_origem_entidade`, `registro_origem_id`, como na L-14). A ferramenta de IA e os canais de aviso são listas das Configurações (`ferramentas_ia`, `canais_aviso`); os tipos de aviso e os indicadores são catálogo do código, sem regra no banco. | D-058. |
 
 ## 4. Listas
 
@@ -87,11 +89,11 @@ Respondem ao §6 do `MODELO_CONCEITUAL.md` ("o que fica para a etapa 2") e ao qu
 |---|---|---|
 | `Periodicidade` | `semanal`, `quinzenal`, `mensal`, `bimestral`, `trimestral`, `semestral`, `anual` | Período de um pacote ou de uma recorrência |
 | `DecisaoAjuste` | `passa`, `perde`, `compensa`, `cobra`, `outra` | O que fazer com uma diferença no fechamento da medição (D-038) |
-| `TipoEvento` | `tarefa_pronta`, `ponto_aguardando_validacao`, `ponto_aprovado`, `proposta_aceita`, `pagamento_confirmado`, `entregavel_ganhou_data`, `contrato_perto_do_fim`, `medicao_pronta_para_fechar`, `testes_esgotados`, `processo_iniciado`, `processo_concluido`, `tarefa_falhou`, `registro_criado`, `registro_alterado` | Catálogo de eventos do sistema. Cresce com o código (fase 2, contratos). Os cinco últimos entraram em 20/12/2026 (D-049, D-054) |
+| `TipoEvento` | `tarefa_pronta`, `ponto_aguardando_validacao`, `ponto_aprovado`, `proposta_aceita`, `pagamento_confirmado`, `entregavel_ganhou_data`, `contrato_perto_do_fim`, `medicao_pronta_para_fechar`, `testes_esgotados`, `processo_iniciado`, `processo_concluido`, `tarefa_falhou`, `registro_criado`, `registro_alterado` | Catálogo de eventos do sistema. Cresce com o código, sem mudar o banco (D-058). Os cinco últimos entraram em 20/12/2026 (D-049, D-054) |
 | `TipoLigacao` | `termino_inicio`, `inicio_inicio`, `termino_termino`, `inicio_termino` | Tipo de ligação entre dois processos, como no MS Project: B começa (ou termina) quando A termina (ou começa) (D-049) |
-| `FerramentaIA` | `claude_code`, `codex` | A ferramenta de IA que o agente usou (D-051, D-052). Quem escolhe a ferramenta de cada tarefa está em aberto (Q-090) |
 | `OrigemAcao` | `ui`, `mcp`, `cron`, `evento`, `reuniao`, `canal`, `portal` | Por onde a mudança entrou (§11) |
-| `Indicador` | `leads_novos`, `propostas_enviadas`, `negociacoes_ganhas`, `negociacoes_perdidas`, `valor_ganho_centavos`, `recebido_centavos`, `em_atraso_centavos`, `entregues`, `entregues_no_prazo`, `extras`, `tarefas_concluidas_voce`, `tarefas_concluidas_claude`, `falhas_claude` | Catálogo do fechamento mensal (D-046). Cada indicador é uma função do núcleo; a definição de cada um está em prototipo_validacao/indicadores.py |
+| `Indicador` | `leads_novos`, `propostas_enviadas`, `negociacoes_ganhas`, `negociacoes_perdidas`, `valor_ganho_centavos`, `recebido_centavos`, `em_atraso_centavos`, `entregues`, `entregues_no_prazo`, `extras`, `tarefas_concluidas_voce`, `tarefas_concluidas_agente`, `falhas_agente` | Catálogo do fechamento mensal (D-046). Cada indicador é uma conta registrada no código; um indicador novo não muda o banco (D-058). A definição de cada um está em prototipo_validacao/indicadores.py |
+| `RecorteIndicador` | `total`, `funil`, `servico`, `contato` | Por onde um indicador é separado. Cresce com o código, sem mudar o banco (D-058) |
 
 **Listas abertas** (nas Configurações, você edita):
 
@@ -102,6 +104,8 @@ Respondem ao §6 do `MODELO_CONCEITUAL.md` ("o que fica para a etapa 2") e ao qu
 | `redes` | Redes sociais das publicações (Instagram no MVP) — D-030 |
 | `origens_lead` | De onde veio o lead (indicação, Instagram…) — D-031 |
 | `modelos_ia` | Os modelos de IA que uma tarefa pode pedir (mudam com o tempo) — D-051 |
+| `ferramentas_ia` | As ferramentas de IA que podem ser o agente (Claude Code, Codex…), cada uma com o seu conector; a escolhida é a ferramenta preferida — D-057, D-058 |
+| `canais_aviso` | Os canais que recebem os avisos (Telegram, e-mail, WhatsApp, outro sistema por API), cada um ligado ou desligado — D-058 |
 
 ## 5. Esquemas JSON
 
@@ -111,6 +115,7 @@ Aqui fica o que cada um guarda. O formato exato de cada um está nos contratos (
 |---|---|
 | `Registro` | O registro inteiro, coluna por coluna (antes e depois no histórico) |
 | `Diferenca` | Só as colunas que mudaram: {coluna: [antes, depois]} |
+| `CanaisAviso` | Os canais de aviso de uma regra, da lista canais_aviso; vazio = todos os ligados (D-058) |
 | `DadosEvento` | O mínimo para quem ouve o evento (ids e datas), sem dados pessoais |
 | `EscopoCredencial` | O que a credencial pode fazer (ferramentas, cliente, proposta) |
 | `ValorConfiguracao` | O valor de uma configuração, no tipo declarado por ela |
@@ -163,7 +168,7 @@ Colunas padrão em letra menor. "Obrigatória" vazia = pode ficar vazia.
 
 #### `ator` — Ator
 
-Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente.
+Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente.
 
 *Tipo:* registro comum.
 
@@ -239,8 +244,7 @@ O registro de cada mudança, em todas as tabelas: quem, quando, por onde, antes 
 | `antes` | json `Registro` |  |  | O registro antes (vazio na criação) |
 | `depois` | json `Registro` |  |  | O registro depois (vazio na exclusão) |
 | `diferenca` | json `Diferenca` |  |  | Só o que mudou |
-| `sugestao_id` | → `sugestao` |  |  | A sugestão que originou a mudança |
-| `reuniao_id` | → `reuniao` |  |  | A reunião em que aconteceu |
+| `sugestao_id` | → `sugestao` |  |  | A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião) |
 | `execucao_id` | → `execucao` |  |  | A execução de tarefa que a fez |
 | `correlacao` | texto |  |  | Agrupa os eventos de uma mesma operação (um lote) |
 
@@ -251,7 +255,7 @@ O registro de cada mudança, em todas as tabelas: quem, quando, por onde, antes 
 
 #### `evento_sistema` — Evento do sistema
 
-Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X".
+Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X".
 
 *Tipo:* só de inclusão.
 
@@ -259,7 +263,7 @@ Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos,
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `ordem` | inteiro | sim |  | Número crescente, sem buracos: o cursor de quem lê |
-| `tipo` | lista `TipoEvento` | sim |  | Que fato aconteceu |
+| `tipo` | catálogo do código `TipoEvento` (sem regra no banco) | sim |  | Que fato aconteceu |
 | `entidade` | entidade | sim |  | Em que tabela |
 | `entidade_id` | id | sim |  | Em que registro |
 | `dados` | json `DadosEvento` |  |  | O mínimo para quem ouve |
@@ -327,7 +331,7 @@ Um campo extra criado por você, sem mudar o banco (BM-05).
 
 #### `sugestao` — Sugestão
 
-Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).
+Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).
 
 *Tipo:* registro comum.
 
@@ -335,7 +339,7 @@ Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claud
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `autor_id` | → `ator` | sim |  | Quem preparou |
-| `origem` | um de: `claude`, `reuniao`, `usuario` | sim |  | De onde veio |
+| `origem` | um de: `agente`, `reuniao`, `usuario` | sim |  | De onde veio (até a 1.72, claude) |
 | `titulo` | texto | sim |  | Resumo |
 | `estado` | um de: `pendente`, `aprovado`, `parcialmente_aprovado`, `rejeitado` | sim | pendente | Situação (§6) |
 | `decidida_em` | data_hora |  |  | Quando você decidiu |
@@ -396,7 +400,7 @@ Uma regra fixa de aviso, avaliada pelo Cron (§10).
 | `nome` | texto | sim |  | Nome exibido |
 | `tipo` | um de: `antes_do_prazo`, `antes_do_compromisso`, `horario_fixo`, `atraso`, `prazo_em_risco`, `evento`, `sem_atividade`, `pontos_em_aberto` | sim |  | Como dispara. Lista semanal = horário fixo com dia; ponto aguardando = evento; follow-up = dias sem atividade; pontos em aberto = todos, nos horários da varredura, os vencidos primeiro (D-053) |
 | `parametros` | json `ParametrosLembrete` | sim |  | Antecedência, horário, a que se aplica |
-| `canal` | um de: `telegram`, `email` | sim | telegram | Por onde avisa |
+| `canais` | json `CanaisAviso` |  |  | Só estes canais; vazio = todos os canais ligados (D-058) |
 | `ativa` | booleano | sim | true | Desligada, não avisa |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
@@ -417,8 +421,8 @@ Cada aviso enviado. A chave única impede avisar duas vezes a mesma coisa.
 | `regra_id` | → `regra_lembrete` | sim |  | A regra que gerou |
 | `entidade` | entidade |  |  | Sobre que tabela; vazio em avisos gerais, como a agenda do dia |
 | `entidade_id` | id |  |  | Sobre que registro |
-| `canal` | um de: `telegram`, `email` | sim |  | Por onde foi |
-| `chave_unica` | texto | sim |  | Regra + registro + ocasião: não repete |
+| `canal` | lista das Configurações `canais_aviso` | sim |  | Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058) |
+| `chave_unica` | texto | sim |  | Regra + registro + ocasião + canal: não repete |
 | `resumo` | texto | sim |  | O texto do aviso |
 | `enviada_em` | data_hora |  |  | Quando saiu |
 | `situacao_envio` | um de: `pendente`, `enviada`, `falhou` | sim | pendente | Resultado do envio |
@@ -445,8 +449,8 @@ Um número estratégico de um mês fechado (D-046). Na data de fechamento, o sis
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `periodo` | periodo | sim |  | O mês (AAAA-MM) |
-| `indicador` | lista `Indicador` | sim |  | Qual número. Os de dinheiro terminam em _centavos |
-| `recorte` | um de: `total`, `funil`, `servico`, `contato` | sim | total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente |
+| `indicador` | catálogo do código `Indicador` (sem regra no banco) | sim |  | Qual número. Os de dinheiro terminam em _centavos |
+| `recorte` | catálogo do código `RecorteIndicador` (sem regra no banco) | sim | total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente |
 | `recorte_id` | id |  |  | O funil, o serviço ou o cliente; vazio no total |
 | `rotulo` | texto |  |  | Nome do recorte no dia do fechamento (ex.: Clínica Y), para a tabela se ler sozinha, inclusive numa ferramenta externa |
 | `valor` | inteiro | sim |  | Quantidade, ou centavos nos indicadores de dinheiro |
@@ -486,7 +490,7 @@ O cadastro único: lead, cliente, ex-cliente. A própria empresa é o contato in
 | `tipo` | um de: `interno`, `externo` | sim | externo | Interno é a empresa |
 | `situacao` | um de: `lead`, `cliente`, `ex_cliente` |  |  | Vazia no contato interno (A-11) |
 | `nome_pessoa` | texto |  |  | Nome da pessoa |
-| `empresa` | texto |  |  | Nome da clínica ou empresa |
+| `empresa` | texto |  |  | Nome da empresa |
 | `instagram` | texto |  |  | Perfil |
 | `telefone` | texto |  |  | Telefone |
 | `email` | texto |  |  | E-mail |
@@ -547,7 +551,7 @@ A identidade de um contato: o que quer passar e como aparece. A empresa tem a su
 | `mensagem` | texto_longo |  |  | Mensagem principal |
 | `tom_de_voz` | texto_longo |  |  | Tom de voz: fonte de dados dos processos |
 | `identidade_visual_texto` | texto_longo |  |  | Identidade visual descrita em texto |
-| `identidade_visual_link` | url |  |  | Pasta da identidade no Drive |
+| `identidade_visual_link` | url |  |  | Pasta da identidade visual |
 | `guia_de_marca_link` | url |  |  | Guia de marca |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
@@ -559,11 +563,11 @@ A identidade de um contato: o que quer passar e como aparece. A empresa tem a su
 **Únicos (entre os não excluídos):**
 - (contato_id, nome): nomes de marca não se repetem no mesmo contato
 
-### 6.3 Comercial
+### 6.3 Biblioteca: os moldes
 
 #### `servico` — Serviço
 
-O catálogo do que a empresa vende.
+O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058).
 
 *Tipo:* registro comum.
 
@@ -573,7 +577,6 @@ O catálogo do que a empresa vende.
 | `nome` | texto | sim |  | Nome |
 | `descricao` | texto_longo |  |  | Descrição |
 | `modelo_processo_id` | → `modelo_processo` |  |  | Processo padrão do serviço |
-| `pagina_padrao_id` | → `modelo_pagina` |  |  | Página padrão da proposta |
 | `ativo` | booleano | sim | true | Fora do catálogo quando desativado |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
@@ -584,6 +587,8 @@ O catálogo do que a empresa vende.
 
 **Únicos (entre os não excluídos):**
 - (nome): nomes únicos
+
+### 6.4 Comercial
 
 #### `funil` — Funil
 
@@ -734,6 +739,8 @@ Uma linha de valor de uma proposta ou de um contrato.
 | `quantidade` | decimal | sim | 1 | Quantidade (informativa) |
 | `valor` | dinheiro | sim |  | Valor total da linha |
 | `periodicidade` | lista `Periodicidade` |  |  | Só informativa, por exemplo "por mês" (Q-078) |
+| `projeto_id` | → `projeto` |  |  | O projeto que este item do contrato originou (A-1; até a 1.72, no projeto) |
+| `rotina_id` | → `rotina` |  |  | A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina) |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -895,7 +902,7 @@ As respostas de um contato a um formulário: fonte de dados dos processos.
 **Índices das consultas-chave:**
 - (contato_id, formulario_id): o briefing de um cliente
 
-### 6.4 Contratos e pagamentos
+### 6.5 Contratos e pagamentos
 
 #### `contrato` — Contrato
 
@@ -1044,9 +1051,40 @@ Cada decisão sua no fechamento sobre uma diferença.
 **Regras (o banco garante):**
 - passa adiante diz para onde: `decisao <> 'passa' OR periodo_destino IS NOT NULL`
 
+#### `entregavel_pacote` — Entregável do pacote
+
+O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058).
+
+*Tipo:* registro comum.
+
+| Coluna | Tipo | Obrigatória | Padrão | O que é |
+|---|---|---|---|---|
+| <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
+| `entregavel_id` | → `entregavel` | sim |  | O entregável |
+| `item_comercial_id` | → `item_comercial` | sim |  | O pacote ou a entrega única |
+| `periodo` | periodo |  |  | O período do pacote |
+| `relacao_pacote` | um de: `do_pacote`, `extra` |  |  | Conta no pacote ou é extra |
+| `motivo_extra` | lista das Configurações `motivos_extra` |  |  | Por que é extra |
+| `ajuste_origem_id` | → `ajuste_medicao` |  |  | Saldo passado adiante que o trouxe |
+| <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
+| <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
+| <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
+| <sub>`alterado_por_id`</sub> | → `ator` |  |  | Quem alterou por último |
+| <sub>`excluido_em`</sub> | data_hora |  |  | Exclusão lógica: preenchido, o registro some das telas e das consultas |
+| <sub>`versao_registro`</sub> | inteiro | sim | 1 | Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) |
+
+**Regras (o banco garante):**
+- extra tem motivo (R15): `relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL`
+
+**Únicos (entre os não excluídos):**
+- (entregavel_id): um complemento por entregável
+
+**Índices das consultas-chave:**
+- (item_comercial_id, periodo): o pacote no período (P08, P22)
+
 #### `modelo_estrutura_pastas` — Modelo de estrutura de pastas
 
-A árvore padrão de pastas que o sistema cria no Drive.
+A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058).
 
 *Tipo:* registro comum.
 
@@ -1055,7 +1093,7 @@ A árvore padrão de pastas que o sistema cria no Drive.
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `nome` | texto | sim |  | Nome |
 | `arvore` | json `ArvorePastas` | sim |  | As pastas |
-| `quando_criar` | lista `TipoEvento` |  |  | O evento que cria as pastas (por exemplo, pagamento confirmado) |
+| `quando_criar` | catálogo do código `TipoEvento` (sem regra no banco) |  |  | O evento que cria as pastas (por exemplo, pagamento confirmado) |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -1066,7 +1104,7 @@ A árvore padrão de pastas que o sistema cria no Drive.
 **Únicos (entre os não excluídos):**
 - (nome): nomes únicos
 
-### 6.5 Projetos e entregáveis
+### 6.6 Projetos e entregáveis
 
 #### `projeto` — Projeto
 
@@ -1078,8 +1116,6 @@ Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem pro
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `contato_id` | → `contato` | sim |  | O dono |
-| `contrato_id` | → `contrato` |  |  | O contrato |
-| `item_comercial_id` | → `item_comercial` |  |  | O item do contrato que o originou (A-1) |
 | `servico_id` | → `servico` |  |  | O serviço |
 | `nome` | texto | sim |  | Nome |
 | `descricao` | texto_longo |  |  | Descrição |
@@ -1098,7 +1134,7 @@ Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem pro
 
 #### `link` — Link
 
-Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.
+Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058).
 
 *Tipo:* registro comum.
 
@@ -1107,13 +1143,14 @@ Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `contato_id` | → `contato` |  |  | Ou do contato… |
 | `projeto_id` | → `projeto` |  |  | …ou do projeto |
-| `tipo` | um de: `pasta_drive`, `figma`, `documento`, `outro` | sim |  | Que link |
+| `tipo` | um de: `pasta`, `design`, `documento`, `outro` | sim |  | Que link (até a 1.72, pasta_drive e figma) |
 | `titulo` | texto | sim |  | Título |
 | `descricao` | texto |  |  | Descrição |
 | `endereco` | url | sim |  | O link |
-| `id_drive` | texto |  |  | Id do arquivo ou pasta no Drive |
+| `id_externo` | texto |  |  | Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive) |
 | `principal` | booleano | sim | false | O link principal do tipo |
-| `modelo_pastas_id` | → `modelo_estrutura_pastas` |  |  | Se a pasta foi criada por um modelo |
+| `registro_origem_entidade` | entidade |  |  | O registro que o criou: tabela (por exemplo, um modelo de pastas) |
+| `registro_origem_id` | id |  |  | O registro que o criou |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -1123,6 +1160,7 @@ Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.
 
 **Regras (o banco garante):**
 - exatamente um entre contato e projeto (A-8): `(contato_id IS NULL) <> (projeto_id IS NULL)`
+- origem com tabela e registro juntos: `(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`
 
 #### `nota` — Nota
 
@@ -1139,7 +1177,8 @@ Anotação ou aprendizado, com um único dono.
 | `processo_id` | → `processo_aplicado` |  |  | …ou um processo aplicado |
 | `tipo` | um de: `anotacao`, `aprendizado` | sim | anotacao | Aprendizado vira base de conhecimento |
 | `texto` | texto_longo | sim |  | O conteúdo |
-| `reuniao_id` | → `reuniao` |  |  | A reunião de onde saiu |
+| `registro_origem_entidade` | entidade |  |  | De onde saiu: tabela (por exemplo, uma reunião) |
+| `registro_origem_id` | id |  |  | De onde saiu |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -1148,6 +1187,7 @@ Anotação ou aprendizado, com um único dono.
 | <sub>`versao_registro`</sub> | inteiro | sim | 1 | Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) |
 
 **Regras (o banco garante):**
+- origem com tabela e registro juntos: `(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`
 - exatamente um dono (A-8): `(CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1`
 
 #### `entregavel` — Entregável
@@ -1171,12 +1211,7 @@ A unidade comum de tudo o que a empresa produz (D-038). Pronto e sem data é res
 | `data_prevista` | data |  |  | Vazia e pronto = reserva |
 | `entregue_em` | data_hora |  |  | Quando foi entregue |
 | `valido_ate` | data |  |  | Opcional: depois disso, a reserva vence |
-| `item_comercial_id` | → `item_comercial` |  |  | O pacote ou a entrega única |
-| `periodo` | periodo |  |  | O período do pacote |
-| `relacao_pacote` | um de: `do_pacote`, `extra` |  |  | Conta no pacote ou é extra |
-| `motivo_extra` | lista das Configurações `motivos_extra` |  |  | Por que é extra |
-| `ajuste_origem_id` | → `ajuste_medicao` |  |  | Saldo passado adiante que o trouxe |
-| `ocorrencia_id` | → `ocorrencia` |  |  | Criado pela rotina do pacote |
+| `ocorrencia_id` | → `ocorrencia` |  |  | Criado por uma rotina |
 | `processo_id` | → `processo_aplicado` |  |  | O processo que o produz |
 | `tarefa_id` | → `tarefa` |  |  | A tarefa de que é saída |
 | `ponto_id` | → `ponto_ancoragem` |  |  | Onde é aprovado |
@@ -1190,15 +1225,12 @@ A unidade comum de tudo o que a empresa produz (D-038). Pronto e sem data é res
 | <sub>`versao_registro`</sub> | inteiro | sim | 1 | Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) |
 
 **Regras (o banco garante):**
-- extra tem motivo (R15): `relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL`
-- relação com o pacote só com item: `relacao_pacote IS NULL OR item_comercial_id IS NOT NULL`
 - entregue tem data: `situacao <> 'entregue' OR entregue_em IS NOT NULL`
 
 **Índices das consultas-chave:**
 - (dono_id, data_prevista): tela única filtrada por dono e mês (P19)
 - (dono_id, entregue_em): o que foi entregue no mês, por dono (P19, etapa 3)
 - (entregue_em): o que foi entregue no mês, de todos (indicadores, D-046)
-- (item_comercial_id, periodo): o pacote no período (P08, P22)
 - (situacao, data_prevista): reserva e entregáveis em aberto (P20, P21)
 - (situacao) só onde situacao IN ('previsto', 'em_producao', 'pronto'): só os abertos: a visão geral não lê os entregues de todos os tempos (P21, etapa 3)
 
@@ -1218,7 +1250,6 @@ Cadastro livre: imagem, carrossel, vídeo, logo, site…
 | `nome` | texto | sim |  | Nome |
 | `descricao` | texto |  |  | Descrição |
 | `servico_padrao_id` | → `servico` |  |  | Serviço mais comum |
-| `vai_para_rede` | booleano | sim | false | Ganha o complemento de publicação |
 | `ativo` | booleano | sim | true | Desativado, sai das listas |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
@@ -1229,8 +1260,6 @@ Cadastro livre: imagem, carrossel, vídeo, logo, site…
 
 **Únicos (entre os não excluídos):**
 - (nome): nomes únicos
-
-### 6.6 Biblioteca: os moldes
 
 #### `modelo_tarefa` — Modelo de Tarefa
 
@@ -1272,7 +1301,7 @@ Uma versão do contrato da tarefa, guardada sem mudar (§11). Só a atual vale p
 | `criterios_qualidade` | json `Criterios` |  |  | Critérios |
 | `duracao_padrao` | inteiro |  |  | Dias |
 | `modo_padrao` | um de: `manual`, `ia` | sim | manual | Modo ao aplicar (D-029) |
-| `apta_para_ia` | booleano | sim | false | Pode ir para a fila do Claude |
+| `apta_para_ia` | booleano | sim | false | Pode ir para a fila do agente |
 | `usa_skills` | booleano | sim | true | Usa as Skills (D-032) |
 | `efeitos` | json `EfeitosTarefa` |  |  | Mudanças ao concluir (D-024) |
 | `contexto_padrao` | um de: `novo`, `continua` | sim | novo | Sessão limpa ou continuação da tarefa anterior (D-051) |
@@ -1302,6 +1331,7 @@ A identidade de um molde de processo.
 | `descricao` | texto_longo |  |  | Descrição |
 | `situacao` | um de: `ativo`, `arquivado` | sim | ativo | Situação |
 | `versao_atual` | inteiro | sim | 1 | A versão atual: a única usada ao aplicar (Q-088) |
+| `area_id` | → `area_interna` |  |  | O setor a que o processo pertence (D-058) |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -1475,7 +1505,7 @@ O catálogo do que os processos referenciam com {{fonte.caminho}}.
 
 #### `area_interna` — Área interna
 
-Marketing, Comercial, Administrativo…
+Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058).
 
 *Tipo:* registro comum.
 
@@ -1503,7 +1533,7 @@ A regra "quando acontecer X, aplique o processo Y" (D-024).
 | Coluna | Tipo | Obrigatória | Padrão | O que é |
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
-| `tipo_evento` | lista `TipoEvento` | sim |  | O evento ouvido |
+| `tipo_evento` | catálogo do código `TipoEvento` (sem regra no banco) | sim |  | O evento ouvido |
 | `filtro` | json `FiltroGatilho` |  |  | Condições |
 | `modelo_processo_id` | → `modelo_processo` | sim |  | O processo aplicado |
 | `preenchimento` | json `PreenchimentoGatilho` | sim |  | Dono, projeto, parâmetros e âncora |
@@ -1617,8 +1647,9 @@ Uma unidade de trabalho em uso, dentro de um processo ou avulsa (follow-up, por 
 | `processo_id` | → `processo_aplicado` |  |  | O processo; vazio na avulsa |
 | `dono_id` | → `contato` |  |  | Na avulsa: o dono |
 | `projeto_id` | → `projeto` |  |  | Projeto |
-| `oportunidade_id` | → `oportunidade` |  |  | Follow-up de uma negociação |
-| `area_id` | → `area_interna` |  |  | Área (avulsa da empresa) |
+| `registro_origem_entidade` | entidade |  |  | De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação) |
+| `registro_origem_id` | id |  |  | De onde veio a avulsa |
+| `area_id` | → `area_interna` |  |  | Setor (avulsa da empresa) |
 | `versao_modelo_id` | → `versao_modelo_tarefa` | sim |  | O molde |
 | `apelido` | texto |  |  | No processo: t1, t2… |
 | `posicao` | inteiro |  |  | No processo: a ordem |
@@ -1632,7 +1663,7 @@ Uma unidade de trabalho em uso, dentro de um processo ou avulsa (follow-up, por 
 | `entradas_resolvidas` | json `ValoresEntradas` |  |  | Entradas já resolvidas |
 | `saidas` | json `ValoresSaidas` |  |  | Saídas |
 | `entrada_faltando` | json `EntradaFaltando` |  |  | O que falta (aguardando_entrada) |
-| `reservada_por_id` | → `ator` |  |  | Quem reservou (fila do Claude) |
+| `reservada_por_id` | → `ator` |  |  | Quem reservou (fila do agente) |
 | `reservada_ate` | data_hora |  |  | Até quando vale a reserva |
 | `usa_skills` | booleano | sim | true | Usa as Skills (D-032) |
 | `contexto` | json `ContextoTarefa` |  |  | O contexto efetivo; vazio = novo, sem tarefas incluídas (D-051) |
@@ -1657,18 +1688,19 @@ Uma unidade de trabalho em uso, dentro de um processo ou avulsa (follow-up, por 
 - aguardando entrada diz o que falta: `estado <> 'aguardando_entrada' OR entrada_faltando IS NOT NULL`
 - pelo menos uma tentativa: `tentativas_ia >= 1`
 - tentativas usadas não negativas: `tentativas_ia_usadas >= 0`
+- origem com tabela e registro juntos: `(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`
 
 **Únicos (entre os não excluídos):**
 - (processo_id, apelido) quando processo_id IS NOT NULL: apelidos únicos no processo
 
 **Índices das consultas-chave:**
-- (estado, modo, prioridade, prazo): a fila do Claude (P02)
+- (estado, modo, prioridade, prazo): a fila do agente (P02)
 - (processo_id, posicao): as tarefas de um processo, em ordem
 - (estado, prazo): o que tenho para hoje e o que está atrasado (P01, P10)
 - (dono_id, estado): tarefas avulsas de um dono
 
 **Regras do núcleo** (dependem de outras tabelas; fase 3):
-- Tarefa do Claude em andamento está sempre reservada (R14).
+- Tarefa do agente em andamento está sempre reservada (R14).
 - Na avulsa, o tipo de prazo vem do dono: cliente = rígido, empresa = flexível (A-9).
 - Falha da IA: soma 1 em tentativas_ia_usadas; enquanto for menor que tentativas_ia, a tarefa volta para a fila em modo IA; depois, segue em modo manual (D-054).
 
@@ -1745,7 +1777,7 @@ Cada conferência dentro do ponto.
 
 #### `execucao` — Execução
 
-Cada vez que alguém trabalha numa tarefa, você ou o Claude.
+Cada vez que alguém trabalha numa tarefa, você ou o agente.
 
 *Tipo:* registro comum.
 
@@ -1760,7 +1792,7 @@ Cada vez que alguém trabalha numa tarefa, você ou o Claude.
 | `resultado` | um de: `entregue`, `falhou`, `interrompida` |  |  | Vazio enquanto em curso |
 | `entradas_usadas` | json `ValoresEntradas` |  |  | Entradas usadas |
 | `saidas` | json `ValoresSaidas` |  |  | Saídas |
-| `ferramenta` | lista `FerramentaIA` |  |  | Só quando foi o agente: a ferramenta de IA (D-051, D-052) |
+| `ferramenta` | lista das Configurações `ferramentas_ia` |  |  | Só quando foi o agente: a ferramenta de IA (D-051, D-058) |
 | `modelo` | texto |  |  | O modelo de IA usado, como a ferramenta informou (D-051) |
 | `consumo` | json `ConsumoExecucao` |  |  | O que a ferramenta informou de uso; opcional (D-051) |
 | `ferramenta_e_prompt` | json `FerramentaPrompt` |  |  | Ferramenta do passo e prompt usados |
@@ -1779,7 +1811,7 @@ Cada vez que alguém trabalha numa tarefa, você ou o Claude.
 
 **Índices das consultas-chave:**
 - (tarefa_id, inicio): quem fez cada etapa (P11)
-- (resultado, inicio): onde o Claude falhou (P15)
+- (resultado, inicio): onde o agente falhou (P15)
 
 #### `resultado_teste` — Resultado de teste
 
@@ -1815,8 +1847,8 @@ Um período de trabalho do agente na fila (até a versão 1.64, sessao_claude).
 |---|---|---|---|---|
 | <sub>`id`</sub> | id | sim |  | Identificador (UUIDv7) |
 | `ator_id` | → `ator` | sim |  | O agente |
-| `ferramenta` | lista `FerramentaIA` | sim | claude_code | A ferramenta de IA da sessão (D-052) |
-| `acionada_por` | um de: `canal`, `telegram`, `botao`, `rotina` | sim |  | O que acordou a sessão |
+| `ferramenta` | lista das Configurações `ferramentas_ia` | sim |  | A ferramenta de IA da sessão (D-057, D-058) |
+| `acionada_por` | um de: `aviso`, `mensagem`, `botao`, `rotina` | sim |  | O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058) |
 | `inicio` | data_hora | sim |  | Início |
 | `fim` | data_hora |  |  | Fim |
 | `tarefas_feitas` | inteiro | sim | 0 | Quantas tarefas |
@@ -1883,8 +1915,7 @@ O trabalho que se repete: aplica um processo ou cria uma tarefa a cada período.
 | `modelo_tarefa_id` | → `modelo_tarefa` |  |  | …ou uma tarefa |
 | `dono_id` | → `contato` | sim |  | Dono |
 | `projeto_id` | → `projeto` |  |  | Projeto |
-| `area_id` | → `area_interna` |  |  | Área (dono empresa) |
-| `pacote_id` | → `item_comercial` |  |  | Cria os previstos do pacote no período (D-038) |
+| `area_id` | → `area_interna` |  |  | Setor (dono empresa) |
 | `parametros` | json `ValoresParametros` |  |  | Parâmetros |
 | `recorrencia` | json `RegraRecorrencia` | sim |  | A regra |
 | `inicio` | data | sim |  | Início |
@@ -1954,8 +1985,9 @@ O que tem hora marcada: reunião, ligação, gravação. A recorrência é calcu
 | `projeto_id` | → `projeto` |  |  | Projeto |
 | `processo_id` | → `processo_aplicado` |  |  | Processo |
 | `tarefa_id` | → `tarefa` |  |  | Tarefa |
-| `oportunidade_id` | → `oportunidade` |  |  | Negociação |
-| `id_externo` | texto |  |  | Id no Google Agenda |
+| `registro_origem_entidade` | entidade |  |  | Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação) |
+| `registro_origem_id` | id |  |  | Sobre o quê |
+| `id_externo` | texto |  |  | Id no calendário externo (hoje, o Google Agenda) |
 | <sub>`criado_em`</sub> | data_hora | sim |  | Quando foi criado |
 | <sub>`criado_por_id`</sub> | → `ator` | sim |  | Quem criou |
 | <sub>`alterado_em`</sub> | data_hora |  |  | Última alteração |
@@ -1965,9 +1997,10 @@ O que tem hora marcada: reunião, ligação, gravação. A recorrência é calcu
 
 **Regras (o banco garante):**
 - fim depois do início: `fim IS NULL OR fim >= inicio`
+- origem com tabela e registro juntos: `(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)`
 
 **Únicos (entre os não excluídos):**
-- (id_externo) quando id_externo IS NOT NULL: um evento do Google Agenda, um compromisso
+- (id_externo) quando id_externo IS NOT NULL: um evento do calendário externo, um compromisso
 
 **Índices das consultas-chave:**
 - (inicio): agenda do dia (P01)
@@ -2075,7 +2108,7 @@ O complemento de rede social de um entregável (D-038).
 
 #### `reuniao` — Reunião
 
-Uma conversa assistida com o Claude.
+Uma conversa assistida com o agente.
 
 *Tipo:* registro comum.
 
@@ -2192,12 +2225,12 @@ As consultas que o sistema mais faz, as perguntas do protótipo que as testam e 
 | Consulta | Perguntas | Índices |
 |---|---|---|
 | Pendências do dia | P01, P03, P10 | `tarefa(estado, prazo)`, `ponto_ancoragem(estado, prazo_validacao)`, `compromisso(inicio)` |
-| Fila do Claude | P02 | `tarefa(estado, modo, prioridade, prazo)` |
+| Fila do agente | P02 | `tarefa(estado, modo, prioridade, prazo)` |
 | Funil | P04 | `oportunidade(funil_id, situacao, etapa_id)`, `oportunidade(situacao, fechada_em)` |
-| Pacote no período e fechamento | P08, P22 | `entregavel(item_comercial_id, periodo)`, `medicao(item_comercial_id, periodo)` |
+| Pacote no período e fechamento | P08, P22 | `entregavel_pacote(item_comercial_id, periodo)`, `medicao(item_comercial_id, periodo)` |
 | Tela única de entregáveis e reserva | P19, P20, P21 | `entregavel(dono_id, data_prevista)`, `entregavel(dono_id, entregue_em)`, `entregavel(situacao, data_prevista)`, `entregavel(situacao) só os abertos` |
 | Linha do tempo e "o que mudou desde" | P11, P12, P14 | `evento_historico(entidade, entidade_id, momento)`, `evento_historico(momento)` |
-| Canal do Claude | P16 | `evento_sistema(ordem)` |
+| Aviso ao agente | P16 | `evento_sistema(ordem)` |
 | Backlog interno | P13 | `processo_aplicado(ancora, estado, prioridade)` |
 | Sugestões pendentes | P17 | `sugestao(estado, criado_em)` |
 | A receber e vencidas | P23, P24 | `parcela(paga, prazo) só do contrato`, `parcela(paga, paga_em) só do contrato` |
@@ -2232,11 +2265,15 @@ As consultas que o sistema mais faz, as perguntas do protótipo que as testam e 
 | Abertura da proposta | `momento` | `criado_em` |
 | Previsão de entregáveis | `tipo` | `tipo_entregavel_id` |
 | Ajuste da medição | `tipo` | `tipo_entregavel_id` |
+| Link | `registro_origem` | `registro_origem_entidade`, `registro_origem_id` |
+| Nota | `registro_origem` | `registro_origem_entidade`, `registro_origem_id` |
 | Entregável | `tipo` | `tipo_entregavel_id` |
 | Processo aplicado | `agendamento` | `ancora`, `origem_ancora`, `direcao`, `tipo_prazo`, `data_ancora` |
 | Processo aplicado | `de_onde_veio` | `origem` |
 | Processo aplicado | `registro_origem` | `registro_origem_entidade`, `registro_origem_id` |
+| Tarefa | `registro_origem` | `registro_origem_entidade`, `registro_origem_id` |
 | Resultado de teste | `rodou_em` | `criado_em` |
+| Compromisso | `registro_origem` | `registro_origem_entidade`, `registro_origem_id` |
 
 **Colunas novas:** nenhuma. As que faltavam (motivo da dispensa no processo e na tarefa, nome da regra de lembrete) entraram também no modelo conceitual.
 

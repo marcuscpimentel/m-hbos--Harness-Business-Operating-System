@@ -91,3 +91,41 @@ As versões abaixo foram conferidas no registro do npm. A fase 2 usa só o Zod e
 | `vitest` / `@cloudflare/vitest-pool-workers` | 5.1.2 / 0.23.0 | Testes no Worker (fase 3) |
 
 **Node 22.18 ou mais novo** roda TypeScript direto e tem SQLite embutido. A prova dos contratos usa os dois, sem instalar mais nada.
+
+---
+
+## BM-F2-05 — Catálogo de operações: permissões, repetição e erros (21/12/2026)
+
+**Pergunta.** Como descrever, para o agente e para a API, o que cada operação faz, quando ela pode ser repetida sem estrago e como os erros saem?
+
+**Fontes.**
+- Blog oficial do MCP, "Tool annotations" (16/03/2026, lido em 21/12/2026): https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/
+- IETF, "The Idempotency-Key HTTP Header Field", rascunho 09 (21/11/2026, ainda não é RFC; vale até 25/05/2027): https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+
+**O que o mercado faz.**
+- **MCP:** cada ferramenta pode trazer dicas: só lê (`readOnlyHint`, padrão não), destrói (`destructiveHint`, padrão sim), pode repetir (`idempotentHint`, padrão não) e fala com o mundo de fora (`openWorldHint`, padrão sim). Sem dica, o cliente supõe o pior. São dicas, não garantias: o cliente não deve confiar nelas para segurança.
+- **IETF:** o cliente manda uma chave (`Idempotency-Key`) com cada pedido que grava. A mesma chave com o mesmo pedido devolve a resposta da primeira vez; com outro pedido, o servidor recusa (422); enquanto a primeira ainda roda, responde "em andamento" (409).
+
+**O que adotamos.** As quatro dicas saem do catálogo (CT-39), mas a segurança fica na porta: o que o agente pode é decidido pelo núcleo (CT-33), não pela dica. A chave de repetição segue o rascunho do IETF, com os mesmos três casos (CT-35), e, nos efeitos de tarefa, a chave é montada pelo sistema e guardada no histórico (CT-34).
+
+**O que rejeitamos.** Uma tabela própria para as chaves dos efeitos: o histórico já tem a coluna `correlacao`, com índice, e já guarda quem criou o quê.
+
+**Por quê.** O agente trabalha por uma conexão que pode cair (o canal, o celular). Repetir um pedido não pode criar duas parcelas, e a ferramenta precisa dizer ao agente, antes, o que ela faz.
+
+## BM-F2-06 — As portas: API, ferramentas do MCP e canal (21/12/2026)
+
+**Pergunta.** Como publicar a API, as ferramentas do agente e o canal a partir de um catálogo só, sem sobrecarregar o agente e sem abrir porta para instruções escondidas?
+
+**Fontes.**
+- Claude Code, "Channels reference" (documentação oficial, lida em 21/12/2026): https://code.claude.com/docs/en/channels-reference
+- Anthropic, "Writing effective tools for agents" (lido em 21/12/2026): https://www.anthropic.com/engineering/writing-tools-for-agents
+
+**O que o mercado faz.**
+- **Canais do Claude Code** (prévia): um servidor MCP local, iniciado pelo Claude Code por stdio, que declara `claude/channel` e manda `notifications/claude/channel` com `content` (o texto) e `meta` (atributos só com letras, números e _). Pode ter ferramentas (mão dupla) e repassar pedidos de permissão, se declarar isso. Canais próprios rodam com `--dangerously-load-development-channels`, que o Claude Code ignora no modo sem tela (`-p`). O Claude Code não confirma o recebimento, e avisos que chegam com a sessão ocupada são entregues juntos na próxima vez. A documentação avisa: um canal sem filtro de quem manda é uma porta para injeção de instruções.
+- **Ferramentas para agentes:** mais ferramentas nem sempre ajudam; o melhor é poucas, bem escolhidas, juntando operações parecidas, com nomes claros, descrições escritas como para alguém novo na equipe, respostas curtas e paginadas e erros que dizem como corrigir.
+
+**O que adotamos.** O canal de mão única, sem ferramentas e sem repasse de permissão, só com os avisos que pedem trabalho do agente, texto fixo e atributos de roteamento (CT-42). No MCP, uma ferramenta por operação com nome e as 118 de cadastro em duas de apoio (CT-41), com a descrição montada do catálogo. A API em OpenAPI 3.1, montada do mesmo catálogo (CT-40), conferida por um validador independente.
+
+**O que rejeitamos.** Uma ferramenta por operação de cadastro: a lista de ferramentas dobraria de tamanho. Mandar o conteúdo no aviso do canal: abriria a porta para instruções escondidas num formulário ou numa mensagem de cliente.
+
+**Por quê.** O agente lê as descrições de todas as ferramentas antes de trabalhar, e cada aviso que o acorda gasta cota (D-007).

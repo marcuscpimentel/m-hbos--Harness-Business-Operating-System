@@ -29,6 +29,8 @@ _ATRASO = ("FROM (SELECT * FROM parcela WHERE contrato_id IS NOT NULL AND paga =
 _TAREFA = ("FROM evento_historico h WHERE h.momento >= :ini AND h.momento < :fim AND +h.entidade = 'tarefa' AND h.acao IN ('criar', 'alterar') "
            "AND json_extract(h.depois, '$.estado') = '{e}'")
 _CLIENTE = "coalesce(c.empresa, c.instagram, c.nome_pessoa)"
+# o lado do pacote do entregável fica do lado do contrato (D-058)
+_PACOTE = "JOIN entregavel_pacote ep ON ep.entregavel_id = e.id AND ep.excluido_em IS NULL"
 
 INDICADORES = [
     ("leads_novos", "comercial", "Contatos externos cadastrados no mês", None,
@@ -58,12 +60,12 @@ INDICADORES = [
      "SELECT e.servico_id, sv.nome, count(*) " + _ENTREGUE.replace("FROM entregavel e", "FROM entregavel e JOIN servico sv ON sv.id = e.servico_id")
      + " AND substr(e.entregue_em, 1, 10) <= e.data_prevista GROUP BY e.servico_id"),
     ("extras", "produção", "Entregáveis extras (fora do pacote) entregues no mês", "contato",
-     "SELECT count(*) " + _ENTREGUE + " AND e.relacao_pacote = 'extra'",
-     f"SELECT e.dono_id, {_CLIENTE}, count(*) " + _ENTREGUE.replace("FROM entregavel e", "FROM entregavel e JOIN contato c ON c.id = e.dono_id")
-     + " AND e.relacao_pacote = 'extra' GROUP BY e.dono_id"),
+     "SELECT count(*) " + _ENTREGUE.replace("FROM entregavel e", "FROM entregavel e " + _PACOTE) + " AND ep.relacao_pacote = 'extra'",
+     f"SELECT e.dono_id, {_CLIENTE}, count(*) " + _ENTREGUE.replace("FROM entregavel e", "FROM entregavel e " + _PACOTE + " JOIN contato c ON c.id = e.dono_id")
+     + " AND ep.relacao_pacote = 'extra' GROUP BY e.dono_id"),
     ("tarefas_concluidas_voce", "produção", "Tarefas que você concluiu no mês", None, "SELECT count(*) " + _TAREFA.format(e="concluida"), None),
-    ("tarefas_concluidas_claude", "produção", "Tarefas que o Claude concluiu no mês", None, "SELECT count(*) " + _TAREFA.format(e="concluida_por_ia"), None),
-    ("falhas_claude", "produção", "Execuções do Claude que falharam no mês (a tarefa volta para a fila até esgotar as tentativas da IA e depois vai para você, D-054)", None,
+    ("tarefas_concluidas_agente", "produção", "Tarefas que o agente concluiu no mês", None, "SELECT count(*) " + _TAREFA.format(e="concluida_por_ia"), None),
+    ("falhas_agente", "produção", "Execuções do agente que falharam no mês (a tarefa volta para a fila até esgotar as tentativas da IA e depois vai para você, D-054)", None,
      "SELECT count(*) FROM execucao e JOIN ator a ON a.id = e.ator_id WHERE a.tipo = 'agente' AND e.resultado = 'falhou' "
      "AND e.inicio >= :ini AND e.inicio < :fim AND e.excluido_em IS NULL", None),
 ]

@@ -34,8 +34,9 @@ TIPOS = {
     "periodo": ("Período de rotina ou de pacote: AAAA-MM (mês), AAAA-Www (semana ISO) ou AAAA-MM-DD (dia)", "TEXT", "varchar(10)"),
     "enum": ("Lista fechada, definida no código (estados, tipos). Mudar a lista exige versão nova do sistema", "TEXT + CHECK", "text + CHECK"),
     "lista": ("Valor de uma lista aberta das Configurações (você edita). Validado pela aplicação", "TEXT", "text"),
+    "catalogo": ("Lista que cresce com o código (tipos de aviso, indicadores): o contrato confere, o banco não. Um valor novo não muda o banco (D-058)", "TEXT", "text"),
     "json": ("Documento JSON com esquema nomeado, validado pela aplicação (fase 2, contratos)", "TEXT (JSON)", "jsonb"),
-    "url": ("Endereço web (link do Drive, Figma, site…)", "TEXT", "text"),
+    "url": ("Endereço web (link de uma pasta, de um arquivo, de um site…)", "TEXT", "text"),
     "hash": ("Resumo SHA-256 de um segredo, em hexadecimal. O segredo nunca é guardado", "TEXT", "char(64)"),
     "entidade": ("Nome de uma tabela deste modelo (para registros que apontam para qualquer tabela)", "TEXT", "text"),
 }
@@ -67,15 +68,15 @@ ENUMS = {
     "TipoEvento": ("tarefa_pronta, ponto_aguardando_validacao, ponto_aprovado, proposta_aceita, pagamento_confirmado, "
                    "entregavel_ganhou_data, contrato_perto_do_fim, medicao_pronta_para_fechar, testes_esgotados, "
                    "processo_iniciado, processo_concluido, tarefa_falhou, registro_criado, registro_alterado",
-                   "Catálogo de eventos do sistema. Cresce com o código (fase 2, contratos). Os cinco últimos entraram em 20/12/2026 (D-049, D-054)"),
+                   "Catálogo de eventos do sistema. Cresce com o código, sem mudar o banco (D-058). Os cinco últimos entraram em 20/12/2026 (D-049, D-054)"),
     "TipoLigacao": ("termino_inicio, inicio_inicio, termino_termino, inicio_termino",
                     "Tipo de ligação entre dois processos, como no MS Project: B começa (ou termina) quando A termina (ou começa) (D-049)"),
-    "FerramentaIA": ("claude_code, codex", "A ferramenta de IA que o agente usou (D-051, D-052). Quem escolhe a ferramenta de cada tarefa está em aberto (Q-090)"),
     "OrigemAcao": ("ui, mcp, cron, evento, reuniao, canal, portal", "Por onde a mudança entrou (§11)"),
     "Indicador": ("leads_novos, propostas_enviadas, negociacoes_ganhas, negociacoes_perdidas, valor_ganho_centavos, "
                   "recebido_centavos, em_atraso_centavos, entregues, entregues_no_prazo, extras, "
-                  "tarefas_concluidas_voce, tarefas_concluidas_claude, falhas_claude",
-                  "Catálogo do fechamento mensal (D-046). Cada indicador é uma função do núcleo; a definição de cada um está em prototipo_validacao/indicadores.py"),
+                  "tarefas_concluidas_voce, tarefas_concluidas_agente, falhas_agente",
+                  "Catálogo do fechamento mensal (D-046). Cada indicador é uma conta registrada no código; um indicador novo não muda o banco (D-058). A definição de cada um está em prototipo_validacao/indicadores.py"),
+    "RecorteIndicador": ("total, funil, servico, contato", "Por onde um indicador é separado. Cresce com o código, sem mudar o banco (D-058)"),
 }
 LISTAS = {
     "etiquetas": "Etiquetas de contato (por exemplo, parceiro) — R-77",
@@ -83,12 +84,15 @@ LISTAS = {
     "redes": "Redes sociais das publicações (Instagram no MVP) — D-030",
     "origens_lead": "De onde veio o lead (indicação, Instagram…) — D-031",
     "modelos_ia": "Os modelos de IA que uma tarefa pode pedir (mudam com o tempo) — D-051",
+    "ferramentas_ia": "As ferramentas de IA que podem ser o agente (Claude Code, Codex…), cada uma com o seu conector; a escolhida é a ferramenta preferida — D-057, D-058",
+    "canais_aviso": "Os canais que recebem os avisos (Telegram, e-mail, WhatsApp, outro sistema por API), cada um ligado ou desligado — D-058",
 }
 
 # Esquemas JSON: o conteúdo é definido na fase 2 (contratos); aqui fica o que cada um guarda
 JSONS = {
     "Registro": "O registro inteiro, coluna por coluna (antes e depois no histórico)",
     "Diferenca": "Só as colunas que mudaram: {coluna: [antes, depois]}",
+    "CanaisAviso": "Os canais de aviso de uma regra, da lista canais_aviso; vazio = todos os ligados (D-058)",
     "DadosEvento": "O mínimo para quem ouve o evento (ids e datas), sem dados pessoais",
     "EscopoCredencial": "O que a credencial pode fazer (ferramentas, cliente, proposta)",
     "ValorConfiguracao": "O valor de uma configuração, no tipo declarado por ela",
@@ -155,7 +159,7 @@ def T(nome, conceitual, bloco, descricao, colunas, tipo="registro", regras=(), u
 
 TABELAS = [
     # ============================== Fundação ==============================
-    T("ator", "Ator", "Fundação", "Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente.", [
+    T("ator", "Ator", "Fundação", "Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente.", [
         "tipo: enum(pessoa, agente, sistema, cliente_externo) | Que tipo de ator é; agente = o agente de IA, Claude Code ou Codex (até a 1.65, claude; Q-091)",
         "nome: texto | Nome exibido",
         "email: texto? | E-mail (pessoa e cliente externo)",
@@ -190,8 +194,7 @@ TABELAS = [
         "antes: json(Registro)? | O registro antes (vazio na criação)",
         "depois: json(Registro)? | O registro depois (vazio na exclusão)",
         "diferenca: json(Diferenca)? | Só o que mudou",
-        "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança",
-        "reuniao_id: ref(reuniao)? | A reunião em que aconteceu",
+        "sugestao_id: ref(sugestao)? | A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião)",
         "execucao_id: ref(execucao)? | A execução de tarefa que a fez",
         "correlacao: texto? | Agrupa os eventos de uma mesma operação (um lote)",
     ], tipo="historico",
@@ -200,9 +203,9 @@ TABELAS = [
                 (["correlacao"], "todos os eventos de uma operação")]),
 
     T("evento_sistema", "Evento do sistema", "Fundação",
-      "Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".", [
+      "Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".", [
         "ordem: inteiro | Número crescente, sem buracos: o cursor de quem lê",
-        "tipo: enum(TipoEvento) | Que fato aconteceu",
+        "tipo: catalogo(TipoEvento) | Que fato aconteceu",
         "entidade: entidade <- coisa | Em que tabela",
         "entidade_id: id <- coisa_id | Em que registro",
         "dados: json(DadosEvento)? | O mínimo para quem ouve",
@@ -230,9 +233,9 @@ TABELAS = [
        unicos=[(["aplica_a", "chave"], None, "uma chave por cadastro")]),
 
     T("sugestao", "Sugestão", "Fundação",
-      "Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).", [
+      "Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).", [
         "autor_id: ref(ator) | Quem preparou",
-        "origem: enum(claude, reuniao, usuario) | De onde veio",
+        "origem: enum(agente, reuniao, usuario) | De onde veio (até a 1.72, claude)",
         "titulo: texto | Resumo",
         "estado: enum(pendente, aprovado, parcialmente_aprovado, rejeitado) = pendente | Situação (§6)",
         "decidida_em: data_hora? | Quando você decidiu",
@@ -255,7 +258,7 @@ TABELAS = [
         "nome: texto | Nome exibido",
         "tipo: enum(antes_do_prazo, antes_do_compromisso, horario_fixo, atraso, prazo_em_risco, evento, sem_atividade, pontos_em_aberto) | Como dispara. Lista semanal = horário fixo com dia; ponto aguardando = evento; follow-up = dias sem atividade; pontos em aberto = todos, nos horários da varredura, os vencidos primeiro (D-053)",
         "parametros: json(ParametrosLembrete) | Antecedência, horário, a que se aplica",
-        "canal: enum(telegram, email) = telegram | Por onde avisa",
+        "canais: json(CanaisAviso)? | Só estes canais; vazio = todos os canais ligados (D-058)",
         "ativa: booleano = true | Desligada, não avisa",
     ]),
 
@@ -263,8 +266,8 @@ TABELAS = [
         "regra_id: ref(regra_lembrete) | A regra que gerou",
         "entidade: entidade? <- coisa | Sobre que tabela; vazio em avisos gerais, como a agenda do dia",
         "entidade_id: id? <- coisa_id | Sobre que registro",
-        "canal: enum(telegram, email) | Por onde foi",
-        "chave_unica: texto | Regra + registro + ocasião: não repete",
+        "canal: lista(canais_aviso) | Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058)",
+        "chave_unica: texto | Regra + registro + ocasião + canal: não repete",
         "resumo: texto | O texto do aviso",
         "enviada_em: data_hora? | Quando saiu",
         "situacao_envio: enum(pendente, enviada, falhou) = pendente | Resultado do envio",
@@ -275,8 +278,8 @@ TABELAS = [
       "Um número estratégico de um mês fechado (D-046). Na data de fechamento, o sistema calcula os indicadores do mês anterior e grava aqui, "
       "uma linha por número; as análises de meses passados leem desta tabela. Pequena: dezenas de linhas por mês.", [
         "periodo: periodo | O mês (AAAA-MM)",
-        "indicador: enum(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
-        "recorte: enum(total, funil, servico, contato) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
+        "indicador: catalogo(Indicador) | Qual número. Os de dinheiro terminam em _centavos",
+        "recorte: catalogo(RecorteIndicador) = total | O número do mês inteiro, ou de um funil, de um serviço ou de um cliente",
         "recorte_id: id? | O funil, o serviço ou o cliente; vazio no total",
         "rotulo: texto? | Nome do recorte no dia do fechamento (ex.: Clínica Y), para a tabela se ler sozinha, inclusive numa ferramenta externa",
         "valor: inteiro | Quantidade, ou centavos nos indicadores de dinheiro",
@@ -294,7 +297,7 @@ TABELAS = [
         "tipo: enum(interno, externo) = externo | Interno é a empresa",
         "situacao: enum(lead, cliente, ex_cliente)? | Vazia no contato interno (A-11)",
         "nome_pessoa: texto? | Nome da pessoa",
-        "empresa: texto? | Nome da clínica ou empresa",
+        "empresa: texto? | Nome da empresa",
         "instagram: texto? | Perfil",
         "telefone: texto? | Telefone",
         "email: texto? | E-mail",
@@ -322,16 +325,15 @@ TABELAS = [
         "mensagem: texto_longo? | Mensagem principal",
         "tom_de_voz: texto_longo? | Tom de voz: fonte de dados dos processos",
         "identidade_visual_texto: texto_longo? | Identidade visual descrita em texto",
-        "identidade_visual_link: url? | Pasta da identidade no Drive",
+        "identidade_visual_link: url? | Pasta da identidade visual",
         "guia_de_marca_link: url? | Guia de marca",
     ], unicos=[(["contato_id", "nome"], None, "nomes de marca não se repetem no mesmo contato")]),
 
     # ============================== Comercial ==============================
-    T("servico", "Serviço", "Comercial", "O catálogo do que a empresa vende.", [
+    T("servico", "Serviço", "Biblioteca: os moldes", "O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058).", [
         "nome: texto | Nome",
         "descricao: texto_longo? | Descrição",
         "modelo_processo_id: ref(modelo_processo)? | Processo padrão do serviço",
-        "pagina_padrao_id: ref(modelo_pagina)? | Página padrão da proposta",
         "ativo: booleano = true | Fora do catálogo quando desativado",
     ], unicos=[(["nome"], None, "nomes únicos")]),
 
@@ -400,6 +402,8 @@ TABELAS = [
         "quantidade: decimal = 1 | Quantidade (informativa)",
         "valor: dinheiro | Valor total da linha",
         "periodicidade: enum(Periodicidade)? | Só informativa, por exemplo \"por mês\" (Q-078)",
+        "projeto_id: ref(projeto)? | O projeto que este item do contrato originou (A-1; até a 1.72, no projeto)",
+        "rotina_id: ref(rotina)? | A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina)",
     ], compoe=["proposta", "contrato"],
        regras=[("exatamente um entre proposta e contrato (A-8)", "(proposta_id IS NULL) <> (contrato_id IS NULL)")],
        indices=[(["proposta_id", "ordem"], "itens da proposta"), (["contrato_id", "ordem"], "itens do contrato")]),
@@ -525,17 +529,27 @@ TABELAS = [
         "periodo_destino: periodo? | Para onde vai, se passa adiante",
     ], compoe="medicao", regras=[("passa adiante diz para onde", "decisao <> 'passa' OR periodo_destino IS NOT NULL")]),
 
-    T("modelo_estrutura_pastas", "Modelo de estrutura de pastas", "Contratos e pagamentos", "A árvore padrão de pastas que o sistema cria no Drive.", [
+    T("entregavel_pacote", "Entregável do pacote", "Contratos e pagamentos",
+      "O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058).", [
+        "entregavel_id: ref(entregavel) | O entregável",
+        "item_comercial_id: ref(item_comercial) | O pacote ou a entrega única",
+        "periodo: periodo? | O período do pacote",
+        "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
+        "motivo_extra: lista(motivos_extra)? | Por que é extra",
+        "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe",
+    ], regras=[("extra tem motivo (R15)", "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL")],
+       unicos=[(["entregavel_id"], None, "um complemento por entregável")],
+       indices=[(["item_comercial_id", "periodo"], "o pacote no período (P08, P22)")]),
+
+    T("modelo_estrutura_pastas", "Modelo de estrutura de pastas", "Contratos e pagamentos", "A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058).", [
         "nome: texto | Nome",
         "arvore: json(ArvorePastas) | As pastas",
-        "quando_criar: enum(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)",
+        "quando_criar: catalogo(TipoEvento)? | O evento que cria as pastas (por exemplo, pagamento confirmado)",
     ], unicos=[(["nome"], None, "nomes únicos")]),
 
     # ============================== Projetos e entregáveis ==============================
     T("projeto", "Projeto", "Projetos e entregáveis", "Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem projeto (D-037).", [
         "contato_id: ref(contato) | O dono",
-        "contrato_id: ref(contrato)? | O contrato",
-        "item_comercial_id: ref(item_comercial)? | O item do contrato que o originou (A-1)",
         "servico_id: ref(servico)? | O serviço",
         "nome: texto | Nome",
         "descricao: texto_longo? | Descrição",
@@ -544,17 +558,19 @@ TABELAS = [
         "fim_previsto: data? | Fim previsto",
     ], indices=[(["contato_id", "estado"], "projetos de um cliente (P14)")]),
 
-    T("link", "Link", "Projetos e entregáveis", "Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.", [
+    T("link", "Link", "Projetos e entregáveis", "Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058).", [
         "contato_id: ref(contato)? | Ou do contato…",
         "projeto_id: ref(projeto)? | …ou do projeto",
-        "tipo: enum(pasta_drive, figma, documento, outro) | Que link",
+        "tipo: enum(pasta, design, documento, outro) | Que link (até a 1.72, pasta_drive e figma)",
         "titulo: texto | Título",
         "descricao: texto? | Descrição",
         "endereco: url | O link",
-        "id_drive: texto? | Id do arquivo ou pasta no Drive",
+        "id_externo: texto? | Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive)",
         "principal: booleano = false | O link principal do tipo",
-        "modelo_pastas_id: ref(modelo_estrutura_pastas)? | Se a pasta foi criada por um modelo",
-    ], regras=[("exatamente um entre contato e projeto (A-8)", "(contato_id IS NULL) <> (projeto_id IS NULL)")]),
+        "registro_origem_entidade: entidade? <- registro_origem | O registro que o criou: tabela (por exemplo, um modelo de pastas)",
+        "registro_origem_id: id? <- registro_origem | O registro que o criou",
+    ], regras=[("exatamente um entre contato e projeto (A-8)", "(contato_id IS NULL) <> (projeto_id IS NULL)"),
+               ("origem com tabela e registro juntos", "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)")]),
 
     T("nota", "Nota", "Projetos e entregáveis", "Anotação ou aprendizado, com um único dono.", [
         "contato_id: ref(contato)? | Dono: um contato…",
@@ -563,8 +579,10 @@ TABELAS = [
         "processo_id: ref(processo_aplicado)? | …ou um processo aplicado",
         "tipo: enum(anotacao, aprendizado) = anotacao | Aprendizado vira base de conhecimento",
         "texto: texto_longo | O conteúdo",
-        "reuniao_id: ref(reuniao)? | A reunião de onde saiu",
-    ], regras=[("exatamente um dono (A-8)",
+        "registro_origem_entidade: entidade? <- registro_origem | De onde saiu: tabela (por exemplo, uma reunião)",
+        "registro_origem_id: id? <- registro_origem | De onde saiu",
+    ], regras=[("origem com tabela e registro juntos", "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)"),
+               ("exatamente um dono (A-8)",
                 "(CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END)"
                 " + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1")]),
 
@@ -582,24 +600,16 @@ TABELAS = [
         "data_prevista: data? | Vazia e pronto = reserva",
         "entregue_em: data_hora? | Quando foi entregue",
         "valido_ate: data? | Opcional: depois disso, a reserva vence",
-        "item_comercial_id: ref(item_comercial)? | O pacote ou a entrega única",
-        "periodo: periodo? | O período do pacote",
-        "relacao_pacote: enum(do_pacote, extra)? | Conta no pacote ou é extra",
-        "motivo_extra: lista(motivos_extra)? | Por que é extra",
-        "ajuste_origem_id: ref(ajuste_medicao)? | Saldo passado adiante que o trouxe",
-        "ocorrencia_id: ref(ocorrencia)? | Criado pela rotina do pacote",
+        "ocorrencia_id: ref(ocorrencia)? | Criado por uma rotina",
         "processo_id: ref(processo_aplicado)? | O processo que o produz",
         "tarefa_id: ref(tarefa)? | A tarefa de que é saída",
         "ponto_id: ref(ponto_ancoragem)? | Onde é aprovado",
         "endereco: url? | Link do arquivo final",
         "visivel_ao_cliente: booleano = false | Aparece na Área do cliente",
-    ], regras=[("extra tem motivo (R15)", "relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL"),
-               ("relação com o pacote só com item", "relacao_pacote IS NULL OR item_comercial_id IS NOT NULL"),
-               ("entregue tem data", "situacao <> 'entregue' OR entregue_em IS NOT NULL")],
+    ], regras=[("entregue tem data", "situacao <> 'entregue' OR entregue_em IS NOT NULL")],
        indices=[(["dono_id", "data_prevista"], "tela única filtrada por dono e mês (P19)"),
                 (["dono_id", "entregue_em"], "o que foi entregue no mês, por dono (P19, etapa 3)"),
                 (["entregue_em"], "o que foi entregue no mês, de todos (indicadores, D-046)"),
-                (["item_comercial_id", "periodo"], "o pacote no período (P08, P22)"),
                 (["situacao", "data_prevista"], "reserva e entregáveis em aberto (P20, P21)"),
                 (["situacao"], "só os abertos: a visão geral não lê os entregues de todos os tempos (P21, etapa 3)",
                  "situacao IN ('previsto', 'em_producao', 'pronto')")],
@@ -610,7 +620,6 @@ TABELAS = [
         "nome: texto | Nome",
         "descricao: texto? | Descrição",
         "servico_padrao_id: ref(servico)? | Serviço mais comum",
-        "vai_para_rede: booleano = false | Ganha o complemento de publicação",
         "ativo: booleano = true | Desativado, sai das listas",
     ], unicos=[(["nome"], None, "nomes únicos")]),
 
@@ -631,7 +640,7 @@ TABELAS = [
         "criterios_qualidade: json(Criterios)? | Critérios",
         "duracao_padrao: inteiro? | Dias",
         "modo_padrao: enum(manual, ia) = manual | Modo ao aplicar (D-029)",
-        "apta_para_ia: booleano = false | Pode ir para a fila do Claude",
+        "apta_para_ia: booleano = false | Pode ir para a fila do agente",
         "usa_skills: booleano = true | Usa as Skills (D-032)",
         "efeitos: json(EfeitosTarefa)? | Mudanças ao concluir (D-024)",
         "contexto_padrao: enum(novo, continua) = novo | Sessão limpa ou continuação da tarefa anterior (D-051)",
@@ -647,6 +656,7 @@ TABELAS = [
         "descricao: texto_longo? | Descrição",
         "situacao: enum(ativo, arquivado) = ativo | Situação",
         "versao_atual: inteiro = 1 | A versão atual: a única usada ao aplicar (Q-088)",
+        "area_id: ref(area_interna)? | O setor a que o processo pertence (D-058)",
     ], unicos=[(["nome"], None, "nomes únicos")]),
 
     T("versao_modelo_processo", "Versão do Modelo de Processo", "Biblioteca: os moldes", "Uma versão do processo, guardada sem mudar: sequência, pontos, testes e padrões. Só a atual é aplicada; os processos aplicados ficam na versão com que nasceram (Q-088).", [
@@ -713,13 +723,13 @@ TABELAS = [
         "caminhos: json(CaminhosFonte) | Caminhos que sabe resolver",
     ], unicos=[(["chave"], None, "chaves únicas")]),
 
-    T("area_interna", "Área interna", "Biblioteca: os moldes", "Marketing, Comercial, Administrativo…", [
+    T("area_interna", "Área interna", "Biblioteca: os moldes", "Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058).", [
         "nome: texto | Nome",
         "ativa: booleano = true | Desativada, sai das listas",
     ], unicos=[(["nome"], None, "nomes únicos")]),
 
     T("gatilho_evento", "Gatilho por evento", "Biblioteca: os moldes", "A regra \"quando acontecer X, aplique o processo Y\" (D-024).", [
-        "tipo_evento: enum(TipoEvento) | O evento ouvido",
+        "tipo_evento: catalogo(TipoEvento) | O evento ouvido",
         "filtro: json(FiltroGatilho)? | Condições",
         "modelo_processo_id: ref(modelo_processo) | O processo aplicado",
         "preenchimento: json(PreenchimentoGatilho) | Dono, projeto, parâmetros e âncora",
@@ -782,8 +792,9 @@ TABELAS = [
         "processo_id: ref(processo_aplicado)? | O processo; vazio na avulsa",
         "dono_id: ref(contato)? | Na avulsa: o dono",
         "projeto_id: ref(projeto)? | Projeto",
-        "oportunidade_id: ref(oportunidade)? | Follow-up de uma negociação",
-        "area_id: ref(area_interna)? | Área (avulsa da empresa)",
+        "registro_origem_entidade: entidade? <- registro_origem | De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação)",
+        "registro_origem_id: id? <- registro_origem | De onde veio a avulsa",
+        "area_id: ref(area_interna)? | Setor (avulsa da empresa)",
         "versao_modelo_id: ref(versao_modelo_tarefa) | O molde",
         "apelido: texto? | No processo: t1, t2…",
         "posicao: inteiro? | No processo: a ordem",
@@ -797,7 +808,7 @@ TABELAS = [
         "entradas_resolvidas: json(ValoresEntradas)? | Entradas já resolvidas",
         "saidas: json(ValoresSaidas)? | Saídas",
         "entrada_faltando: json(EntradaFaltando)? | O que falta (aguardando_entrada)",
-        "reservada_por_id: ref(ator)? | Quem reservou (fila do Claude)",
+        "reservada_por_id: ref(ator)? | Quem reservou (fila do agente)",
         "reservada_ate: data_hora? | Até quando vale a reserva",
         "usa_skills: booleano = true | Usa as Skills (D-032)",
         "contexto: json(ContextoTarefa)? | O contexto efetivo; vazio = novo, sem tarefas incluídas (D-051)",
@@ -813,13 +824,14 @@ TABELAS = [
                ("dispensada tem motivo", "estado <> 'dispensada' OR motivo_dispensa IS NOT NULL"),
                ("aguardando entrada diz o que falta", "estado <> 'aguardando_entrada' OR entrada_faltando IS NOT NULL"),
                ("pelo menos uma tentativa", "tentativas_ia >= 1"),
-               ("tentativas usadas não negativas", "tentativas_ia_usadas >= 0")],
+               ("tentativas usadas não negativas", "tentativas_ia_usadas >= 0"),
+               ("origem com tabela e registro juntos", "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)")],
        unicos=[(["processo_id", "apelido"], "processo_id IS NOT NULL", "apelidos únicos no processo")],
-       indices=[(["estado", "modo", "prioridade", "prazo"], "a fila do Claude (P02)"),
+       indices=[(["estado", "modo", "prioridade", "prazo"], "a fila do agente (P02)"),
                 (["processo_id", "posicao"], "as tarefas de um processo, em ordem"),
                 (["estado", "prazo"], "o que tenho para hoje e o que está atrasado (P01, P10)"),
                 (["dono_id", "estado"], "tarefas avulsas de um dono")],
-       regras_nucleo=["Tarefa do Claude em andamento está sempre reservada (R14).",
+       regras_nucleo=["Tarefa do agente em andamento está sempre reservada (R14).",
                       "Na avulsa, o tipo de prazo vem do dono: cliente = rígido, empresa = flexível (A-9).",
                       "Falha da IA: soma 1 em tentativas_ia_usadas; enquanto for menor que tentativas_ia, a tarefa volta para a fila em modo IA; depois, segue em modo manual (D-054)."]),
 
@@ -855,7 +867,7 @@ TABELAS = [
         "comentario: texto_longo? | Comentário",
     ], compoe="ponto_ancoragem", regras=[("decidido diz quem e quando", "cumprido IS NULL OR (decidido_por_id IS NOT NULL AND decidido_em IS NOT NULL)")]),
 
-    T("execucao", "Execução", "Execução: os processos em uso", "Cada vez que alguém trabalha numa tarefa, você ou o Claude.", [
+    T("execucao", "Execução", "Execução: os processos em uso", "Cada vez que alguém trabalha numa tarefa, você ou o agente.", [
         "tarefa_id: ref(tarefa) | A tarefa",
         "ator_id: ref(ator) | Quem executou",
         "sessao_id: ref(sessao_agente)? | A sessão do agente",
@@ -864,7 +876,7 @@ TABELAS = [
         "resultado: enum(entregue, falhou, interrompida)? | Vazio enquanto em curso",
         "entradas_usadas: json(ValoresEntradas)? | Entradas usadas",
         "saidas: json(ValoresSaidas)? | Saídas",
-        "ferramenta: enum(FerramentaIA)? | Só quando foi o agente: a ferramenta de IA (D-051, D-052)",
+        "ferramenta: lista(ferramentas_ia)? | Só quando foi o agente: a ferramenta de IA (D-051, D-058)",
         "modelo: texto? | O modelo de IA usado, como a ferramenta informou (D-051)",
         "consumo: json(ConsumoExecucao)? | O que a ferramenta informou de uso; opcional (D-051)",
         "ferramenta_e_prompt: json(FerramentaPrompt)? | Ferramenta do passo e prompt usados",
@@ -872,7 +884,7 @@ TABELAS = [
     ], regras=[("terminada tem fim", "resultado IS NULL OR fim IS NOT NULL"),
                ("execução numa sessão do agente diz a ferramenta", "sessao_id IS NULL OR ferramenta IS NOT NULL"),
                ("falha tem motivo", "resultado IS NULL OR resultado <> 'falhou' OR motivo_falha IS NOT NULL")],
-       indices=[(["tarefa_id", "inicio"], "quem fez cada etapa (P11)"), (["resultado", "inicio"], "onde o Claude falhou (P15)")]),
+       indices=[(["tarefa_id", "inicio"], "quem fez cada etapa (P11)"), (["resultado", "inicio"], "onde o agente falhou (P15)")]),
 
     T("resultado_teste", "Resultado de teste", "Execução: os processos em uso", "Cada vez que um hook de um ponto roda (D-042).", [
         "ponto_id: ref(ponto_ancoragem) | O ponto",
@@ -887,8 +899,8 @@ TABELAS = [
 
     T("sessao_agente", "Sessão do agente", "Execução: os processos em uso", "Um período de trabalho do agente na fila (até a versão 1.64, sessao_claude).", [
         "ator_id: ref(ator) | O agente",
-        "ferramenta: enum(FerramentaIA) = claude_code | A ferramenta de IA da sessão (D-052)",
-        "acionada_por: enum(canal, telegram, botao, rotina) | O que acordou a sessão",
+        "ferramenta: lista(ferramentas_ia) | A ferramenta de IA da sessão (D-057, D-058)",
+        "acionada_por: enum(aviso, mensagem, botao, rotina) | O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058)",
         "inicio: data_hora | Início",
         "fim: data_hora? | Fim",
         "tarefas_feitas: inteiro = 0 | Quantas tarefas",
@@ -917,8 +929,7 @@ TABELAS = [
         "modelo_tarefa_id: ref(modelo_tarefa)? | …ou uma tarefa",
         "dono_id: ref(contato) | Dono",
         "projeto_id: ref(projeto)? | Projeto",
-        "area_id: ref(area_interna)? | Área (dono empresa)",
-        "pacote_id: ref(item_comercial)? | Cria os previstos do pacote no período (D-038)",
+        "area_id: ref(area_interna)? | Setor (dono empresa)",
         "parametros: json(ValoresParametros)? | Parâmetros",
         "recorrencia: json(RegraRecorrencia) | A regra",
         "inicio: data | Início",
@@ -952,10 +963,12 @@ TABELAS = [
         "projeto_id: ref(projeto)? | Projeto",
         "processo_id: ref(processo_aplicado)? | Processo",
         "tarefa_id: ref(tarefa)? | Tarefa",
-        "oportunidade_id: ref(oportunidade)? | Negociação",
-        "id_externo: texto? | Id no Google Agenda",
-    ], regras=[("fim depois do início", "fim IS NULL OR fim >= inicio")],
-       unicos=[(["id_externo"], "id_externo IS NOT NULL", "um evento do Google Agenda, um compromisso")],
+        "registro_origem_entidade: entidade? <- registro_origem | Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação)",
+        "registro_origem_id: id? <- registro_origem | Sobre o quê",
+        "id_externo: texto? | Id no calendário externo (hoje, o Google Agenda)",
+    ], regras=[("fim depois do início", "fim IS NULL OR fim >= inicio"),
+               ("origem com tabela e registro juntos", "(registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)")],
+       unicos=[(["id_externo"], "id_externo IS NOT NULL", "um evento do calendário externo, um compromisso")],
        indices=[(["inicio"], "agenda do dia (P01)")]),
 
     # ============================== Social media ==============================
@@ -994,7 +1007,7 @@ TABELAS = [
     ], unicos=[(["entregavel_id"], None, "um complemento por entregável (R16)")]),
 
     # ============================== Reuniões ==============================
-    T("reuniao", "Reunião", "Reuniões", "Uma conversa assistida com o Claude.", [
+    T("reuniao", "Reunião", "Reuniões", "Uma conversa assistida com o agente.", [
         "momento: data_hora | Quando aconteceu",
         "assunto: texto | Assunto",
         "estado: enum(aberta, encerrada) = aberta | Situação",
@@ -1045,12 +1058,12 @@ LIGACOES_SEM_TABELA = {
 # Consultas-chave: o que o sistema mais pergunta ao banco, e as perguntas do protótipo que as testam
 CONSULTAS_CHAVE = [
     ("Pendências do dia", "P01, P03, P10", ["tarefa(estado, prazo)", "ponto_ancoragem(estado, prazo_validacao)", "compromisso(inicio)"]),
-    ("Fila do Claude", "P02", ["tarefa(estado, modo, prioridade, prazo)"]),
+    ("Fila do agente", "P02", ["tarefa(estado, modo, prioridade, prazo)"]),
     ("Funil", "P04", ["oportunidade(funil_id, situacao, etapa_id)", "oportunidade(situacao, fechada_em)"]),
-    ("Pacote no período e fechamento", "P08, P22", ["entregavel(item_comercial_id, periodo)", "medicao(item_comercial_id, periodo)"]),
+    ("Pacote no período e fechamento", "P08, P22", ["entregavel_pacote(item_comercial_id, periodo)", "medicao(item_comercial_id, periodo)"]),
     ("Tela única de entregáveis e reserva", "P19, P20, P21", ["entregavel(dono_id, data_prevista)", "entregavel(dono_id, entregue_em)", "entregavel(situacao, data_prevista)", "entregavel(situacao) só os abertos"]),
     ("Linha do tempo e \"o que mudou desde\"", "P11, P12, P14", ["evento_historico(entidade, entidade_id, momento)", "evento_historico(momento)"]),
-    ("Canal do Claude", "P16", ["evento_sistema(ordem)"]),
+    ("Aviso ao agente", "P16", ["evento_sistema(ordem)"]),
     ("Backlog interno", "P13", ["processo_aplicado(ancora, estado, prioridade)"]),
     ("Sugestões pendentes", "P17", ["sugestao(estado, criado_em)"]),
     ("A receber e vencidas", "P23, P24", ["parcela(paga, prazo) só do contrato", "parcela(paga, paga_em) só do contrato"]),

@@ -19,7 +19,8 @@ python3 rodar_no_d1.py                                   # 6. perguntas e regras
 python3 ../modelo_logico/verificar_indices.py            #    (refaz a conferência de índices do modelo lógico, §7)
 python3 ../modelo_logico/gerar_modelo_logico.py
 python3 ../contratos/gerar_entidades.py                  #    contratos das entidades (fase 2) e o protótipo contra eles
-( cd ../contratos && npx tsc --noEmit && node --no-warnings validar_prototipo.ts && node --no-warnings gerar_doc_formatos.ts )
+( cd ../contratos && npx tsc --noEmit && node --no-warnings validar_prototipo.ts && node --no-warnings gerar_doc_formatos.ts \
+  && node --no-warnings gerar_portas.ts && node --no-warnings gerar_pagina_revisao.ts )   #    as portas (API, MCP, canal) e a página de revisão da fase 2
 python3 testar_mudanca.py                                # 7. uma mudança que recria tabela, com dados
 python3 volume.py 36 10                                  # 8. três anos de histórico, no D1 local
 python3 medir.py                                         # 9. linhas lidas e escritas, e o dia de uso

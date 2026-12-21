@@ -3,11 +3,11 @@
 
 import * as z from "zod";
 import {
-  Booleano, Data, DataHora, Decimal, DecisaoAjuste, Dinheiro, Entidade, FerramentaIA, Hash, Id, Indicador, Inteiro, Lista, OrigemAcao, Percentual, Periodicidade, Periodo, Ref, Texto, TextoLongo, TipoEvento, TipoLigacao, Url,
+  Booleano, Data, DataHora, Decimal, DecisaoAjuste, Dinheiro, Entidade, Hash, Id, Indicador, Inteiro, Lista, OrigemAcao, Percentual, Periodicidade, Periodo, RecorteIndicador, Ref, Texto, TextoLongo, TipoEvento, TipoLigacao, Url,
 } from "./tipos.ts";
 import * as Json from "./json.ts";
 
-/** Ator (registro): Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente. */
+/** Ator (registro): Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente. */
 export const Ator = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   tipo: z.enum(["pessoa", "agente", "sistema", "cliente_externo"]).describe("Que tipo de ator é; agente = o agente de IA, Claude Code ou Codex (até a 1.65, claude; Q-091)"),
@@ -21,7 +21,7 @@ export const Ator = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Quem faz alguma coisa no sistema: você, o Claude, o próprio sistema ou um cliente na Área do cliente.");
+}).describe("Quem faz alguma coisa no sistema: você, o agente, o próprio sistema ou um cliente na Área do cliente.");
 export type Ator = z.infer<typeof Ator>;
 
 /** Credencial de acesso (registro): Cada chave que dá acesso à API: token do MCP, do canal, login do cliente, link de proposta. */
@@ -57,14 +57,13 @@ export const EventoHistorico = z.object({
   antes: Json.Registro.nullable().describe("O registro antes (vazio na criação)"),
   depois: Json.Registro.nullable().describe("O registro depois (vazio na exclusão)"),
   diferenca: Json.Diferenca.nullable().describe("Só o que mudou"),
-  sugestao_id: Ref.nullable().describe("A sugestão que originou a mudança"),
-  reuniao_id: Ref.nullable().describe("A reunião em que aconteceu"),
+  sugestao_id: Ref.nullable().describe("A sugestão que originou a mudança (numa reunião, a da ata; até a 1.72 havia também a reunião)"),
   execucao_id: Ref.nullable().describe("A execução de tarefa que a fez"),
   correlacao: Texto.nullable().describe("Agrupa os eventos de uma mesma operação (um lote)"),
 }).describe("O registro de cada mudança, em todas as tabelas: quem, quando, por onde, antes e depois (§11). Gravado junto com a mudança, no mesmo lote.");
 export type EventoHistorico = z.infer<typeof EventoHistorico>;
 
-/** Evento do sistema (inclusao): Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X". */
+/** Evento do sistema (inclusao): Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê "a partir do nº X". */
 export const EventoSistema = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   ordem: Inteiro.describe("Número crescente, sem buracos: o cursor de quem lê"),
@@ -74,7 +73,7 @@ export const EventoSistema = z.object({
   dados: Json.DadosEvento.nullable().describe("O mínimo para quem ouve"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
-}).describe("Um fato de negócio que outras partes precisam ouvir (canal do Claude, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".");
+}).describe("Um fato de negócio que outras partes precisam ouvir (o agente, gatilhos, lembretes). Numerados em ordem: o canal lê \"a partir do nº X\".");
 export type EventoSistema = z.infer<typeof EventoSistema>;
 
 /** Configuração (registro): Cada opção configurável, com valor padrão. As mudanças ficam no histórico (D-025). */
@@ -113,11 +112,11 @@ export const DefinicaoCampoPersonalizado = z.object({
 }).describe("Um campo extra criado por você, sem mudar o banco (BM-05).");
 export type DefinicaoCampoPersonalizado = z.infer<typeof DefinicaoCampoPersonalizado>;
 
-/** Sugestão (registro): Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14). */
+/** Sugestão (registro): Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14). */
 export const Sugestao = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   autor_id: Ref.describe("Quem preparou"),
-  origem: z.enum(["claude", "reuniao", "usuario"]).describe("De onde veio"),
+  origem: z.enum(["agente", "reuniao", "usuario"]).describe("De onde veio (até a 1.72, claude)"),
   titulo: Texto.describe("Resumo"),
   estado: z.enum(["pendente", "aprovado", "parcialmente_aprovado", "rejeitado"]).describe("Situação (§6)"),
   decidida_em: DataHora.nullable().describe("Quando você decidiu"),
@@ -127,7 +126,7 @@ export const Sugestao = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do Claude, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).");
+}).describe("Um conjunto de mudanças que espera a sua aprovação, item a item. Vem do agente, de uma reunião ou de você, inclusive como JSON preparado por um LLM (P14).");
 export type Sugestao = z.infer<typeof Sugestao>;
 
 /** Item da sugestão (registro): Uma mudança dentro da sugestão: uma operação do mesmo catálogo da API e do MCP. */
@@ -155,7 +154,7 @@ export const RegraLembrete = z.object({
   nome: Texto.describe("Nome exibido"),
   tipo: z.enum(["antes_do_prazo", "antes_do_compromisso", "horario_fixo", "atraso", "prazo_em_risco", "evento", "sem_atividade", "pontos_em_aberto"]).describe("Como dispara. Lista semanal = horário fixo com dia; ponto aguardando = evento; follow-up = dias sem atividade; pontos em aberto = todos, nos horários da varredura, os vencidos primeiro (D-053)"),
   parametros: Json.ParametrosLembrete.describe("Antecedência, horário, a que se aplica"),
-  canal: z.enum(["telegram", "email"]).describe("Por onde avisa"),
+  canais: Json.CanaisAviso.nullable().describe("Só estes canais; vazio = todos os canais ligados (D-058)"),
   ativa: Booleano.describe("Desligada, não avisa"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
@@ -172,8 +171,8 @@ export const Notificacao = z.object({
   regra_id: Ref.describe("A regra que gerou"),
   entidade: Entidade.nullable().describe("Sobre que tabela; vazio em avisos gerais, como a agenda do dia"),
   entidade_id: Id.nullable().describe("Sobre que registro"),
-  canal: z.enum(["telegram", "email"]).describe("Por onde foi"),
-  chave_unica: Texto.describe("Regra + registro + ocasião: não repete"),
+  canal: Lista.describe("Por onde foi: o aviso sai uma vez e cada canal ligado recebe a sua cópia (D-058)"),
+  chave_unica: Texto.describe("Regra + registro + ocasião + canal: não repete"),
   resumo: Texto.describe("O texto do aviso"),
   enviada_em: DataHora.nullable().describe("Quando saiu"),
   situacao_envio: z.enum(["pendente", "enviada", "falhou"]).describe("Resultado do envio"),
@@ -191,7 +190,7 @@ export const IndicadorMensal = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   periodo: Periodo.describe("O mês (AAAA-MM)"),
   indicador: Indicador.describe("Qual número. Os de dinheiro terminam em _centavos"),
-  recorte: z.enum(["total", "funil", "servico", "contato"]).describe("O número do mês inteiro, ou de um funil, de um serviço ou de um cliente"),
+  recorte: RecorteIndicador.describe("O número do mês inteiro, ou de um funil, de um serviço ou de um cliente"),
   recorte_id: Id.nullable().describe("O funil, o serviço ou o cliente; vazio no total"),
   rotulo: Texto.nullable().describe("Nome do recorte no dia do fechamento (ex.: Clínica Y), para a tabela se ler sozinha, inclusive numa ferramenta externa"),
   valor: Inteiro.describe("Quantidade, ou centavos nos indicadores de dinheiro"),
@@ -210,7 +209,7 @@ export const Contato = z.object({
   tipo: z.enum(["interno", "externo"]).describe("Interno é a empresa"),
   situacao: z.enum(["lead", "cliente", "ex_cliente"]).nullable().describe("Vazia no contato interno (A-11)"),
   nome_pessoa: Texto.nullable().describe("Nome da pessoa"),
-  empresa: Texto.nullable().describe("Nome da clínica ou empresa"),
+  empresa: Texto.nullable().describe("Nome da empresa"),
   instagram: Texto.nullable().describe("Perfil"),
   telefone: Texto.nullable().describe("Telefone"),
   email: Texto.nullable().describe("E-mail"),
@@ -243,7 +242,7 @@ export const Marca = z.object({
   mensagem: TextoLongo.nullable().describe("Mensagem principal"),
   tom_de_voz: TextoLongo.nullable().describe("Tom de voz: fonte de dados dos processos"),
   identidade_visual_texto: TextoLongo.nullable().describe("Identidade visual descrita em texto"),
-  identidade_visual_link: Url.nullable().describe("Pasta da identidade no Drive"),
+  identidade_visual_link: Url.nullable().describe("Pasta da identidade visual"),
   guia_de_marca_link: Url.nullable().describe("Guia de marca"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
@@ -254,13 +253,12 @@ export const Marca = z.object({
 }).describe("A identidade de um contato: o que quer passar e como aparece. A empresa tem a sua.");
 export type Marca = z.infer<typeof Marca>;
 
-/** Serviço (registro): O catálogo do que a empresa vende. */
+/** Serviço (registro): O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058). */
 export const Servico = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   nome: Texto.describe("Nome"),
   descricao: TextoLongo.nullable().describe("Descrição"),
   modelo_processo_id: Ref.nullable().describe("Processo padrão do serviço"),
-  pagina_padrao_id: Ref.nullable().describe("Página padrão da proposta"),
   ativo: Booleano.describe("Fora do catálogo quando desativado"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
@@ -268,7 +266,7 @@ export const Servico = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("O catálogo do que a empresa vende.");
+}).describe("O catálogo do que a empresa faz. A página da proposta de cada serviço fica no modelo de página (D-058).");
 export type Servico = z.infer<typeof Servico>;
 
 /** Funil (registro): Um quadro de negociações (Vendas, Parcerias). */
@@ -363,6 +361,8 @@ export const ItemComercial = z.object({
   quantidade: Decimal.describe("Quantidade (informativa)"),
   valor: Dinheiro.describe("Valor total da linha"),
   periodicidade: Periodicidade.nullable().describe("Só informativa, por exemplo \"por mês\" (Q-078)"),
+  projeto_id: Ref.nullable().describe("O projeto que este item do contrato originou (A-1; até a 1.72, no projeto)"),
+  rotina_id: Ref.nullable().describe("A rotina que cria os previstos do pacote no período (D-038; até a 1.72, na rotina)"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
   alterado_em: DataHora.nullable().describe("Última alteração"),
@@ -555,7 +555,25 @@ export const AjusteMedicao = z.object({
 }).describe("Cada decisão sua no fechamento sobre uma diferença.");
 export type AjusteMedicao = z.infer<typeof AjusteMedicao>;
 
-/** Modelo de estrutura de pastas (registro): A árvore padrão de pastas que o sistema cria no Drive. */
+/** Entregável do pacote (registro): O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058). */
+export const EntregavelPacote = z.object({
+  id: Id.describe("Identificador (UUIDv7)"),
+  entregavel_id: Ref.describe("O entregável"),
+  item_comercial_id: Ref.describe("O pacote ou a entrega única"),
+  periodo: Periodo.nullable().describe("O período do pacote"),
+  relacao_pacote: z.enum(["do_pacote", "extra"]).nullable().describe("Conta no pacote ou é extra"),
+  motivo_extra: Lista.nullable().describe("Por que é extra"),
+  ajuste_origem_id: Ref.nullable().describe("Saldo passado adiante que o trouxe"),
+  criado_em: DataHora.describe("Quando foi criado"),
+  criado_por_id: Ref.describe("Quem criou"),
+  alterado_em: DataHora.nullable().describe("Última alteração"),
+  alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
+  excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
+  versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
+}).describe("O complemento de contrato de um entregável: o pacote, o período e se conta ou é extra. O entregável não sabe que ele existe, como na publicação (D-038, D-058).");
+export type EntregavelPacote = z.infer<typeof EntregavelPacote>;
+
+/** Modelo de estrutura de pastas (registro): A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058). */
 export const ModeloEstruturaPastas = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   nome: Texto.describe("Nome"),
@@ -567,15 +585,13 @@ export const ModeloEstruturaPastas = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("A árvore padrão de pastas que o sistema cria no Drive.");
+}).describe("A árvore padrão de pastas que o sistema cria no serviço de arquivos ligado (hoje, o Google Drive, D-058).");
 export type ModeloEstruturaPastas = z.infer<typeof ModeloEstruturaPastas>;
 
 /** Projeto (registro): Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem projeto (D-037). */
 export const Projeto = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   contato_id: Ref.describe("O dono"),
-  contrato_id: Ref.nullable().describe("O contrato"),
-  item_comercial_id: Ref.nullable().describe("O item do contrato que o originou (A-1)"),
   servico_id: Ref.nullable().describe("O serviço"),
   nome: Texto.describe("Nome"),
   descricao: TextoLongo.nullable().describe("Descrição"),
@@ -591,25 +607,26 @@ export const Projeto = z.object({
 }).describe("Um trabalho para um cliente. É opcional: todo trabalho tem dono, com ou sem projeto (D-037).");
 export type Projeto = z.infer<typeof Projeto>;
 
-/** Link (registro): Pasta do Drive, Figma, documento e outros links, do contato ou do projeto. */
+/** Link (registro): Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058). */
 export const Link = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   contato_id: Ref.nullable().describe("Ou do contato…"),
   projeto_id: Ref.nullable().describe("…ou do projeto"),
-  tipo: z.enum(["pasta_drive", "figma", "documento", "outro"]).describe("Que link"),
+  tipo: z.enum(["pasta", "design", "documento", "outro"]).describe("Que link (até a 1.72, pasta_drive e figma)"),
   titulo: Texto.describe("Título"),
   descricao: Texto.nullable().describe("Descrição"),
   endereco: Url.describe("O link"),
-  id_drive: Texto.nullable().describe("Id do arquivo ou pasta no Drive"),
+  id_externo: Texto.nullable().describe("Id do arquivo ou da pasta no serviço de arquivos (até a 1.72, id_drive)"),
   principal: Booleano.describe("O link principal do tipo"),
-  modelo_pastas_id: Ref.nullable().describe("Se a pasta foi criada por um modelo"),
+  registro_origem_entidade: Entidade.nullable().describe("O registro que o criou: tabela (por exemplo, um modelo de pastas)"),
+  registro_origem_id: Id.nullable().describe("O registro que o criou"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
   alterado_em: DataHora.nullable().describe("Última alteração"),
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Pasta do Drive, Figma, documento e outros links, do contato ou do projeto.");
+}).describe("Pasta, arquivo de design, documento e outros links, do contato ou do projeto. O serviço de arquivos (hoje, o Google Drive) fica só no conector (D-058).");
 export type Link = z.infer<typeof Link>;
 
 /** Nota (registro): Anotação ou aprendizado, com um único dono. */
@@ -621,7 +638,8 @@ export const Nota = z.object({
   processo_id: Ref.nullable().describe("…ou um processo aplicado"),
   tipo: z.enum(["anotacao", "aprendizado"]).describe("Aprendizado vira base de conhecimento"),
   texto: TextoLongo.describe("O conteúdo"),
-  reuniao_id: Ref.nullable().describe("A reunião de onde saiu"),
+  registro_origem_entidade: Entidade.nullable().describe("De onde saiu: tabela (por exemplo, uma reunião)"),
+  registro_origem_id: Id.nullable().describe("De onde saiu"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
   alterado_em: DataHora.nullable().describe("Última alteração"),
@@ -646,12 +664,7 @@ export const Entregavel = z.object({
   data_prevista: Data.nullable().describe("Vazia e pronto = reserva"),
   entregue_em: DataHora.nullable().describe("Quando foi entregue"),
   valido_ate: Data.nullable().describe("Opcional: depois disso, a reserva vence"),
-  item_comercial_id: Ref.nullable().describe("O pacote ou a entrega única"),
-  periodo: Periodo.nullable().describe("O período do pacote"),
-  relacao_pacote: z.enum(["do_pacote", "extra"]).nullable().describe("Conta no pacote ou é extra"),
-  motivo_extra: Lista.nullable().describe("Por que é extra"),
-  ajuste_origem_id: Ref.nullable().describe("Saldo passado adiante que o trouxe"),
-  ocorrencia_id: Ref.nullable().describe("Criado pela rotina do pacote"),
+  ocorrencia_id: Ref.nullable().describe("Criado por uma rotina"),
   processo_id: Ref.nullable().describe("O processo que o produz"),
   tarefa_id: Ref.nullable().describe("A tarefa de que é saída"),
   ponto_id: Ref.nullable().describe("Onde é aprovado"),
@@ -672,7 +685,6 @@ export const TipoEntregavel = z.object({
   nome: Texto.describe("Nome"),
   descricao: Texto.nullable().describe("Descrição"),
   servico_padrao_id: Ref.nullable().describe("Serviço mais comum"),
-  vai_para_rede: Booleano.describe("Ganha o complemento de publicação"),
   ativo: Booleano.describe("Desativado, sai das listas"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
@@ -710,7 +722,7 @@ export const VersaoModeloTarefa = z.object({
   criterios_qualidade: Json.Criterios.nullable().describe("Critérios"),
   duracao_padrao: Inteiro.nullable().describe("Dias"),
   modo_padrao: z.enum(["manual", "ia"]).describe("Modo ao aplicar (D-029)"),
-  apta_para_ia: Booleano.describe("Pode ir para a fila do Claude"),
+  apta_para_ia: Booleano.describe("Pode ir para a fila do agente"),
   usa_skills: Booleano.describe("Usa as Skills (D-032)"),
   efeitos: Json.EfeitosTarefa.nullable().describe("Mudanças ao concluir (D-024)"),
   contexto_padrao: z.enum(["novo", "continua"]).describe("Sessão limpa ou continuação da tarefa anterior (D-051)"),
@@ -730,6 +742,7 @@ export const ModeloProcesso = z.object({
   descricao: TextoLongo.nullable().describe("Descrição"),
   situacao: z.enum(["ativo", "arquivado"]).describe("Situação"),
   versao_atual: Inteiro.describe("A versão atual: a única usada ao aplicar (Q-088)"),
+  area_id: Ref.nullable().describe("O setor a que o processo pertence (D-058)"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
   alterado_em: DataHora.nullable().describe("Última alteração"),
@@ -836,7 +849,7 @@ export const FonteDados = z.object({
 }).describe("O catálogo do que os processos referenciam com {{fonte.caminho}}.");
 export type FonteDados = z.infer<typeof FonteDados>;
 
-/** Área interna (registro): Marketing, Comercial, Administrativo… */
+/** Área interna (registro): Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058). */
 export const AreaInterna = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   nome: Texto.describe("Nome"),
@@ -847,7 +860,7 @@ export const AreaInterna = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Marketing, Comercial, Administrativo…");
+}).describe("Os setores da empresa, que ela mesma cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing). Cada setor carrega o seu conjunto de processos, internos e de clientes (D-058).");
 export type AreaInterna = z.infer<typeof AreaInterna>;
 
 /** Gatilho por evento (registro): A regra "quando acontecer X, aplique o processo Y" (D-024). */
@@ -924,8 +937,9 @@ export const Tarefa = z.object({
   processo_id: Ref.nullable().describe("O processo; vazio na avulsa"),
   dono_id: Ref.nullable().describe("Na avulsa: o dono"),
   projeto_id: Ref.nullable().describe("Projeto"),
-  oportunidade_id: Ref.nullable().describe("Follow-up de uma negociação"),
-  area_id: Ref.nullable().describe("Área (avulsa da empresa)"),
+  registro_origem_entidade: Entidade.nullable().describe("De onde veio a avulsa: tabela (por exemplo, o follow-up de uma negociação)"),
+  registro_origem_id: Id.nullable().describe("De onde veio a avulsa"),
+  area_id: Ref.nullable().describe("Setor (avulsa da empresa)"),
   versao_modelo_id: Ref.describe("O molde"),
   apelido: Texto.nullable().describe("No processo: t1, t2…"),
   posicao: Inteiro.nullable().describe("No processo: a ordem"),
@@ -939,7 +953,7 @@ export const Tarefa = z.object({
   entradas_resolvidas: Json.ValoresEntradas.nullable().describe("Entradas já resolvidas"),
   saidas: Json.ValoresSaidas.nullable().describe("Saídas"),
   entrada_faltando: Json.EntradaFaltando.nullable().describe("O que falta (aguardando_entrada)"),
-  reservada_por_id: Ref.nullable().describe("Quem reservou (fila do Claude)"),
+  reservada_por_id: Ref.nullable().describe("Quem reservou (fila do agente)"),
   reservada_ate: DataHora.nullable().describe("Até quando vale a reserva"),
   usa_skills: Booleano.describe("Usa as Skills (D-032)"),
   contexto: Json.ContextoTarefa.nullable().describe("O contexto efetivo; vazio = novo, sem tarefas incluídas (D-051)"),
@@ -1003,7 +1017,7 @@ export const ItemValidacao = z.object({
 }).describe("Cada conferência dentro do ponto.");
 export type ItemValidacao = z.infer<typeof ItemValidacao>;
 
-/** Execução (registro): Cada vez que alguém trabalha numa tarefa, você ou o Claude. */
+/** Execução (registro): Cada vez que alguém trabalha numa tarefa, você ou o agente. */
 export const Execucao = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   tarefa_id: Ref.describe("A tarefa"),
@@ -1014,7 +1028,7 @@ export const Execucao = z.object({
   resultado: z.enum(["entregue", "falhou", "interrompida"]).nullable().describe("Vazio enquanto em curso"),
   entradas_usadas: Json.ValoresEntradas.nullable().describe("Entradas usadas"),
   saidas: Json.ValoresSaidas.nullable().describe("Saídas"),
-  ferramenta: FerramentaIA.nullable().describe("Só quando foi o agente: a ferramenta de IA (D-051, D-052)"),
+  ferramenta: Lista.nullable().describe("Só quando foi o agente: a ferramenta de IA (D-051, D-058)"),
   modelo: Texto.nullable().describe("O modelo de IA usado, como a ferramenta informou (D-051)"),
   consumo: Json.ConsumoExecucao.nullable().describe("O que a ferramenta informou de uso; opcional (D-051)"),
   ferramenta_e_prompt: Json.FerramentaPrompt.nullable().describe("Ferramenta do passo e prompt usados"),
@@ -1025,7 +1039,7 @@ export const Execucao = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Cada vez que alguém trabalha numa tarefa, você ou o Claude.");
+}).describe("Cada vez que alguém trabalha numa tarefa, você ou o agente.");
 export type Execucao = z.infer<typeof Execucao>;
 
 /** Resultado de teste (inclusao): Cada vez que um hook de um ponto roda (D-042). */
@@ -1046,8 +1060,8 @@ export type ResultadoTeste = z.infer<typeof ResultadoTeste>;
 export const SessaoAgente = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   ator_id: Ref.describe("O agente"),
-  ferramenta: FerramentaIA.describe("A ferramenta de IA da sessão (D-052)"),
-  acionada_por: z.enum(["canal", "telegram", "botao", "rotina"]).describe("O que acordou a sessão"),
+  ferramenta: Lista.describe("A ferramenta de IA da sessão (D-057, D-058)"),
+  acionada_por: z.enum(["aviso", "mensagem", "botao", "rotina"]).describe("O que acordou a sessão: um aviso do sistema, uma mensagem sua pelo celular, um botão da tela ou uma rotina no horário. Sempre o agente da ferramenta preferida (D-057, D-058)"),
   inicio: DataHora.describe("Início"),
   fim: DataHora.nullable().describe("Fim"),
   tarefas_feitas: Inteiro.describe("Quantas tarefas"),
@@ -1086,8 +1100,7 @@ export const Rotina = z.object({
   modelo_tarefa_id: Ref.nullable().describe("…ou uma tarefa"),
   dono_id: Ref.describe("Dono"),
   projeto_id: Ref.nullable().describe("Projeto"),
-  area_id: Ref.nullable().describe("Área (dono empresa)"),
-  pacote_id: Ref.nullable().describe("Cria os previstos do pacote no período (D-038)"),
+  area_id: Ref.nullable().describe("Setor (dono empresa)"),
   parametros: Json.ValoresParametros.nullable().describe("Parâmetros"),
   recorrencia: Json.RegraRecorrencia.describe("A regra"),
   inicio: Data.describe("Início"),
@@ -1135,8 +1148,9 @@ export const Compromisso = z.object({
   projeto_id: Ref.nullable().describe("Projeto"),
   processo_id: Ref.nullable().describe("Processo"),
   tarefa_id: Ref.nullable().describe("Tarefa"),
-  oportunidade_id: Ref.nullable().describe("Negociação"),
-  id_externo: Texto.nullable().describe("Id no Google Agenda"),
+  registro_origem_entidade: Entidade.nullable().describe("Sobre o quê, quando não é contato, projeto, processo ou tarefa: tabela (por exemplo, uma negociação)"),
+  registro_origem_id: Id.nullable().describe("Sobre o quê"),
+  id_externo: Texto.nullable().describe("Id no calendário externo (hoje, o Google Agenda)"),
   criado_em: DataHora.describe("Quando foi criado"),
   criado_por_id: Ref.describe("Quem criou"),
   alterado_em: DataHora.nullable().describe("Última alteração"),
@@ -1215,7 +1229,7 @@ export const Publicacao = z.object({
 }).describe("O complemento de rede social de um entregável (D-038).");
 export type Publicacao = z.infer<typeof Publicacao>;
 
-/** Reunião (registro): Uma conversa assistida com o Claude. */
+/** Reunião (registro): Uma conversa assistida com o agente. */
 export const Reuniao = z.object({
   id: Id.describe("Identificador (UUIDv7)"),
   momento: DataHora.describe("Quando aconteceu"),
@@ -1231,7 +1245,7 @@ export const Reuniao = z.object({
   alterado_por_id: Ref.nullable().describe("Quem alterou por último"),
   excluido_em: DataHora.nullable().describe("Exclusão lógica: preenchido, o registro some das telas e das consultas"),
   versao_registro: Inteiro.describe("Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06)"),
-}).describe("Uma conversa assistida com o Claude.");
+}).describe("Uma conversa assistida com o agente.");
 export type Reuniao = z.infer<typeof Reuniao>;
 
 /** Decisão (registro): Uma decisão de negócio. */
@@ -1320,6 +1334,7 @@ export const TABELAS = {
   medicao: Medicao,
   medicao_entregavel: MedicaoEntregavel,
   ajuste_medicao: AjusteMedicao,
+  entregavel_pacote: EntregavelPacote,
   modelo_estrutura_pastas: ModeloEstruturaPastas,
   projeto: Projeto,
   link: Link,
@@ -1360,3 +1375,338 @@ export const TABELAS = {
   pergunta_aberta: PerguntaAberta,
   comentario: Comentario,
 } as const;
+
+/** O que as operações de cadastro precisam de cada tabela (CONTRATOS.md §7): o tipo, as colunas com valor padrão (opcionais ao
+ * criar), as tabelas que ela compõe (sai junto na exclusão, L-08), para onde cada coluna aponta e as regras "exatamente um" (A-8). */
+export const META: Record<string, { tipo: string; padrao: readonly string[]; compoe: readonly string[]; refs: Readonly<Record<string, string>>;
+  exatamente_um: readonly (readonly [string, readonly string[]])[] }> = {
+  ator: { tipo: "registro", padrao: ["ativo"], compoe: [], refs: {"contato_id": "contato"}, exatamente_um: [] },
+  credencial_acesso: { tipo: "registro", padrao: [], compoe: [], refs: {"ator_id": "ator"}, exatamente_um: [] },
+  evento_historico: { tipo: "historico", padrao: [], compoe: [], refs: {"ator_id": "ator", "sugestao_id": "sugestao", "execucao_id": "execucao"}, exatamente_um: [] },
+  evento_sistema: { tipo: "inclusao", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  configuracao: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  definicao_campo_personalizado: { tipo: "registro", padrao: ["ordem", "obrigatorio"], compoe: [], refs: {}, exatamente_um: [] },
+  sugestao: { tipo: "registro", padrao: ["estado"], compoe: [], refs: {"autor_id": "ator"}, exatamente_um: [] },
+  item_sugestao: { tipo: "registro", padrao: ["estado"], compoe: ["sugestao"], refs: {"sugestao_id": "sugestao"}, exatamente_um: [] },
+  regra_lembrete: { tipo: "registro", padrao: ["ativa"], compoe: [], refs: {}, exatamente_um: [] },
+  notificacao: { tipo: "registro", padrao: ["situacao_envio"], compoe: [], refs: {"regra_id": "regra_lembrete"}, exatamente_um: [] },
+  indicador_mensal: { tipo: "registro", padrao: ["recorte"], compoe: [], refs: {}, exatamente_um: [] },
+  contato: { tipo: "registro", padrao: ["tipo", "campos_extra"], compoe: [], refs: {}, exatamente_um: [] },
+  contato_etiqueta: { tipo: "ligacao", padrao: [], compoe: ["contato"], refs: {"contato_id": "contato"}, exatamente_um: [] },
+  marca: { tipo: "registro", padrao: [], compoe: [], refs: {"contato_id": "contato"}, exatamente_um: [] },
+  servico: { tipo: "registro", padrao: ["ativo"], compoe: [], refs: {"modelo_processo_id": "modelo_processo"}, exatamente_um: [] },
+  funil: { tipo: "registro", padrao: ["ordem", "ativo"], compoe: [], refs: {}, exatamente_um: [] },
+  etapa_funil: { tipo: "registro", padrao: [], compoe: ["funil"], refs: {"funil_id": "funil"}, exatamente_um: [] },
+  oportunidade: { tipo: "registro", padrao: ["situacao"], compoe: [], refs: {"contato_id": "contato", "funil_id": "funil", "etapa_id": "etapa_funil"}, exatamente_um: [] },
+  proposta: { tipo: "registro", padrao: ["versao", "estado", "mostrar_valores_por_item", "campos_extra"], compoe: [], refs: {"oportunidade_id": "oportunidade", "pagina_id": "modelo_pagina", "condicoes_id": "modelo_condicoes_comerciais"}, exatamente_um: [] },
+  item_comercial: { tipo: "registro", padrao: ["quantidade"], compoe: ["proposta", "contrato"], refs: {"proposta_id": "proposta", "contrato_id": "contrato", "servico_id": "servico", "projeto_id": "projeto", "rotina_id": "rotina"}, exatamente_um: [["exatamente um entre proposta e contrato (A-8)", ["proposta_id", "contrato_id"]]] },
+  parcela: { tipo: "registro", padrao: ["paga"], compoe: ["proposta", "contrato"], refs: {"proposta_id": "proposta", "contrato_id": "contrato", "medicao_id": "medicao", "ajuste_origem_id": "ajuste_medicao"}, exatamente_um: [["exatamente um entre proposta e contrato (A-8)", ["proposta_id", "contrato_id"]]] },
+  abertura_proposta: { tipo: "inclusao", padrao: [], compoe: [], refs: {"proposta_id": "proposta"}, exatamente_um: [] },
+  modelo_condicoes_comerciais: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  modelo_pagina: { tipo: "registro", padrao: [], compoe: [], refs: {"servico_id": "servico"}, exatamente_um: [] },
+  formulario: { tipo: "registro", padrao: [], compoe: [], refs: {"servico_id": "servico"}, exatamente_um: [] },
+  resposta_formulario: { tipo: "registro", padrao: [], compoe: [], refs: {"formulario_id": "formulario", "contato_id": "contato", "projeto_id": "projeto"}, exatamente_um: [] },
+  contrato: { tipo: "registro", padrao: ["estado", "assinatura_exigida", "visivel_ao_cliente", "campos_extra"], compoe: [], refs: {"contato_id": "contato", "proposta_origem_id": "proposta"}, exatamente_um: [] },
+  previsao_entregaveis: { tipo: "registro", padrao: [], compoe: ["item_comercial"], refs: {"item_comercial_id": "item_comercial", "tipo_entregavel_id": "tipo_entregavel"}, exatamente_um: [] },
+  medicao: { tipo: "registro", padrao: ["situacao"], compoe: [], refs: {"item_comercial_id": "item_comercial", "fechada_por_id": "ator"}, exatamente_um: [] },
+  medicao_entregavel: { tipo: "ligacao", padrao: [], compoe: ["medicao"], refs: {"medicao_id": "medicao", "entregavel_id": "entregavel"}, exatamente_um: [] },
+  ajuste_medicao: { tipo: "registro", padrao: [], compoe: ["medicao"], refs: {"medicao_id": "medicao", "tipo_entregavel_id": "tipo_entregavel"}, exatamente_um: [] },
+  entregavel_pacote: { tipo: "registro", padrao: [], compoe: [], refs: {"entregavel_id": "entregavel", "item_comercial_id": "item_comercial", "ajuste_origem_id": "ajuste_medicao"}, exatamente_um: [] },
+  modelo_estrutura_pastas: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  projeto: { tipo: "registro", padrao: ["estado"], compoe: [], refs: {"contato_id": "contato", "servico_id": "servico"}, exatamente_um: [] },
+  link: { tipo: "registro", padrao: ["principal"], compoe: [], refs: {"contato_id": "contato", "projeto_id": "projeto"}, exatamente_um: [["exatamente um entre contato e projeto (A-8)", ["contato_id", "projeto_id"]]] },
+  nota: { tipo: "registro", padrao: ["tipo"], compoe: [], refs: {"contato_id": "contato", "projeto_id": "projeto", "modelo_processo_id": "modelo_processo", "processo_id": "processo_aplicado"}, exatamente_um: [["exatamente um dono (A-8)", ["contato_id", "projeto_id", "modelo_processo_id", "processo_id"]]] },
+  entregavel: { tipo: "registro", padrao: ["situacao", "visivel_ao_cliente"], compoe: [], refs: {"dono_id": "contato", "projeto_id": "projeto", "area_id": "area_interna", "marca_id": "marca", "servico_id": "servico", "tipo_entregavel_id": "tipo_entregavel", "ocorrencia_id": "ocorrencia", "processo_id": "processo_aplicado", "tarefa_id": "tarefa", "ponto_id": "ponto_ancoragem"}, exatamente_um: [] },
+  tipo_entregavel: { tipo: "registro", padrao: ["ativo"], compoe: [], refs: {"servico_padrao_id": "servico"}, exatamente_um: [] },
+  modelo_tarefa: { tipo: "registro", padrao: ["situacao", "versao_atual"], compoe: [], refs: {}, exatamente_um: [] },
+  versao_modelo_tarefa: { tipo: "inclusao", padrao: ["modo_padrao", "apta_para_ia", "usa_skills", "contexto_padrao", "tentativas_ia"], compoe: [], refs: {"modelo_id": "modelo_tarefa"}, exatamente_um: [] },
+  modelo_processo: { tipo: "registro", padrao: ["situacao", "versao_atual"], compoe: [], refs: {"area_id": "area_interna"}, exatamente_um: [] },
+  versao_modelo_processo: { tipo: "inclusao", padrao: [], compoe: [], refs: {"modelo_id": "modelo_processo", "area_padrao_id": "area_interna"}, exatamente_um: [] },
+  versao_processo_sequencia: { tipo: "ligacao", padrao: [], compoe: ["versao_modelo_processo"], refs: {"versao_modelo_processo_id": "versao_modelo_processo", "modelo_tarefa_id": "modelo_tarefa"}, exatamente_um: [] },
+  versao_tarefa_skill: { tipo: "ligacao", padrao: [], compoe: ["versao_modelo_tarefa"], refs: {"versao_modelo_tarefa_id": "versao_modelo_tarefa", "skill_id": "skill"}, exatamente_um: [] },
+  versao_tarefa_ferramenta: { tipo: "ligacao", padrao: [], compoe: ["versao_modelo_tarefa"], refs: {"versao_modelo_tarefa_id": "versao_modelo_tarefa", "ferramenta_id": "ferramenta"}, exatamente_um: [] },
+  versao_processo_fonte: { tipo: "ligacao", padrao: [], compoe: ["versao_modelo_processo"], refs: {"versao_modelo_processo_id": "versao_modelo_processo", "fonte_dados_id": "fonte_dados"}, exatamente_um: [] },
+  skill: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  ferramenta: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  fonte_dados: { tipo: "registro", padrao: [], compoe: [], refs: {}, exatamente_um: [] },
+  area_interna: { tipo: "registro", padrao: ["ativa"], compoe: [], refs: {}, exatamente_um: [] },
+  gatilho_evento: { tipo: "registro", padrao: ["ativo"], compoe: [], refs: {"modelo_processo_id": "modelo_processo"}, exatamente_um: [] },
+  processo_aplicado: { tipo: "registro", padrao: ["estado", "origem", "nivel"], compoe: [], refs: {"versao_modelo_id": "versao_modelo_processo", "dono_id": "contato", "projeto_id": "projeto", "area_id": "area_interna", "gatilho_id": "gatilho_evento", "evento_origem_id": "evento_sistema", "tarefa_origem_id": "tarefa", "ligacao_origem_id": "ligacao_processo"}, exatamente_um: [] },
+  ajuste: { tipo: "inclusao", padrao: [], compoe: [], refs: {"processo_id": "processo_aplicado"}, exatamente_um: [] },
+  tarefa: { tipo: "registro", padrao: ["estado", "modo", "usa_skills", "tentativas_ia", "tentativas_ia_usadas"], compoe: [], refs: {"processo_id": "processo_aplicado", "dono_id": "contato", "projeto_id": "projeto", "area_id": "area_interna", "versao_modelo_id": "versao_modelo_tarefa", "responsavel_id": "ator", "reservada_por_id": "ator"}, exatamente_um: [] },
+  ponto_ancoragem: { tipo: "registro", padrao: ["estado", "tentativas"], compoe: [], refs: {"processo_id": "processo_aplicado", "liberado_por_id": "ator"}, exatamente_um: [] },
+  item_validacao: { tipo: "registro", padrao: ["origem"], compoe: ["ponto_ancoragem"], refs: {"ponto_id": "ponto_ancoragem", "decidido_por_id": "ator"}, exatamente_um: [] },
+  execucao: { tipo: "registro", padrao: [], compoe: [], refs: {"tarefa_id": "tarefa", "ator_id": "ator", "sessao_id": "sessao_agente"}, exatamente_um: [] },
+  resultado_teste: { tipo: "inclusao", padrao: [], compoe: [], refs: {"ponto_id": "ponto_ancoragem"}, exatamente_um: [] },
+  sessao_agente: { tipo: "registro", padrao: ["tarefas_feitas"], compoe: [], refs: {"ator_id": "ator"}, exatamente_um: [] },
+  ligacao_processo: { tipo: "registro", padrao: ["folga_dias"], compoe: [], refs: {"processo_anterior_id": "processo_aplicado", "processo_seguinte_id": "processo_aplicado"}, exatamente_um: [] },
+  rotina: { tipo: "registro", padrao: ["ativa"], compoe: [], refs: {"modelo_processo_id": "modelo_processo", "modelo_tarefa_id": "modelo_tarefa", "dono_id": "contato", "projeto_id": "projeto", "area_id": "area_interna"}, exatamente_um: [["exatamente um entre modelo de processo e de tarefa (A-8)", ["modelo_processo_id", "modelo_tarefa_id"]]] },
+  ocorrencia: { tipo: "registro", padrao: [], compoe: [], refs: {"rotina_id": "rotina", "processo_id": "processo_aplicado", "tarefa_id": "tarefa"}, exatamente_um: [["exatamente um entre processo e tarefa (A-8)", ["processo_id", "tarefa_id"]]] },
+  compromisso: { tipo: "registro", padrao: ["dia_inteiro", "fuso"], compoe: [], refs: {"contato_id": "contato", "projeto_id": "projeto", "processo_id": "processo_aplicado", "tarefa_id": "tarefa"}, exatamente_um: [] },
+  tipo_conteudo: { tipo: "registro", padrao: [], compoe: [], refs: {"marca_id": "marca"}, exatamente_um: [] },
+  pilar: { tipo: "registro", padrao: [], compoe: [], refs: {"marca_id": "marca"}, exatamente_um: [] },
+  regra_alternancia: { tipo: "registro", padrao: ["ativa"], compoe: [], refs: {"marca_id": "marca"}, exatamente_um: [] },
+  publicacao: { tipo: "registro", padrao: ["rede"], compoe: [], refs: {"entregavel_id": "entregavel", "tipo_conteudo_id": "tipo_conteudo", "pilar_id": "pilar"}, exatamente_um: [] },
+  reuniao: { tipo: "registro", padrao: ["estado"], compoe: [], refs: {"sugestao_id": "sugestao", "compromisso_id": "compromisso"}, exatamente_um: [] },
+  decisao: { tipo: "registro", padrao: ["estado"], compoe: [], refs: {"reuniao_id": "reuniao", "substituida_por_id": "decisao", "contato_id": "contato", "projeto_id": "projeto", "modelo_processo_id": "modelo_processo"}, exatamente_um: [] },
+  pergunta_aberta: { tipo: "registro", padrao: ["estado"], compoe: [], refs: {"reuniao_id": "reuniao"}, exatamente_um: [] },
+  comentario: { tipo: "registro", padrao: ["pede_revisao"], compoe: [], refs: {"entregavel_id": "entregavel", "autor_id": "ator"}, exatamente_um: [] },
+};
+
+/** Cada regra, único e índice com nome do banco, com a frase dele (F-06): é assim que o erro do D1 vira uma mensagem clara. */
+export const REGRAS_DO_BANCO: Record<string, { tabela: string; regra: string; colunas?: readonly string[] }> = {
+  ck_ator__cliente_externo_aponta_para_o_cliente_e_so_ele: { tabela: "ator", regra: "cliente externo aponta para o cliente, e só ele" },
+  ck_ator__tipo_valores: { tabela: "ator", regra: "tipo só aceita: pessoa, agente, sistema, cliente_externo" },
+  ck_ator__ativo_booleano: { tabela: "ator", regra: "ativo é sim ou não (0 ou 1)" },
+  uq_ator__contato_id: { tabela: "ator", regra: "não pode repetir: contato_id", colunas: ["contato_id"] },
+  uq_ator__email: { tabela: "ator", regra: "não pode repetir: email", colunas: ["email"] },
+  ck_credencial_acesso__link_de_proposta_aponta_para_a__e85263: { tabela: "credencial_acesso", regra: "link de proposta aponta para a proposta" },
+  ck_credencial_acesso__os_outros_tipos_tem_dono: { tabela: "credencial_acesso", regra: "os outros tipos têm dono" },
+  ck_credencial_acesso__tipo_valores: { tabela: "credencial_acesso", regra: "tipo só aceita: token_mcp, token_canal, login_cliente, link_proposta" },
+  ck_credencial_acesso__escopo_json: { tabela: "credencial_acesso", regra: "escopo precisa ser um JSON válido" },
+  uq_credencial_acesso__segredo_hash: { tabela: "credencial_acesso", regra: "não pode repetir: segredo_hash", colunas: ["segredo_hash"] },
+  ck_evento_historico__origem_valores: { tabela: "evento_historico", regra: "origem só aceita: ui, mcp, cron, evento, reuniao, canal, portal" },
+  ck_evento_historico__acao_valores: { tabela: "evento_historico", regra: "acao só aceita: criar, alterar, excluir" },
+  ck_evento_historico__antes_json: { tabela: "evento_historico", regra: "antes precisa ser um JSON válido" },
+  ck_evento_historico__depois_json: { tabela: "evento_historico", regra: "depois precisa ser um JSON válido" },
+  ck_evento_historico__diferenca_json: { tabela: "evento_historico", regra: "diferenca precisa ser um JSON válido" },
+  ck_evento_sistema__dados_json: { tabela: "evento_sistema", regra: "dados precisa ser um JSON válido" },
+  uq_evento_sistema__ordem: { tabela: "evento_sistema", regra: "não pode repetir: ordem", colunas: ["ordem"] },
+  ck_configuracao__valor_json: { tabela: "configuracao", regra: "valor precisa ser um JSON válido" },
+  ck_configuracao__valor_padrao_json: { tabela: "configuracao", regra: "valor_padrao precisa ser um JSON válido" },
+  uq_configuracao__grupo_chave: { tabela: "configuracao", regra: "não pode repetir: grupo, chave", colunas: ["grupo", "chave"] },
+  ck_definicao_campo_personalizado__lista_tem_opcoes: { tabela: "definicao_campo_personalizado", regra: "lista tem opções" },
+  ck_definicao_campo_personalizado__aplica_a_valores: { tabela: "definicao_campo_personalizado", regra: "aplica_a só aceita: contato, proposta, contrato" },
+  ck_definicao_campo_personalizado__tipo_valor_valores: { tabela: "definicao_campo_personalizado", regra: "tipo_valor só aceita: texto, texto_longo, numero, dinheiro, data, booleano, lista, link" },
+  ck_definicao_campo_personalizado__opcoes_json: { tabela: "definicao_campo_personalizado", regra: "opcoes precisa ser um JSON válido" },
+  ck_definicao_campo_personalizado__obrigatorio_booleano: { tabela: "definicao_campo_personalizado", regra: "obrigatorio é sim ou não (0 ou 1)" },
+  uq_definicao_campo_personalizado__aplica_a_chave: { tabela: "definicao_campo_personalizado", regra: "não pode repetir: aplica_a, chave", colunas: ["aplica_a", "chave"] },
+  ck_sugestao__decidida_tem_data: { tabela: "sugestao", regra: "decidida tem data" },
+  ck_sugestao__origem_valores: { tabela: "sugestao", regra: "origem só aceita: agente, reuniao, usuario" },
+  ck_sugestao__estado_valores: { tabela: "sugestao", regra: "estado só aceita: pendente, aprovado, parcialmente_aprovado, rejeitado" },
+  ck_item_sugestao__aplicado_diz_o_registro: { tabela: "item_sugestao", regra: "aplicado diz o registro" },
+  ck_item_sugestao__operacao_json: { tabela: "item_sugestao", regra: "operacao precisa ser um JSON válido" },
+  ck_item_sugestao__estado_valores: { tabela: "item_sugestao", regra: "estado só aceita: pendente, aprovado, editado, rejeitado, aplicado" },
+  uq_item_sugestao__sugestao_id_ordem: { tabela: "item_sugestao", regra: "não pode repetir: sugestao_id, ordem", colunas: ["sugestao_id", "ordem"] },
+  ck_regra_lembrete__tipo_valores: { tabela: "regra_lembrete", regra: "tipo só aceita: antes_do_prazo, antes_do_compromisso, horario_fixo, atraso, prazo_em_risco, evento, sem_atividade, pontos_em_aberto" },
+  ck_regra_lembrete__parametros_json: { tabela: "regra_lembrete", regra: "parametros precisa ser um JSON válido" },
+  ck_regra_lembrete__canais_json: { tabela: "regra_lembrete", regra: "canais precisa ser um JSON válido" },
+  ck_regra_lembrete__ativa_booleano: { tabela: "regra_lembrete", regra: "ativa é sim ou não (0 ou 1)" },
+  ck_notificacao__enviada_tem_data: { tabela: "notificacao", regra: "enviada tem data" },
+  ck_notificacao__situacao_envio_valores: { tabela: "notificacao", regra: "situacao_envio só aceita: pendente, enviada, falhou" },
+  uq_notificacao__chave_unica: { tabela: "notificacao", regra: "não pode repetir: chave_unica", colunas: ["chave_unica"] },
+  ck_indicador_mensal__total_nao_tem_recorte: { tabela: "indicador_mensal", regra: "total não tem recorte" },
+  uq_indicador_mensal__periodo_indicador: { tabela: "indicador_mensal", regra: "não pode repetir: periodo, indicador", colunas: ["periodo", "indicador"] },
+  uq_indicador_mensal__periodo_indicador_recorte_recorte_id: { tabela: "indicador_mensal", regra: "não pode repetir: periodo, indicador, recorte, recorte_id", colunas: ["periodo", "indicador", "recorte", "recorte_id"] },
+  ck_contato__so_o_externo_tem_situacao: { tabela: "contato", regra: "só o externo tem situação" },
+  ck_contato__um_identificador_qualquer_d_031: { tabela: "contato", regra: "um identificador qualquer (D-031)" },
+  ck_contato__tipo_valores: { tabela: "contato", regra: "tipo só aceita: interno, externo" },
+  ck_contato__situacao_valores: { tabela: "contato", regra: "situacao só aceita: lead, cliente, ex_cliente" },
+  ck_contato__campos_extra_json: { tabela: "contato", regra: "campos_extra precisa ser um JSON válido" },
+  uq_contato__tipo: { tabela: "contato", regra: "não pode repetir: tipo", colunas: ["tipo"] },
+  pk_contato_etiqueta: { tabela: "contato_etiqueta", regra: "a ligação já existe: contato_id, etiqueta", colunas: ["contato_id", "etiqueta"] },
+  uq_marca__contato_id_nome: { tabela: "marca", regra: "não pode repetir: contato_id, nome", colunas: ["contato_id", "nome"] },
+  ck_servico__ativo_booleano: { tabela: "servico", regra: "ativo é sim ou não (0 ou 1)" },
+  uq_servico__nome: { tabela: "servico", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_funil__ativo_booleano: { tabela: "funil", regra: "ativo é sim ou não (0 ou 1)" },
+  uq_funil__nome: { tabela: "funil", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_etapa_funil__probabilidade_de_0_a_100: { tabela: "etapa_funil", regra: "probabilidade de 0 a 100" },
+  uq_etapa_funil__funil_id_nome: { tabela: "etapa_funil", regra: "não pode repetir: funil_id, nome", colunas: ["funil_id", "nome"] },
+  ck_oportunidade__aberta_esta_numa_etapa_fechada_nao: { tabela: "oportunidade", regra: "aberta está numa etapa; fechada, não" },
+  ck_oportunidade__fechada_tem_data: { tabela: "oportunidade", regra: "fechada tem data" },
+  ck_oportunidade__perdida_tem_motivo: { tabela: "oportunidade", regra: "perdida tem motivo" },
+  ck_oportunidade__situacao_valores: { tabela: "oportunidade", regra: "situacao só aceita: aberta, ganha, perdida" },
+  ck_proposta__aceita_tem_data: { tabela: "proposta", regra: "aceita tem data" },
+  ck_proposta__enviada_tem_data: { tabela: "proposta", regra: "enviada tem data" },
+  ck_proposta__estado_valores: { tabela: "proposta", regra: "estado só aceita: rascunho, enviada, aceita, recusada, substituida" },
+  ck_proposta__mostrar_valores_por_item_booleano: { tabela: "proposta", regra: "mostrar_valores_por_item é sim ou não (0 ou 1)" },
+  ck_proposta__campos_extra_json: { tabela: "proposta", regra: "campos_extra precisa ser um JSON válido" },
+  uq_proposta__oportunidade_id_versao: { tabela: "proposta", regra: "não pode repetir: oportunidade_id, versao", colunas: ["oportunidade_id", "versao"] },
+  uq_proposta__oportunidade_id: { tabela: "proposta", regra: "não pode repetir: oportunidade_id", colunas: ["oportunidade_id"] },
+  ck_item_comercial__exatamente_um_entre_proposta_e_con_0f05e1: { tabela: "item_comercial", regra: "exatamente um entre proposta e contrato (A-8)" },
+  ck_item_comercial__periodicidade_valores: { tabela: "item_comercial", regra: "periodicidade só aceita: semanal, quinzenal, mensal, bimestral, trimestral, semestral, anual" },
+  ck_parcela__exatamente_um_entre_proposta_e_contrato_a_8: { tabela: "parcela", regra: "exatamente um entre proposta e contrato (A-8)" },
+  ck_parcela__paga_tem_a_data_do_pagamento: { tabela: "parcela", regra: "paga tem a data do pagamento" },
+  ck_parcela__medicao_e_ajuste_so_em_parcela_de_contrato: { tabela: "parcela", regra: "medição e ajuste só em parcela de contrato" },
+  ck_parcela__paga_booleano: { tabela: "parcela", regra: "paga é sim ou não (0 ou 1)" },
+  uq_parcela__ajuste_origem_id: { tabela: "parcela", regra: "não pode repetir: ajuste_origem_id", colunas: ["ajuste_origem_id"] },
+  ck_modelo_condicoes_comerciais__conteudo_json: { tabela: "modelo_condicoes_comerciais", regra: "conteudo precisa ser um JSON válido" },
+  uq_modelo_condicoes_comerciais__nome: { tabela: "modelo_condicoes_comerciais", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_modelo_pagina__tipo_valores: { tabela: "modelo_pagina", regra: "tipo só aceita: envelope, proposta, onboarding" },
+  ck_modelo_pagina__conteudo_json: { tabela: "modelo_pagina", regra: "conteudo precisa ser um JSON válido" },
+  ck_formulario__perguntas_json: { tabela: "formulario", regra: "perguntas precisa ser um JSON válido" },
+  uq_formulario__nome: { tabela: "formulario", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_resposta_formulario__respostas_json: { tabela: "resposta_formulario", regra: "respostas precisa ser um JSON válido" },
+  ck_resposta_formulario__preenchida_por_valores: { tabela: "resposta_formulario", regra: "preenchida_por só aceita: cliente, usuario" },
+  ck_contrato__fim_depois_do_inicio: { tabela: "contrato", regra: "fim depois do início" },
+  ck_contrato__vigente_tem_inicio: { tabela: "contrato", regra: "vigente tem início" },
+  ck_contrato__estado_valores: { tabela: "contrato", regra: "estado só aceita: rascunho, vigente, pausado, finalizado, cancelado" },
+  ck_contrato__assinatura_exigida_booleano: { tabela: "contrato", regra: "assinatura_exigida é sim ou não (0 ou 1)" },
+  ck_contrato__visivel_ao_cliente_booleano: { tabela: "contrato", regra: "visivel_ao_cliente é sim ou não (0 ou 1)" },
+  ck_contrato__campos_extra_json: { tabela: "contrato", regra: "campos_extra precisa ser um JSON válido" },
+  uq_contrato__proposta_origem_id: { tabela: "contrato", regra: "não pode repetir: proposta_origem_id", colunas: ["proposta_origem_id"] },
+  ck_previsao_entregaveis__quantidade_positiva: { tabela: "previsao_entregaveis", regra: "quantidade positiva" },
+  ck_previsao_entregaveis__por_periodo_valores: { tabela: "previsao_entregaveis", regra: "por_periodo só aceita: semanal, quinzenal, mensal, bimestral, trimestral, semestral, anual" },
+  ck_previsao_entregaveis__preferencia_saldo_valores: { tabela: "previsao_entregaveis", regra: "preferencia_saldo só aceita: passa, perde, compensa, cobra, outra" },
+  ck_medicao__periodo_so_e_sempre_no_tipo_periodo: { tabela: "medicao", regra: "período só e sempre no tipo período" },
+  ck_medicao__a_medicao_de_entrega_diz_quando: { tabela: "medicao", regra: "a medição de entrega diz quando" },
+  ck_medicao__medicao_em_data_tem_a_data: { tabela: "medicao", regra: "medição em data tem a data" },
+  ck_medicao__fechada_diz_quando_e_quem: { tabela: "medicao", regra: "fechada diz quando e quem" },
+  ck_medicao__tipo_valores: { tabela: "medicao", regra: "tipo só aceita: periodo, entrega" },
+  ck_medicao__quando_valores: { tabela: "medicao", regra: "quando só aceita: data, apos_entrega" },
+  ck_medicao__situacao_valores: { tabela: "medicao", regra: "situacao só aceita: aberta, fechada" },
+  ck_medicao__resultado_json: { tabela: "medicao", regra: "resultado precisa ser um JSON válido" },
+  uq_medicao__item_comercial_id_periodo: { tabela: "medicao", regra: "não pode repetir: item_comercial_id, periodo", colunas: ["item_comercial_id", "periodo"] },
+  pk_medicao_entregavel: { tabela: "medicao_entregavel", regra: "a ligação já existe: medicao_id, entregavel_id", colunas: ["medicao_id", "entregavel_id"] },
+  ck_ajuste_medicao__passa_adiante_diz_para_onde: { tabela: "ajuste_medicao", regra: "passa adiante diz para onde" },
+  ck_ajuste_medicao__decisao_valores: { tabela: "ajuste_medicao", regra: "decisao só aceita: passa, perde, compensa, cobra, outra" },
+  ck_entregavel_pacote__extra_tem_motivo_r15: { tabela: "entregavel_pacote", regra: "extra tem motivo (R15)" },
+  ck_entregavel_pacote__relacao_pacote_valores: { tabela: "entregavel_pacote", regra: "relacao_pacote só aceita: do_pacote, extra" },
+  uq_entregavel_pacote__entregavel_id: { tabela: "entregavel_pacote", regra: "não pode repetir: entregavel_id", colunas: ["entregavel_id"] },
+  ck_modelo_estrutura_pastas__arvore_json: { tabela: "modelo_estrutura_pastas", regra: "arvore precisa ser um JSON válido" },
+  uq_modelo_estrutura_pastas__nome: { tabela: "modelo_estrutura_pastas", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_projeto__estado_valores: { tabela: "projeto", regra: "estado só aceita: planejado, em_andamento, pausado, finalizado" },
+  ck_link__exatamente_um_entre_contato_e_projeto_a_8: { tabela: "link", regra: "exatamente um entre contato e projeto (A-8)" },
+  ck_link__origem_com_tabela_e_registro_juntos: { tabela: "link", regra: "origem com tabela e registro juntos" },
+  ck_link__tipo_valores: { tabela: "link", regra: "tipo só aceita: pasta, design, documento, outro" },
+  ck_link__principal_booleano: { tabela: "link", regra: "principal é sim ou não (0 ou 1)" },
+  ck_nota__origem_com_tabela_e_registro_juntos: { tabela: "nota", regra: "origem com tabela e registro juntos" },
+  ck_nota__exatamente_um_dono_a_8: { tabela: "nota", regra: "exatamente um dono (A-8)" },
+  ck_nota__tipo_valores: { tabela: "nota", regra: "tipo só aceita: anotacao, aprendizado" },
+  ck_entregavel__entregue_tem_data: { tabela: "entregavel", regra: "entregue tem data" },
+  ck_entregavel__situacao_valores: { tabela: "entregavel", regra: "situacao só aceita: previsto, em_producao, pronto, entregue, cancelado" },
+  ck_entregavel__visivel_ao_cliente_booleano: { tabela: "entregavel", regra: "visivel_ao_cliente é sim ou não (0 ou 1)" },
+  ck_tipo_entregavel__ativo_booleano: { tabela: "tipo_entregavel", regra: "ativo é sim ou não (0 ou 1)" },
+  uq_tipo_entregavel__nome: { tabela: "tipo_entregavel", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_modelo_tarefa__situacao_valores: { tabela: "modelo_tarefa", regra: "situacao só aceita: ativo, arquivado" },
+  uq_modelo_tarefa__nome: { tabela: "modelo_tarefa", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_versao_modelo_tarefa__pelo_menos_uma_tentativa: { tabela: "versao_modelo_tarefa", regra: "pelo menos uma tentativa" },
+  ck_versao_modelo_tarefa__entradas_json: { tabela: "versao_modelo_tarefa", regra: "entradas precisa ser um JSON válido" },
+  ck_versao_modelo_tarefa__saidas_json: { tabela: "versao_modelo_tarefa", regra: "saidas precisa ser um JSON válido" },
+  ck_versao_modelo_tarefa__passos_json: { tabela: "versao_modelo_tarefa", regra: "passos precisa ser um JSON válido" },
+  ck_versao_modelo_tarefa__criterios_qualidade_json: { tabela: "versao_modelo_tarefa", regra: "criterios_qualidade precisa ser um JSON válido" },
+  ck_versao_modelo_tarefa__modo_padrao_valores: { tabela: "versao_modelo_tarefa", regra: "modo_padrao só aceita: manual, ia" },
+  ck_versao_modelo_tarefa__apta_para_ia_booleano: { tabela: "versao_modelo_tarefa", regra: "apta_para_ia é sim ou não (0 ou 1)" },
+  ck_versao_modelo_tarefa__usa_skills_booleano: { tabela: "versao_modelo_tarefa", regra: "usa_skills é sim ou não (0 ou 1)" },
+  ck_versao_modelo_tarefa__efeitos_json: { tabela: "versao_modelo_tarefa", regra: "efeitos precisa ser um JSON válido" },
+  ck_versao_modelo_tarefa__contexto_padrao_valores: { tabela: "versao_modelo_tarefa", regra: "contexto_padrao só aceita: novo, continua" },
+  uq_versao_modelo_tarefa__modelo_id_numero: { tabela: "versao_modelo_tarefa", regra: "não pode repetir: modelo_id, numero", colunas: ["modelo_id", "numero"] },
+  ck_modelo_processo__situacao_valores: { tabela: "modelo_processo", regra: "situacao só aceita: ativo, arquivado" },
+  uq_modelo_processo__nome: { tabela: "modelo_processo", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_versao_modelo_processo__parametros_json: { tabela: "versao_modelo_processo", regra: "parametros precisa ser um JSON válido" },
+  ck_versao_modelo_processo__sequencia_json: { tabela: "versao_modelo_processo", regra: "sequencia precisa ser um JSON válido" },
+  ck_versao_modelo_processo__dono_padrao_valores: { tabela: "versao_modelo_processo", regra: "dono_padrao só aceita: empresa" },
+  ck_versao_modelo_processo__agendamento_padrao_json: { tabela: "versao_modelo_processo", regra: "agendamento_padrao precisa ser um JSON válido" },
+  ck_versao_modelo_processo__processos_ligados_json: { tabela: "versao_modelo_processo", regra: "processos_ligados precisa ser um JSON válido" },
+  uq_versao_modelo_processo__modelo_id_numero: { tabela: "versao_modelo_processo", regra: "não pode repetir: modelo_id, numero", colunas: ["modelo_id", "numero"] },
+  ck_versao_processo_sequencia__tarefa_aponta_para_o_mo_8f0f63: { tabela: "versao_processo_sequencia", regra: "tarefa aponta para o molde; ponto, não" },
+  ck_versao_processo_sequencia__tipo_valores: { tabela: "versao_processo_sequencia", regra: "tipo só aceita: tarefa, ponto" },
+  pk_versao_processo_sequencia: { tabela: "versao_processo_sequencia", regra: "a ligação já existe: versao_modelo_processo_id, ordem", colunas: ["versao_modelo_processo_id", "ordem"] },
+  uq_versao_processo_sequencia__versao_modelo_processo__583e80: { tabela: "versao_processo_sequencia", regra: "não pode repetir: versao_modelo_processo_id, apelido", colunas: ["versao_modelo_processo_id", "apelido"] },
+  pk_versao_tarefa_skill: { tabela: "versao_tarefa_skill", regra: "a ligação já existe: versao_modelo_tarefa_id, skill_id", colunas: ["versao_modelo_tarefa_id", "skill_id"] },
+  pk_versao_tarefa_ferramenta: { tabela: "versao_tarefa_ferramenta", regra: "a ligação já existe: versao_modelo_tarefa_id, ferramenta_id", colunas: ["versao_modelo_tarefa_id", "ferramenta_id"] },
+  pk_versao_processo_fonte: { tabela: "versao_processo_fonte", regra: "a ligação já existe: versao_modelo_processo_id, fonte_dados_id", colunas: ["versao_modelo_processo_id", "fonte_dados_id"] },
+  uq_skill__nome: { tabela: "skill", regra: "não pode repetir: nome", colunas: ["nome"] },
+  uq_skill__caminho_repositorio: { tabela: "skill", regra: "não pode repetir: caminho_repositorio", colunas: ["caminho_repositorio"] },
+  uq_ferramenta__nome: { tabela: "ferramenta", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_fonte_dados__caminhos_json: { tabela: "fonte_dados", regra: "caminhos precisa ser um JSON válido" },
+  uq_fonte_dados__chave: { tabela: "fonte_dados", regra: "não pode repetir: chave", colunas: ["chave"] },
+  ck_area_interna__ativa_booleano: { tabela: "area_interna", regra: "ativa é sim ou não (0 ou 1)" },
+  uq_area_interna__nome: { tabela: "area_interna", regra: "não pode repetir: nome", colunas: ["nome"] },
+  ck_gatilho_evento__filtro_json: { tabela: "gatilho_evento", regra: "filtro precisa ser um JSON válido" },
+  ck_gatilho_evento__preenchimento_json: { tabela: "gatilho_evento", regra: "preenchimento precisa ser um JSON válido" },
+  ck_gatilho_evento__ativo_booleano: { tabela: "gatilho_evento", regra: "ativo é sim ou não (0 ou 1)" },
+  ck_processo_aplicado__dispensado_tem_motivo: { tabela: "processo_aplicado", regra: "dispensado tem motivo" },
+  ck_processo_aplicado__ligacao_diz_qual_ligacao_e_so_e_bfc1b4: { tabela: "processo_aplicado", regra: "ligação diz qual ligação, e só ela aponta para uma" },
+  ck_processo_aplicado__nivel_nao_negativo: { tabela: "processo_aplicado", regra: "nível não negativo" },
+  ck_processo_aplicado__sem_ancora_nao_tem_direcao_com__0d63fb: { tabela: "processo_aplicado", regra: "sem âncora não tem direção; com âncora tem" },
+  ck_processo_aplicado__gatilho_diz_qual_evento: { tabela: "processo_aplicado", regra: "gatilho diz qual evento" },
+  ck_processo_aplicado__efeito_de_tarefa_diz_qual_tarefa: { tabela: "processo_aplicado", regra: "efeito de tarefa diz qual tarefa" },
+  ck_processo_aplicado__snapshot_json: { tabela: "processo_aplicado", regra: "snapshot precisa ser um JSON válido" },
+  ck_processo_aplicado__parametros_json: { tabela: "processo_aplicado", regra: "parametros precisa ser um JSON válido" },
+  ck_processo_aplicado__estado_valores: { tabela: "processo_aplicado", regra: "estado só aceita: planejado, em_andamento, concluido, dispensado" },
+  ck_processo_aplicado__ancora_valores: { tabela: "processo_aplicado", regra: "ancora só aceita: inicio, entrega, nenhuma" },
+  ck_processo_aplicado__origem_ancora_valores: { tabela: "processo_aplicado", regra: "origem_ancora só aceita: manual, evento, recorrencia, registro, ligacao" },
+  ck_processo_aplicado__direcao_valores: { tabela: "processo_aplicado", regra: "direcao só aceita: para_frente, para_tras" },
+  ck_processo_aplicado__tipo_prazo_valores: { tabela: "processo_aplicado", regra: "tipo_prazo só aceita: rigido, flexivel" },
+  ck_processo_aplicado__origem_valores: { tabela: "processo_aplicado", regra: "origem só aceita: manual, rotina, gatilho, efeito_de_tarefa, sugestao, ligacao" },
+  uq_processo_aplicado__gatilho_id_evento_origem_id: { tabela: "processo_aplicado", regra: "não pode repetir: gatilho_id, evento_origem_id", colunas: ["gatilho_id", "evento_origem_id"] },
+  ck_ajuste__operacao_valores: { tabela: "ajuste", regra: "operacao só aceita: adicionar, remover, alterar_prazo, alterar_tipo_prazo, alterar_modo, desativar_skills, liberar_ponto, alterar_testes, alterar_contexto, alterar_modelo_ia, alterar_tentativas_ia, ligar_processo" },
+  ck_ajuste__valor_json: { tabela: "ajuste", regra: "valor precisa ser um JSON válido" },
+  ck_ajuste__por_onde_valores: { tabela: "ajuste", regra: "por_onde só aceita: editor, texto, json, sugestao" },
+  ck_tarefa__dentro_de_um_processo_ou_avulsa_com_dono_a_8_r09: { tabela: "tarefa", regra: "dentro de um processo, ou avulsa com dono (A-8, R09)" },
+  ck_tarefa__no_processo_tem_apelido_e_posicao: { tabela: "tarefa", regra: "no processo, tem apelido e posição" },
+  ck_tarefa__reserva_tem_quem_e_ate_quando: { tabela: "tarefa", regra: "reserva tem quem e até quando" },
+  ck_tarefa__dispensada_tem_motivo: { tabela: "tarefa", regra: "dispensada tem motivo" },
+  ck_tarefa__aguardando_entrada_diz_o_que_falta: { tabela: "tarefa", regra: "aguardando entrada diz o que falta" },
+  ck_tarefa__pelo_menos_uma_tentativa: { tabela: "tarefa", regra: "pelo menos uma tentativa" },
+  ck_tarefa__tentativas_usadas_nao_negativas: { tabela: "tarefa", regra: "tentativas usadas não negativas" },
+  ck_tarefa__origem_com_tabela_e_registro_juntos: { tabela: "tarefa", regra: "origem com tabela e registro juntos" },
+  ck_tarefa__estado_valores: { tabela: "tarefa", regra: "estado só aceita: bloqueada, pronta, aguardando_entrada, em_andamento, concluida, concluida_por_ia, dispensada" },
+  ck_tarefa__modo_valores: { tabela: "tarefa", regra: "modo só aceita: manual, ia" },
+  ck_tarefa__entradas_resolvidas_json: { tabela: "tarefa", regra: "entradas_resolvidas precisa ser um JSON válido" },
+  ck_tarefa__saidas_json: { tabela: "tarefa", regra: "saidas precisa ser um JSON válido" },
+  ck_tarefa__entrada_faltando_json: { tabela: "tarefa", regra: "entrada_faltando precisa ser um JSON válido" },
+  ck_tarefa__usa_skills_booleano: { tabela: "tarefa", regra: "usa_skills é sim ou não (0 ou 1)" },
+  ck_tarefa__contexto_json: { tabela: "tarefa", regra: "contexto precisa ser um JSON válido" },
+  uq_tarefa__processo_id_apelido: { tabela: "tarefa", regra: "não pode repetir: processo_id, apelido", colunas: ["processo_id", "apelido"] },
+  ck_ponto_ancoragem__liberado_diz_quem_e_quando: { tabela: "ponto_ancoragem", regra: "liberado diz quem e quando" },
+  ck_ponto_ancoragem__tentativas_nao_negativas: { tabela: "ponto_ancoragem", regra: "tentativas não negativas" },
+  ck_ponto_ancoragem__preparo_tem_a_data: { tabela: "ponto_ancoragem", regra: "preparo tem a data" },
+  ck_ponto_ancoragem__estado_valores: { tabela: "ponto_ancoragem", regra: "estado só aceita: inativo, aguardando_validacao, aprovado, reprovado, liberado_forcado, parado" },
+  ck_ponto_ancoragem__foco_json: { tabela: "ponto_ancoragem", regra: "foco precisa ser um JSON válido" },
+  ck_ponto_ancoragem__acompanhamento_testes_json: { tabela: "ponto_ancoragem", regra: "acompanhamento_testes precisa ser um JSON válido" },
+  ck_ponto_ancoragem__preparo_json: { tabela: "ponto_ancoragem", regra: "preparo precisa ser um JSON válido" },
+  uq_ponto_ancoragem__processo_id_apelido: { tabela: "ponto_ancoragem", regra: "não pode repetir: processo_id, apelido", colunas: ["processo_id", "apelido"] },
+  ck_item_validacao__decidido_diz_quem_e_quando: { tabela: "item_validacao", regra: "decidido diz quem e quando" },
+  ck_item_validacao__origem_valores: { tabela: "item_validacao", regra: "origem só aceita: usuario, cliente" },
+  ck_item_validacao__cumprido_booleano: { tabela: "item_validacao", regra: "cumprido é sim ou não (0 ou 1)" },
+  ck_execucao__terminada_tem_fim: { tabela: "execucao", regra: "terminada tem fim" },
+  ck_execucao__execucao_numa_sessao_do_agente_diz_a_ferramenta: { tabela: "execucao", regra: "execução numa sessão do agente diz a ferramenta" },
+  ck_execucao__falha_tem_motivo: { tabela: "execucao", regra: "falha tem motivo" },
+  ck_execucao__resultado_valores: { tabela: "execucao", regra: "resultado só aceita: entregue, falhou, interrompida" },
+  ck_execucao__entradas_usadas_json: { tabela: "execucao", regra: "entradas_usadas precisa ser um JSON válido" },
+  ck_execucao__saidas_json: { tabela: "execucao", regra: "saidas precisa ser um JSON válido" },
+  ck_execucao__consumo_json: { tabela: "execucao", regra: "consumo precisa ser um JSON válido" },
+  ck_execucao__ferramenta_e_prompt_json: { tabela: "execucao", regra: "ferramenta_e_prompt precisa ser um JSON válido" },
+  ck_resultado_teste__falha_tem_motivo: { tabela: "resultado_teste", regra: "falha tem motivo" },
+  ck_resultado_teste__passou_booleano: { tabela: "resultado_teste", regra: "passou é sim ou não (0 ou 1)" },
+  ck_resultado_teste__tarefas_devolvidas_json: { tabela: "resultado_teste", regra: "tarefas_devolvidas precisa ser um JSON válido" },
+  ck_sessao_agente__acionada_por_valores: { tabela: "sessao_agente", regra: "acionada_por só aceita: aviso, mensagem, botao, rotina" },
+  ck_ligacao_processo__um_processo_nao_se_liga_a_ele_mesmo: { tabela: "ligacao_processo", regra: "um processo não se liga a ele mesmo" },
+  ck_ligacao_processo__tipo_valores: { tabela: "ligacao_processo", regra: "tipo só aceita: termino_inicio, inicio_inicio, termino_termino, inicio_termino" },
+  ck_ligacao_processo__origem_valores: { tabela: "ligacao_processo", regra: "origem só aceita: modelo, ajuste, sugestao" },
+  uq_ligacao_processo__processo_anterior_id_processo_se_a60763: { tabela: "ligacao_processo", regra: "não pode repetir: processo_anterior_id, processo_seguinte_id, tipo", colunas: ["processo_anterior_id", "processo_seguinte_id", "tipo"] },
+  ck_rotina__exatamente_um_entre_modelo_de_processo_e_d_35b107: { tabela: "rotina", regra: "exatamente um entre modelo de processo e de tarefa (A-8)" },
+  ck_rotina__parametros_json: { tabela: "rotina", regra: "parametros precisa ser um JSON válido" },
+  ck_rotina__recorrencia_json: { tabela: "rotina", regra: "recorrencia precisa ser um JSON válido" },
+  ck_rotina__ativa_booleano: { tabela: "rotina", regra: "ativa é sim ou não (0 ou 1)" },
+  ck_ocorrencia__exatamente_um_entre_processo_e_tarefa_a_8: { tabela: "ocorrencia", regra: "exatamente um entre processo e tarefa (A-8)" },
+  uq_ocorrencia__rotina_id_periodo: { tabela: "ocorrencia", regra: "não pode repetir: rotina_id, periodo", colunas: ["rotina_id", "periodo"] },
+  uq_ocorrencia__processo_id: { tabela: "ocorrencia", regra: "não pode repetir: processo_id", colunas: ["processo_id"] },
+  uq_ocorrencia__tarefa_id: { tabela: "ocorrencia", regra: "não pode repetir: tarefa_id", colunas: ["tarefa_id"] },
+  ck_compromisso__fim_depois_do_inicio: { tabela: "compromisso", regra: "fim depois do início" },
+  ck_compromisso__origem_com_tabela_e_registro_juntos: { tabela: "compromisso", regra: "origem com tabela e registro juntos" },
+  ck_compromisso__dia_inteiro_booleano: { tabela: "compromisso", regra: "dia_inteiro é sim ou não (0 ou 1)" },
+  ck_compromisso__lembretes_json: { tabela: "compromisso", regra: "lembretes precisa ser um JSON válido" },
+  ck_compromisso__participantes_json: { tabela: "compromisso", regra: "participantes precisa ser um JSON válido" },
+  uq_compromisso__id_externo: { tabela: "compromisso", regra: "não pode repetir: id_externo", colunas: ["id_externo"] },
+  uq_tipo_conteudo__marca_id_nome: { tabela: "tipo_conteudo", regra: "não pode repetir: marca_id, nome", colunas: ["marca_id", "nome"] },
+  ck_pilar__proporcao_de_0_a_100: { tabela: "pilar", regra: "proporção de 0 a 100" },
+  uq_pilar__marca_id_nome: { tabela: "pilar", regra: "não pode repetir: marca_id, nome", colunas: ["marca_id", "nome"] },
+  ck_regra_alternancia__tipo_regra_valores: { tabela: "regra_alternancia", regra: "tipo_regra só aceita: nao_repetir_tipo_seguido" },
+  ck_regra_alternancia__parametros_json: { tabela: "regra_alternancia", regra: "parametros precisa ser um JSON válido" },
+  ck_regra_alternancia__ativa_booleano: { tabela: "regra_alternancia", regra: "ativa é sim ou não (0 ou 1)" },
+  ck_publicacao__metricas_json: { tabela: "publicacao", regra: "metricas precisa ser um JSON válido" },
+  uq_publicacao__entregavel_id: { tabela: "publicacao", regra: "não pode repetir: entregavel_id", colunas: ["entregavel_id"] },
+  ck_reuniao__estado_valores: { tabela: "reuniao", regra: "estado só aceita: aberta, encerrada" },
+  ck_reuniao__briefing_usado_json: { tabela: "reuniao", regra: "briefing_usado precisa ser um JSON válido" },
+  uq_reuniao__sugestao_id: { tabela: "reuniao", regra: "não pode repetir: sugestao_id", colunas: ["sugestao_id"] },
+  uq_reuniao__compromisso_id: { tabela: "reuniao", regra: "não pode repetir: compromisso_id", colunas: ["compromisso_id"] },
+  ck_decisao__substituida_diz_por_qual: { tabela: "decisao", regra: "substituída diz por qual" },
+  ck_decisao__estado_valores: { tabela: "decisao", regra: "estado só aceita: proposta, validada, substituida" },
+  uq_decisao__substituida_por_id: { tabela: "decisao", regra: "não pode repetir: substituida_por_id", colunas: ["substituida_por_id"] },
+  ck_pergunta_aberta__respondida_tem_resposta_e_data: { tabela: "pergunta_aberta", regra: "respondida tem resposta e data" },
+  ck_pergunta_aberta__estado_valores: { tabela: "pergunta_aberta", regra: "estado só aceita: aberta, respondida, descartada" },
+  ck_comentario__pede_revisao_booleano: { tabela: "comentario", regra: "pede_revisao é sim ou não (0 ou 1)" },
+};

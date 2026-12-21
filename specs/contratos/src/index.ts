@@ -7,3 +7,6 @@ export * from "./eventos.ts";
 export * from "./regras.ts";
 export * from "./processos.ts";
 export * from "./conferir_processo.ts";
+export * from "./operacoes.ts";
+export * from "./operacoes_cadastro.ts";
+export * from "./catalogo.ts";

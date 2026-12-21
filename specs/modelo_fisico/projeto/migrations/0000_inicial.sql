@@ -129,7 +129,8 @@ CREATE TABLE `compromisso` (
 	`projeto_id` text,
 	`processo_id` text,
 	`tarefa_id` text,
-	`oportunidade_id` text,
+	`registro_origem_entidade` text,
+	`registro_origem_id` text,
 	`id_externo` text,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
@@ -141,13 +142,13 @@ CREATE TABLE `compromisso` (
 	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`processo_id`) REFERENCES `processo_aplicado`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`tarefa_id`) REFERENCES `tarefa`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`oportunidade_id`) REFERENCES `oportunidade`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_compromisso__dia_inteiro_booleano" CHECK(dia_inteiro IN (0, 1)),
 	CONSTRAINT "ck_compromisso__lembretes_json" CHECK(json_valid(lembretes)),
 	CONSTRAINT "ck_compromisso__participantes_json" CHECK(json_valid(participantes)),
-	CONSTRAINT "ck_compromisso__fim_depois_do_inicio" CHECK(fim IS NULL OR fim >= inicio)
+	CONSTRAINT "ck_compromisso__fim_depois_do_inicio" CHECK(fim IS NULL OR fim >= inicio),
+	CONSTRAINT "ck_compromisso__origem_com_tabela_e_registro_juntos" CHECK((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_compromisso__id_externo` ON `compromisso` (`id_externo`) WHERE excluido_em IS NULL AND id_externo IS NOT NULL;--> statement-breakpoint
@@ -156,7 +157,6 @@ CREATE INDEX `ix_compromisso__contato_id` ON `compromisso` (`contato_id`);--> st
 CREATE INDEX `ix_compromisso__projeto_id` ON `compromisso` (`projeto_id`);--> statement-breakpoint
 CREATE INDEX `ix_compromisso__processo_id` ON `compromisso` (`processo_id`);--> statement-breakpoint
 CREATE INDEX `ix_compromisso__tarefa_id` ON `compromisso` (`tarefa_id`);--> statement-breakpoint
-CREATE INDEX `ix_compromisso__oportunidade_id` ON `compromisso` (`oportunidade_id`);--> statement-breakpoint
 CREATE TABLE `configuracao` (
 	`id` text PRIMARY KEY NOT NULL,
 	`grupo` text NOT NULL,
@@ -350,11 +350,6 @@ CREATE TABLE `entregavel` (
 	`data_prevista` text,
 	`entregue_em` text,
 	`valido_ate` text,
-	`item_comercial_id` text,
-	`periodo` text,
-	`relacao_pacote` text,
-	`motivo_extra` text,
-	`ajuste_origem_id` text,
 	`ocorrencia_id` text,
 	`processo_id` text,
 	`tarefa_id` text,
@@ -373,8 +368,6 @@ CREATE TABLE `entregavel` (
 	FOREIGN KEY (`marca_id`) REFERENCES `marca`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`servico_id`) REFERENCES `servico`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`tipo_entregavel_id`) REFERENCES `tipo_entregavel`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`item_comercial_id`) REFERENCES `item_comercial`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`ajuste_origem_id`) REFERENCES `ajuste_medicao`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`ocorrencia_id`) REFERENCES `ocorrencia`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`processo_id`) REFERENCES `processo_aplicado`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`tarefa_id`) REFERENCES `tarefa`(`id`) ON UPDATE no action ON DELETE no action,
@@ -382,17 +375,13 @@ CREATE TABLE `entregavel` (
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_entregavel__situacao_valores" CHECK(situacao IN ('previsto', 'em_producao', 'pronto', 'entregue', 'cancelado')),
-	CONSTRAINT "ck_entregavel__relacao_pacote_valores" CHECK(relacao_pacote IN ('do_pacote', 'extra')),
 	CONSTRAINT "ck_entregavel__visivel_ao_cliente_booleano" CHECK(visivel_ao_cliente IN (0, 1)),
-	CONSTRAINT "ck_entregavel__extra_tem_motivo_r15" CHECK(relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL),
-	CONSTRAINT "ck_entregavel__relacao_com_o_pacote_so_com_item" CHECK(relacao_pacote IS NULL OR item_comercial_id IS NOT NULL),
 	CONSTRAINT "ck_entregavel__entregue_tem_data" CHECK(situacao <> 'entregue' OR entregue_em IS NOT NULL)
 );
 --> statement-breakpoint
 CREATE INDEX `ix_entregavel__dono_id_data_prevista` ON `entregavel` (`dono_id`,`data_prevista`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__dono_id_entregue_em` ON `entregavel` (`dono_id`,`entregue_em`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__entregue_em` ON `entregavel` (`entregue_em`);--> statement-breakpoint
-CREATE INDEX `ix_entregavel__item_comercial_id_periodo` ON `entregavel` (`item_comercial_id`,`periodo`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__situacao_data_prevista` ON `entregavel` (`situacao`,`data_prevista`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__situacao_parcial` ON `entregavel` (`situacao`) WHERE situacao IN ('previsto', 'em_producao', 'pronto');--> statement-breakpoint
 CREATE INDEX `ix_entregavel__projeto_id` ON `entregavel` (`projeto_id`);--> statement-breakpoint
@@ -400,11 +389,37 @@ CREATE INDEX `ix_entregavel__area_id` ON `entregavel` (`area_id`);--> statement-
 CREATE INDEX `ix_entregavel__marca_id` ON `entregavel` (`marca_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__servico_id` ON `entregavel` (`servico_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__tipo_entregavel_id` ON `entregavel` (`tipo_entregavel_id`);--> statement-breakpoint
-CREATE INDEX `ix_entregavel__ajuste_origem_id` ON `entregavel` (`ajuste_origem_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__ocorrencia_id` ON `entregavel` (`ocorrencia_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__processo_id` ON `entregavel` (`processo_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__tarefa_id` ON `entregavel` (`tarefa_id`);--> statement-breakpoint
 CREATE INDEX `ix_entregavel__ponto_id` ON `entregavel` (`ponto_id`);--> statement-breakpoint
+CREATE TABLE `entregavel_pacote` (
+	`id` text PRIMARY KEY NOT NULL,
+	`entregavel_id` text NOT NULL,
+	`item_comercial_id` text NOT NULL,
+	`periodo` text,
+	`relacao_pacote` text,
+	`motivo_extra` text,
+	`ajuste_origem_id` text,
+	`criado_em` text NOT NULL,
+	`criado_por_id` text NOT NULL,
+	`alterado_em` text,
+	`alterado_por_id` text,
+	`excluido_em` text,
+	`versao_registro` integer DEFAULT 1 NOT NULL,
+	FOREIGN KEY (`entregavel_id`) REFERENCES `entregavel`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`item_comercial_id`) REFERENCES `item_comercial`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`ajuste_origem_id`) REFERENCES `ajuste_medicao`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
+	CONSTRAINT "ck_entregavel_pacote__relacao_pacote_valores" CHECK(relacao_pacote IN ('do_pacote', 'extra')),
+	CONSTRAINT "ck_entregavel_pacote__extra_tem_motivo_r15" CHECK(relacao_pacote IS NULL OR relacao_pacote <> 'extra' OR motivo_extra IS NOT NULL)
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `uq_entregavel_pacote__entregavel_id` ON `entregavel_pacote` (`entregavel_id`) WHERE excluido_em IS NULL;--> statement-breakpoint
+CREATE INDEX `ix_entregavel_pacote__item_comercial_id_periodo` ON `entregavel_pacote` (`item_comercial_id`,`periodo`);--> statement-breakpoint
+CREATE INDEX `ix_entregavel_pacote__entregavel_id` ON `entregavel_pacote` (`entregavel_id`);--> statement-breakpoint
+CREATE INDEX `ix_entregavel_pacote__ajuste_origem_id` ON `entregavel_pacote` (`ajuste_origem_id`);--> statement-breakpoint
 CREATE TABLE `etapa_funil` (
 	`id` text PRIMARY KEY NOT NULL,
 	`funil_id` text NOT NULL,
@@ -438,12 +453,10 @@ CREATE TABLE `evento_historico` (
 	`depois` text,
 	`diferenca` text,
 	`sugestao_id` text,
-	`reuniao_id` text,
 	`execucao_id` text,
 	`correlacao` text,
 	FOREIGN KEY (`ator_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`sugestao_id`) REFERENCES `sugestao`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`reuniao_id`) REFERENCES `reuniao`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`execucao_id`) REFERENCES `execucao`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_evento_historico__origem_valores" CHECK(origem IN ('ui', 'mcp', 'cron', 'evento', 'reuniao', 'canal', 'portal')),
 	CONSTRAINT "ck_evento_historico__acao_valores" CHECK(acao IN ('criar', 'alterar', 'excluir')),
@@ -457,7 +470,6 @@ CREATE INDEX `ix_evento_historico__momento` ON `evento_historico` (`momento`);--
 CREATE INDEX `ix_evento_historico__correlacao` ON `evento_historico` (`correlacao`);--> statement-breakpoint
 CREATE INDEX `ix_evento_historico__ator_id` ON `evento_historico` (`ator_id`);--> statement-breakpoint
 CREATE INDEX `ix_evento_historico__sugestao_id` ON `evento_historico` (`sugestao_id`);--> statement-breakpoint
-CREATE INDEX `ix_evento_historico__reuniao_id` ON `evento_historico` (`reuniao_id`);--> statement-breakpoint
 CREATE INDEX `ix_evento_historico__execucao_id` ON `evento_historico` (`execucao_id`);--> statement-breakpoint
 CREATE TABLE `evento_sistema` (
 	`id` text PRIMARY KEY NOT NULL,
@@ -469,7 +481,6 @@ CREATE TABLE `evento_sistema` (
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_evento_sistema__tipo_valores" CHECK(tipo IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')),
 	CONSTRAINT "ck_evento_sistema__dados_json" CHECK(json_valid(dados))
 );
 --> statement-breakpoint
@@ -504,7 +515,6 @@ CREATE TABLE `execucao` (
 	CONSTRAINT "ck_execucao__resultado_valores" CHECK(resultado IN ('entregue', 'falhou', 'interrompida')),
 	CONSTRAINT "ck_execucao__entradas_usadas_json" CHECK(json_valid(entradas_usadas)),
 	CONSTRAINT "ck_execucao__saidas_json" CHECK(json_valid(saidas)),
-	CONSTRAINT "ck_execucao__ferramenta_valores" CHECK(ferramenta IN ('claude_code', 'codex')),
 	CONSTRAINT "ck_execucao__consumo_json" CHECK(json_valid(consumo)),
 	CONSTRAINT "ck_execucao__ferramenta_e_prompt_json" CHECK(json_valid(ferramenta_e_prompt)),
 	CONSTRAINT "ck_execucao__terminada_tem_fim" CHECK(resultado IS NULL OR fim IS NOT NULL),
@@ -602,7 +612,6 @@ CREATE TABLE `gatilho_evento` (
 	FOREIGN KEY (`modelo_processo_id`) REFERENCES `modelo_processo`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_gatilho_evento__tipo_evento_valores" CHECK(tipo_evento IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado')),
 	CONSTRAINT "ck_gatilho_evento__filtro_json" CHECK(json_valid(filtro)),
 	CONSTRAINT "ck_gatilho_evento__preenchimento_json" CHECK(json_valid(preenchimento)),
 	CONSTRAINT "ck_gatilho_evento__ativo_booleano" CHECK(ativo IN (0, 1))
@@ -626,8 +635,6 @@ CREATE TABLE `indicador_mensal` (
 	`versao_registro` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_indicador_mensal__indicador_valores" CHECK(indicador IN ('leads_novos', 'propostas_enviadas', 'negociacoes_ganhas', 'negociacoes_perdidas', 'valor_ganho_centavos', 'recebido_centavos', 'em_atraso_centavos', 'entregues', 'entregues_no_prazo', 'extras', 'tarefas_concluidas_voce', 'tarefas_concluidas_claude', 'falhas_claude')),
-	CONSTRAINT "ck_indicador_mensal__recorte_valores" CHECK(recorte IN ('total', 'funil', 'servico', 'contato')),
 	CONSTRAINT "ck_indicador_mensal__total_nao_tem_recorte" CHECK((recorte = 'total') = (recorte_id IS NULL))
 );
 --> statement-breakpoint
@@ -644,6 +651,8 @@ CREATE TABLE `item_comercial` (
 	`quantidade` real DEFAULT 1 NOT NULL,
 	`valor` integer NOT NULL,
 	`periodicidade` text,
+	`projeto_id` text,
+	`rotina_id` text,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
 	`alterado_em` text,
@@ -653,6 +662,8 @@ CREATE TABLE `item_comercial` (
 	FOREIGN KEY (`proposta_id`) REFERENCES `proposta`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`contrato_id`) REFERENCES `contrato`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`servico_id`) REFERENCES `servico`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
+	FOREIGN KEY (`rotina_id`) REFERENCES `rotina`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_item_comercial__periodicidade_valores" CHECK(periodicidade IN ('semanal', 'quinzenal', 'mensal', 'bimestral', 'trimestral', 'semestral', 'anual')),
@@ -662,6 +673,8 @@ CREATE TABLE `item_comercial` (
 CREATE INDEX `ix_item_comercial__proposta_id_ordem` ON `item_comercial` (`proposta_id`,`ordem`);--> statement-breakpoint
 CREATE INDEX `ix_item_comercial__contrato_id_ordem` ON `item_comercial` (`contrato_id`,`ordem`);--> statement-breakpoint
 CREATE INDEX `ix_item_comercial__servico_id` ON `item_comercial` (`servico_id`);--> statement-breakpoint
+CREATE INDEX `ix_item_comercial__projeto_id` ON `item_comercial` (`projeto_id`);--> statement-breakpoint
+CREATE INDEX `ix_item_comercial__rotina_id` ON `item_comercial` (`rotina_id`);--> statement-breakpoint
 CREATE TABLE `item_sugestao` (
 	`id` text PRIMARY KEY NOT NULL,
 	`sugestao_id` text NOT NULL,
@@ -749,9 +762,10 @@ CREATE TABLE `link` (
 	`titulo` text NOT NULL,
 	`descricao` text,
 	`endereco` text NOT NULL,
-	`id_drive` text,
+	`id_externo` text,
 	`principal` integer DEFAULT 0 NOT NULL,
-	`modelo_pastas_id` text,
+	`registro_origem_entidade` text,
+	`registro_origem_id` text,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
 	`alterado_em` text,
@@ -760,17 +774,16 @@ CREATE TABLE `link` (
 	`versao_registro` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`contato_id`) REFERENCES `contato`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`modelo_pastas_id`) REFERENCES `modelo_estrutura_pastas`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_link__tipo_valores" CHECK(tipo IN ('pasta_drive', 'figma', 'documento', 'outro')),
+	CONSTRAINT "ck_link__tipo_valores" CHECK(tipo IN ('pasta', 'design', 'documento', 'outro')),
 	CONSTRAINT "ck_link__principal_booleano" CHECK(principal IN (0, 1)),
-	CONSTRAINT "ck_link__exatamente_um_entre_contato_e_projeto_a_8" CHECK((contato_id IS NULL) <> (projeto_id IS NULL))
+	CONSTRAINT "ck_link__exatamente_um_entre_contato_e_projeto_a_8" CHECK((contato_id IS NULL) <> (projeto_id IS NULL)),
+	CONSTRAINT "ck_link__origem_com_tabela_e_registro_juntos" CHECK((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 --> statement-breakpoint
 CREATE INDEX `ix_link__contato_id` ON `link` (`contato_id`);--> statement-breakpoint
 CREATE INDEX `ix_link__projeto_id` ON `link` (`projeto_id`);--> statement-breakpoint
-CREATE INDEX `ix_link__modelo_pastas_id` ON `link` (`modelo_pastas_id`);--> statement-breakpoint
 CREATE TABLE `marca` (
 	`id` text PRIMARY KEY NOT NULL,
 	`contato_id` text NOT NULL,
@@ -867,8 +880,7 @@ CREATE TABLE `modelo_estrutura_pastas` (
 	`versao_registro` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_modelo_estrutura_pastas__arvore_json" CHECK(json_valid(arvore)),
-	CONSTRAINT "ck_modelo_estrutura_pastas__quando_criar_valores" CHECK(quando_criar IN ('tarefa_pronta', 'ponto_aguardando_validacao', 'ponto_aprovado', 'proposta_aceita', 'pagamento_confirmado', 'entregavel_ganhou_data', 'contrato_perto_do_fim', 'medicao_pronta_para_fechar', 'testes_esgotados', 'processo_iniciado', 'processo_concluido', 'tarefa_falhou', 'registro_criado', 'registro_alterado'))
+	CONSTRAINT "ck_modelo_estrutura_pastas__arvore_json" CHECK(json_valid(arvore))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_modelo_estrutura_pastas__nome` ON `modelo_estrutura_pastas` (`nome`) WHERE excluido_em IS NULL;--> statement-breakpoint
@@ -898,18 +910,21 @@ CREATE TABLE `modelo_processo` (
 	`descricao` text,
 	`situacao` text DEFAULT 'ativo' NOT NULL,
 	`versao_atual` integer DEFAULT 1 NOT NULL,
+	`area_id` text,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
 	`alterado_em` text,
 	`alterado_por_id` text,
 	`excluido_em` text,
 	`versao_registro` integer DEFAULT 1 NOT NULL,
+	FOREIGN KEY (`area_id`) REFERENCES `area_interna`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_modelo_processo__situacao_valores" CHECK(situacao IN ('ativo', 'arquivado'))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_modelo_processo__nome` ON `modelo_processo` (`nome`) WHERE excluido_em IS NULL;--> statement-breakpoint
+CREATE INDEX `ix_modelo_processo__area_id` ON `modelo_processo` (`area_id`);--> statement-breakpoint
 CREATE TABLE `modelo_tarefa` (
 	`id` text PRIMARY KEY NOT NULL,
 	`nome` text NOT NULL,
@@ -935,7 +950,8 @@ CREATE TABLE `nota` (
 	`processo_id` text,
 	`tipo` text DEFAULT 'anotacao' NOT NULL,
 	`texto` text NOT NULL,
-	`reuniao_id` text,
+	`registro_origem_entidade` text,
+	`registro_origem_id` text,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
 	`alterado_em` text,
@@ -946,10 +962,10 @@ CREATE TABLE `nota` (
 	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`modelo_processo_id`) REFERENCES `modelo_processo`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`processo_id`) REFERENCES `processo_aplicado`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`reuniao_id`) REFERENCES `reuniao`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_nota__tipo_valores" CHECK(tipo IN ('anotacao', 'aprendizado')),
+	CONSTRAINT "ck_nota__origem_com_tabela_e_registro_juntos" CHECK((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL)),
 	CONSTRAINT "ck_nota__exatamente_um_dono_a_8" CHECK((CASE WHEN contato_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN projeto_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN modelo_processo_id IS NULL THEN 0 ELSE 1 END) + (CASE WHEN processo_id IS NULL THEN 0 ELSE 1 END) = 1)
 );
 --> statement-breakpoint
@@ -957,7 +973,6 @@ CREATE INDEX `ix_nota__contato_id` ON `nota` (`contato_id`);--> statement-breakp
 CREATE INDEX `ix_nota__projeto_id` ON `nota` (`projeto_id`);--> statement-breakpoint
 CREATE INDEX `ix_nota__modelo_processo_id` ON `nota` (`modelo_processo_id`);--> statement-breakpoint
 CREATE INDEX `ix_nota__processo_id` ON `nota` (`processo_id`);--> statement-breakpoint
-CREATE INDEX `ix_nota__reuniao_id` ON `nota` (`reuniao_id`);--> statement-breakpoint
 CREATE TABLE `notificacao` (
 	`id` text PRIMARY KEY NOT NULL,
 	`regra_id` text NOT NULL,
@@ -977,7 +992,6 @@ CREATE TABLE `notificacao` (
 	FOREIGN KEY (`regra_id`) REFERENCES `regra_lembrete`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_notificacao__canal_valores" CHECK(canal IN ('telegram', 'email')),
 	CONSTRAINT "ck_notificacao__situacao_envio_valores" CHECK(situacao_envio IN ('pendente', 'enviada', 'falhou')),
 	CONSTRAINT "ck_notificacao__enviada_tem_data" CHECK(situacao_envio <> 'enviada' OR enviada_em IS NOT NULL)
 );
@@ -1260,8 +1274,6 @@ CREATE INDEX `ix_processo_aplicado__ligacao_origem_id` ON `processo_aplicado` (`
 CREATE TABLE `projeto` (
 	`id` text PRIMARY KEY NOT NULL,
 	`contato_id` text NOT NULL,
-	`contrato_id` text,
-	`item_comercial_id` text,
 	`servico_id` text,
 	`nome` text NOT NULL,
 	`descricao` text,
@@ -1275,8 +1287,6 @@ CREATE TABLE `projeto` (
 	`excluido_em` text,
 	`versao_registro` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`contato_id`) REFERENCES `contato`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`contrato_id`) REFERENCES `contrato`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`item_comercial_id`) REFERENCES `item_comercial`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`servico_id`) REFERENCES `servico`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
@@ -1284,8 +1294,6 @@ CREATE TABLE `projeto` (
 );
 --> statement-breakpoint
 CREATE INDEX `ix_projeto__contato_id_estado` ON `projeto` (`contato_id`,`estado`);--> statement-breakpoint
-CREATE INDEX `ix_projeto__contrato_id` ON `projeto` (`contrato_id`);--> statement-breakpoint
-CREATE INDEX `ix_projeto__item_comercial_id` ON `projeto` (`item_comercial_id`);--> statement-breakpoint
 CREATE INDEX `ix_projeto__servico_id` ON `projeto` (`servico_id`);--> statement-breakpoint
 CREATE TABLE `proposta` (
 	`id` text PRIMARY KEY NOT NULL,
@@ -1385,7 +1393,7 @@ CREATE TABLE `regra_lembrete` (
 	`nome` text NOT NULL,
 	`tipo` text NOT NULL,
 	`parametros` text NOT NULL,
-	`canal` text DEFAULT 'telegram' NOT NULL,
+	`canais` text,
 	`ativa` integer DEFAULT 1 NOT NULL,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
@@ -1397,7 +1405,7 @@ CREATE TABLE `regra_lembrete` (
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_regra_lembrete__tipo_valores" CHECK(tipo IN ('antes_do_prazo', 'antes_do_compromisso', 'horario_fixo', 'atraso', 'prazo_em_risco', 'evento', 'sem_atividade', 'pontos_em_aberto')),
 	CONSTRAINT "ck_regra_lembrete__parametros_json" CHECK(json_valid(parametros)),
-	CONSTRAINT "ck_regra_lembrete__canal_valores" CHECK(canal IN ('telegram', 'email')),
+	CONSTRAINT "ck_regra_lembrete__canais_json" CHECK(json_valid(canais)),
 	CONSTRAINT "ck_regra_lembrete__ativa_booleano" CHECK(ativa IN (0, 1))
 );
 --> statement-breakpoint
@@ -1480,7 +1488,6 @@ CREATE TABLE `rotina` (
 	`dono_id` text NOT NULL,
 	`projeto_id` text,
 	`area_id` text,
-	`pacote_id` text,
 	`parametros` text,
 	`recorrencia` text NOT NULL,
 	`inicio` text NOT NULL,
@@ -1497,7 +1504,6 @@ CREATE TABLE `rotina` (
 	FOREIGN KEY (`dono_id`) REFERENCES `contato`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`area_id`) REFERENCES `area_interna`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`pacote_id`) REFERENCES `item_comercial`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_rotina__parametros_json" CHECK(json_valid(parametros)),
@@ -1512,13 +1518,11 @@ CREATE INDEX `ix_rotina__modelo_tarefa_id` ON `rotina` (`modelo_tarefa_id`);--> 
 CREATE INDEX `ix_rotina__dono_id` ON `rotina` (`dono_id`);--> statement-breakpoint
 CREATE INDEX `ix_rotina__projeto_id` ON `rotina` (`projeto_id`);--> statement-breakpoint
 CREATE INDEX `ix_rotina__area_id` ON `rotina` (`area_id`);--> statement-breakpoint
-CREATE INDEX `ix_rotina__pacote_id` ON `rotina` (`pacote_id`);--> statement-breakpoint
 CREATE TABLE `servico` (
 	`id` text PRIMARY KEY NOT NULL,
 	`nome` text NOT NULL,
 	`descricao` text,
 	`modelo_processo_id` text,
-	`pagina_padrao_id` text,
 	`ativo` integer DEFAULT 1 NOT NULL,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
@@ -1527,7 +1531,6 @@ CREATE TABLE `servico` (
 	`excluido_em` text,
 	`versao_registro` integer DEFAULT 1 NOT NULL,
 	FOREIGN KEY (`modelo_processo_id`) REFERENCES `modelo_processo`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`pagina_padrao_id`) REFERENCES `modelo_pagina`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	CONSTRAINT "ck_servico__ativo_booleano" CHECK(ativo IN (0, 1))
@@ -1535,11 +1538,10 @@ CREATE TABLE `servico` (
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_servico__nome` ON `servico` (`nome`) WHERE excluido_em IS NULL;--> statement-breakpoint
 CREATE INDEX `ix_servico__modelo_processo_id` ON `servico` (`modelo_processo_id`);--> statement-breakpoint
-CREATE INDEX `ix_servico__pagina_padrao_id` ON `servico` (`pagina_padrao_id`);--> statement-breakpoint
 CREATE TABLE `sessao_agente` (
 	`id` text PRIMARY KEY NOT NULL,
 	`ator_id` text NOT NULL,
-	`ferramenta` text DEFAULT 'claude_code' NOT NULL,
+	`ferramenta` text NOT NULL,
 	`acionada_por` text NOT NULL,
 	`inicio` text NOT NULL,
 	`fim` text,
@@ -1554,8 +1556,7 @@ CREATE TABLE `sessao_agente` (
 	FOREIGN KEY (`ator_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_sessao_agente__ferramenta_valores" CHECK(ferramenta IN ('claude_code', 'codex')),
-	CONSTRAINT "ck_sessao_agente__acionada_por_valores" CHECK(acionada_por IN ('canal', 'telegram', 'botao', 'rotina'))
+	CONSTRAINT "ck_sessao_agente__acionada_por_valores" CHECK(acionada_por IN ('aviso', 'mensagem', 'botao', 'rotina'))
 );
 --> statement-breakpoint
 CREATE INDEX `ix_sessao_agente__inicio` ON `sessao_agente` (`inicio`);--> statement-breakpoint
@@ -1595,7 +1596,7 @@ CREATE TABLE `sugestao` (
 	FOREIGN KEY (`autor_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_sugestao__origem_valores" CHECK(origem IN ('claude', 'reuniao', 'usuario')),
+	CONSTRAINT "ck_sugestao__origem_valores" CHECK(origem IN ('agente', 'reuniao', 'usuario')),
 	CONSTRAINT "ck_sugestao__estado_valores" CHECK(estado IN ('pendente', 'aprovado', 'parcialmente_aprovado', 'rejeitado')),
 	CONSTRAINT "ck_sugestao__decidida_tem_data" CHECK(estado = 'pendente' OR decidida_em IS NOT NULL)
 );
@@ -1607,7 +1608,8 @@ CREATE TABLE `tarefa` (
 	`processo_id` text,
 	`dono_id` text,
 	`projeto_id` text,
-	`oportunidade_id` text,
+	`registro_origem_entidade` text,
+	`registro_origem_id` text,
 	`area_id` text,
 	`versao_modelo_id` text NOT NULL,
 	`apelido` text,
@@ -1641,7 +1643,6 @@ CREATE TABLE `tarefa` (
 	FOREIGN KEY (`processo_id`) REFERENCES `processo_aplicado`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`dono_id`) REFERENCES `contato`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`projeto_id`) REFERENCES `projeto`(`id`) ON UPDATE no action ON DELETE no action,
-	FOREIGN KEY (`oportunidade_id`) REFERENCES `oportunidade`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`area_id`) REFERENCES `area_interna`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`versao_modelo_id`) REFERENCES `versao_modelo_tarefa`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`responsavel_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
@@ -1661,7 +1662,8 @@ CREATE TABLE `tarefa` (
 	CONSTRAINT "ck_tarefa__dispensada_tem_motivo" CHECK(estado <> 'dispensada' OR motivo_dispensa IS NOT NULL),
 	CONSTRAINT "ck_tarefa__aguardando_entrada_diz_o_que_falta" CHECK(estado <> 'aguardando_entrada' OR entrada_faltando IS NOT NULL),
 	CONSTRAINT "ck_tarefa__pelo_menos_uma_tentativa" CHECK(tentativas_ia >= 1),
-	CONSTRAINT "ck_tarefa__tentativas_usadas_nao_negativas" CHECK(tentativas_ia_usadas >= 0)
+	CONSTRAINT "ck_tarefa__tentativas_usadas_nao_negativas" CHECK(tentativas_ia_usadas >= 0),
+	CONSTRAINT "ck_tarefa__origem_com_tabela_e_registro_juntos" CHECK((registro_origem_entidade IS NULL) = (registro_origem_id IS NULL))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `uq_tarefa__processo_id_apelido` ON `tarefa` (`processo_id`,`apelido`) WHERE excluido_em IS NULL AND processo_id IS NOT NULL;--> statement-breakpoint
@@ -1670,7 +1672,6 @@ CREATE INDEX `ix_tarefa__processo_id_posicao` ON `tarefa` (`processo_id`,`posica
 CREATE INDEX `ix_tarefa__estado_prazo` ON `tarefa` (`estado`,`prazo`);--> statement-breakpoint
 CREATE INDEX `ix_tarefa__dono_id_estado` ON `tarefa` (`dono_id`,`estado`);--> statement-breakpoint
 CREATE INDEX `ix_tarefa__projeto_id` ON `tarefa` (`projeto_id`);--> statement-breakpoint
-CREATE INDEX `ix_tarefa__oportunidade_id` ON `tarefa` (`oportunidade_id`);--> statement-breakpoint
 CREATE INDEX `ix_tarefa__area_id` ON `tarefa` (`area_id`);--> statement-breakpoint
 CREATE INDEX `ix_tarefa__versao_modelo_id` ON `tarefa` (`versao_modelo_id`);--> statement-breakpoint
 CREATE INDEX `ix_tarefa__responsavel_id` ON `tarefa` (`responsavel_id`);--> statement-breakpoint
@@ -1698,7 +1699,6 @@ CREATE TABLE `tipo_entregavel` (
 	`nome` text NOT NULL,
 	`descricao` text,
 	`servico_padrao_id` text,
-	`vai_para_rede` integer DEFAULT 0 NOT NULL,
 	`ativo` integer DEFAULT 1 NOT NULL,
 	`criado_em` text NOT NULL,
 	`criado_por_id` text NOT NULL,
@@ -1709,7 +1709,6 @@ CREATE TABLE `tipo_entregavel` (
 	FOREIGN KEY (`servico_padrao_id`) REFERENCES `servico`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`criado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
 	FOREIGN KEY (`alterado_por_id`) REFERENCES `ator`(`id`) ON UPDATE no action ON DELETE no action,
-	CONSTRAINT "ck_tipo_entregavel__vai_para_rede_booleano" CHECK(vai_para_rede IN (0, 1)),
 	CONSTRAINT "ck_tipo_entregavel__ativo_booleano" CHECK(ativo IN (0, 1))
 );
 --> statement-breakpoint

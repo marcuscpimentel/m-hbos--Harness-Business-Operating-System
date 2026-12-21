@@ -76,7 +76,7 @@ Nome, versão, objetivo, duração padrão, modo padrão, se é apta para IA e s
   - `modelo_ia`: o modelo que executa a tarefa em modo IA, de uma lista aberta nas Configurações (vazio = o padrão da ferramenta);
   - `tentativas_ia`: quantas vezes a tarefa volta à fila em modo IA depois de uma falha, antes de seguir como manual (padrão **1**, que é a regra da D-029).
 - **(novo, 18/12) Uma tarefa não tem decisão sua no meio (D-048).** Se o roteiro precisa que você decida algo no meio, a tarefa vira duas, com um ponto de ancoragem entre elas. É a mesma lógica de dividir a tarefa mista (D-029) e do PARA QUANDO das skills.
-- **`efeitos`:** operações do catálogo que o sistema faz quando a tarefa termina (ou depois do ponto do trecho dela), pelas regras do domínio: por exemplo, criar a proposta, planejar os entregáveis do mês ou aplicar outro processo (D-024, D-038). Efeito sensível passa por sugestão (D-005, D-037). Exemplo:
+- **`efeitos`:** operações do catálogo que o sistema faz quando a tarefa termina (ou depois do ponto do trecho dela), pelas regras do domínio: por exemplo, criar a proposta, planejar os entregáveis do mês ou aplicar outro processo (D-024, D-038). O catálogo (`CONTRATOS.md` §7) diz quais operações podem ser efeito, quais só rodam depois do ponto (as de dinheiro e as que rodam sozinhas, CT-33) e o que cada uma faz quando a tarefa é refeita: o efeito nunca se repete do zero (CT-34). Exemplo:
   ```json
   [ { "op": "aplicar_processo", "para_cada": "{{agenda}}", "quando": "depois_do_ponto",
       "dados": { "modelo_processo_id": "mp_post", "dono_id": "{{processo.dono_id}}",

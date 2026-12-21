@@ -1,6 +1,6 @@
 # Arquitetura do harness — como o Harness Business Operating System (mHBOS) funciona por dentro
 
-**Versão:** 18/12/2026, com o banco e os contratos atualizados em 20/12/2026 (D-055) · **Status:** validada pelo usuário em 18/12/2026, item a item (D-048 a D-051, D-053 e D-054). A parte de Claude Code e Codex (D-052) está **em estudo** (Q-090); desde 20/12/2026 o banco já guarda qual das duas ferramentas fez cada execução.
+**Versão:** 18/12/2026, com o banco e os contratos atualizados em 20/12/2026 (D-055) · **Status:** validada pelo usuário em 18/12/2026, item a item (D-048 a D-051, D-053 e D-054). A parte de Claude Code e Codex (D-052) está **em estudo** (Q-090), com os itens 1 e 2 respondidos em 21/12/2026 (D-057: o botão escolhe a ferramenta); desde 20/12/2026 o banco já guarda qual das duas ferramentas fez cada execução.
 **Para que serve:** explicar, com exemplos, como o sistema e o agente trabalham juntos: tudo é processo, tudo é estado, a fila, a memória no banco, o contexto de cada tarefa, os pontos de ancoragem e a parte estratégica. É a versão revisada do documento de trabalho de 18/12, já com as correções do usuário (`COMPATIBILIZACAO.md`, C-93).
 **Precedência:** em caso de conflito, vale a ordem única do `00_LEIA_PRIMEIRO.md`: as decisões validadas e a `ESPECIFICACAO_TECNICA.md` vêm antes deste documento. O formato exato de Modelos e Processos está no `MODELO_PROCESSOS_E_TAREFAS.md`.
 
@@ -368,6 +368,10 @@ O desenho proposto, para o estudo:
 - **Quem escolhe:** o sistema, por regra, antes de cada tarefa de IA: a ferramenta que a tarefa pede ou, se ela aceita qualquer uma, a que ainda tem cota. Se as duas estão no limite, a tarefa espera. Não gasta modelo para decidir.
 - **Como chamar:** pela página oficial da Anthropic conferida em 18/12/2026, o Claude Code original sem tela (`claude -p`), logado na própria assinatura, é aceito e gasta o limite dela; o login da assinatura continua proibido no Agent SDK e em programas de terceiros. As regras do Codex precisam ser conferidas.
 
+
+**Decidido em 21/12/2026 (D-057).** O usuário: "então, acho que eu quero que vc deixe um caminho nocódigo para isso, e se ele vai chamar o codex ou o claude code depende de um botão que eu deixei selecionado no sistema". O agente é o Claude Code ou o Codex, conforme o botão "ferramenta preferida" das Configurações, e não pela cota. O Claude Code é acordado pelo canal (Exemplo do canal na especificação, §8.3); o Codex, por um iniciador no mesmo computador, que abre o Codex pelo Codex App Server com o mesmo aviso. Os dois usam as mesmas ferramentas do MCP. Continuam em estudo: o executor na VPS e o que fazer quando a ferramenta escolhida chega no limite.
+
+**Complemento de 21/12/2026 (D-058).** A ferramenta deixou de ser uma lista fechada no banco: é a lista `ferramentas_ia` das Configurações, que você edita, e a configuração `conector_por_ferramenta` diz qual conector acorda cada uma. Uma ferramenta nova é um valor novo e um conector novo, sem mexer no banco. As rotinas das 7h e das 19h, o botão "Aprovar e continuar", o "Iniciar reunião" e a resposta por mensagem também vão para a ferramenta escolhida; como o Codex faz cada um continua na Q-090.
 ---
 
 ## 14. Onde cada ideia de 18/12 está nas specs
@@ -391,7 +395,7 @@ O desenho proposto, para o estudo:
 | 20. Erro é da etapa | D-054 | §6 (tarefa) e §7 item 10 |
 | 21. Saída conferida | D-051 | §7 item 11 |
 | Registro de execuções com consumo | D-051 | §11 item 4 |
-| Claude Code e Codex, controle de cota | D-052 (em estudo) | Q-090; §8.1 |
+| Claude Code e Codex, controle de cota | D-052 (em estudo), D-057 (o botão escolhe a ferramenta), D-058 (a ferramenta é uma lista que você edita, e as rotinas e os botões seguem o botão) | Q-090; §8.1 e §8.3 |
 | Aprendizado com aprovação das skills | D-050 | Formato de processos §6 |
 
 O que isso mudou no banco e nos contratos está em `COMPATIBILIZACAO.md` ("Arquitetura do harness", itens 1 a 14): aplicado em 20/12/2026, depois da revisão do usuário item a item (D-055, versão 1.65).

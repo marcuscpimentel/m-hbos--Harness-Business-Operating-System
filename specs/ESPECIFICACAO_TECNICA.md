@@ -18,7 +18,7 @@
 
 ## 1. Visão do produto
 
-O mHBOS é um sistema de **gestão, produção de conteúdo e orquestração de agentes** para **empresas** de qualquer tipo. O primeiro uso, e o exemplo de todo este pacote, é uma agência que está começando (2027), operada por **um fundador**. **[VALIDADO, D-001 e D-041]** O que fica fora do sistema está nos anti-requisitos (§15).
+O mHBOS é um sistema de **gestão, produção de conteúdo e orquestração de agentes** para **empresas** de qualquer tipo. Os exemplos deste pacote usam uma empresa fictícia, a **Agência Exemplo**, que está começando (2027) e é operada por **um fundador**. Ela é só exemplo, não um limite: nada no sistema é feito para um tipo de negócio só. **[VALIDADO, D-001 e D-041]** O que fica fora do sistema está nos anti-requisitos (§15).
 
 Ela cobre:
 - **Operação:** clientes, projetos, processos e tarefas, **entregáveis** (D-038), calendário, rotinas.
@@ -31,7 +31,7 @@ Objetivos centrais:
 3. **Automação progressiva com qualidade:** tarefas que começam manuais ou guiadas e passam a ser executadas pelo Claude conforme se provam estáveis (D-016, D-018).
 4. **Preparado para agentes:** o sistema é o **harness**: guarda a memória, as tarefas e os dados, e orquestra o trabalho dos agentes de IA, que executam ao lado dele (hoje o Claude Code; usar também o Codex está em estudo, Q-090). Você decide nos pontos de ancoragem; os modelos executam (D-005, D-048).
 
-Uso em 2027: a **maioria dos processos é interna** (marketing para redes sociais, propostas de parceria, materiais comerciais) e o volume é baixo (D-017).
+No exemplo da Agência Exemplo, em 2027 a **maioria dos processos é interna** (marketing para redes sociais, propostas de parceria, materiais comerciais) e o volume é baixo (D-017).
 
 ---
 
@@ -49,8 +49,8 @@ Uso em 2027: a **maioria dos processos é interna** (marketing para redes sociai
 | P8 | **A fila fica no sistema, como fonte única de verdade.** Canais, Telegram e rotinas só levam avisos. O Claude sempre lê o conteúdo pelo MCP. | D-023 |
 | P9 | **Independente de modelo de IA.** Qualquer cliente MCP pode operar o sistema. | D-006 |
 | P10 | **Infraestrutura gratuita ou barata.** Plano gratuito do Cloudflare no início; Workers Paid (US$ 5/mês) quando a operação ficar crítica. | D-003 |
-| P11 | **Comercial flexível ("agência é consultoria").** Termos comerciais (pacotes, parcelas, vigência) **nunca ficam fixos** no código: itens livres, parcelas livres, modelos de condições nas Configurações e campos personalizados. Renovação e reajuste são manuais (D-041). | D-031, D-041 |
-| P12 | **Acoplamento muito fraco e independência do banco.** Portas (interfaces) no núcleo; adaptadores fora dele; **uma função por operação** (caso de uso); **injeção de dependências** por composição explícita; troca de banco = novo adaptador, sem mudar o núcleo, garantida por testes de contrato. | D-036 |
+| P11 | **Condições comerciais configuráveis.** Termos comerciais (pacotes, parcelas, vigência) **nunca ficam fixos** no código: itens livres, parcelas livres, modelos de condições nas Configurações e campos personalizados. Renovação e reajuste são manuais (D-041). | D-031, D-041 |
+| P12 | **Acoplamento muito fraco e independência do banco.** Portas (interfaces) no núcleo; adaptadores fora dele; **uma função por operação** (caso de uso); **injeção de dependências** por composição explícita; troca de banco = novo adaptador, sem mudar o núcleo, garantida por testes de contrato. **Funcionalidades como conectores:** o que dá para ligar, desligar ou trocar fica fora do núcleo e não o prejudica ("gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app"). **Nada sob medida no núcleo (D-058):** o núcleo não aponta para as partes específicas; quando uma delas tem dados de um registro do núcleo, a ligação fica do lado dela. O agente e os canais de aviso são listas que você edita, e nenhum nome de fornecedor fica no núcleo. | D-036, D-057, D-058 |
 | P13 | **O comportamento do processo é configuração do processo.** Testes, tentativas, abrangência, escalonamento e regras parecidas ficam no Modelo de Processo ou de Tarefa, como dados. O backend só sabe executar os tipos. Os processos precisam ser flexíveis e ter autonomia. | Diretriz do usuário, 16/12; D-042 |
 | P14 | **Tudo o que se cadastra à mão também entra por JSON.** Um LLM (o Claude pelo MCP, ou outro, com o JSON colado por você) prepara as mudanças; o sistema valida com as mesmas regras do formulário e cria uma **sugestão**, que você aprova item a item. As operações são as mesmas da API e do MCP. É o que deixa os LLMs ajudarem a gerir o sistema. | D-043, D-013, D-036, D-037 |
 | P15 | **Tudo é processo, tudo é estado, decisão só no ponto.** Todo trabalho (de cliente, rotina, planejamento, estratégia, avulso) é processo com tarefas e pontos de ancoragem. Toda tarefa é sua ou do agente. Decisão sua só acontece num ponto: decisão no meio vira duas tarefas com um ponto entre elas. Processos que organizam processos ficam numa camada rasa (dois níveis). | D-048 |
@@ -132,23 +132,25 @@ O D1 cobra **linhas percorridas**, não linhas devolvidas: **toda consulta frequ
 
 ## 5. Modelo de domínio (entidades)
 
+**Tudo são processos na mesma estrutura** (etapas, pontos de ancoragem, agente), **agrupados por setor**: os setores são a área interna, que a empresa cria, renomeia e desativa (por exemplo, Comercial, Operações, Marketing), e cada Modelo de Processo pode dizer o seu setor (D-058). Os blocos abaixo dividem os dados, não o sistema: o núcleo são Fundação, Contatos e marcas, Projetos e entregáveis, Biblioteca, Execução e Agenda; as outras partes são específicas, e o núcleo não aponta para elas.
+
 **O modelo de dados tem três camadas:** o `MODELO_CONCEITUAL.md` (todas as coisas que o sistema guarda, os dados de cada uma e as ligações, em linguagem de negócio) e o **`MODELO_LOGICO.md`** (cada tabela e coluna com tipo, obrigatoriedade, regras, únicos e índices, independente de banco; gerado de `modelo_logico/`, D-044, validado em 17/12) e o **`MODELO_FISICO.md`** (o esquema Drizzle gerado do lógico, as migrações do D1 e a medida das consultas com três anos de histórico; D-045, validado em 17/12). Os números de meses passados para análise vêm do **fechamento mensal de indicadores**, guardado numa tabela pequena à parte (`indicador_mensal`, D-046, §5.5). O formato de Modelos, Processos Aplicados, Tarefas e Pontos está em `MODELO_PROCESSOS_E_TAREFAS.md`. Resumo dos blocos:
 
 | Bloco | O que guarda |
 |---|---|
-| Fundação | Atores (pessoa, Claude, sistema, cliente externo), credenciais, histórico completo, eventos do sistema, configurações, campos personalizados, **sugestões**, regras de lembrete e notificações |
+| Fundação | Atores (pessoa, agente, sistema, cliente externo), credenciais, histórico completo, eventos do sistema, configurações, campos personalizados, **sugestões**, regras de lembrete e notificações |
 | Contatos e marcas | Contato (lead, cliente, ex-cliente; **a empresa é o contato interno**), com etiquetas (por exemplo, `parceiro`) e ficha em texto; marcas |
-| Comercial | Serviços, funis e etapas, oportunidades, propostas (com versões), itens, parcelas, aberturas, modelos de condições e de página, formulários |
-| Contratos e pagamentos | Contratos (com pausar e finalizar, D-041); **parcelas com prazo e marcação de paga**, cadastradas à mão ou por JSON (D-041, D-043); previsão de entregáveis; medições de período e de entrega, com os ajustes (D-038, D-043); modelo de estrutura de pastas |
+| Comercial | Funis e etapas, oportunidades, propostas (com versões), itens, parcelas, aberturas, modelos de condições e de página, formulários |
+| Contratos e pagamentos | Contratos (com pausar e finalizar, D-041); **parcelas com prazo e marcação de paga**, cadastradas à mão ou por JSON (D-041, D-043); previsão de entregáveis; **o lado do pacote de cada entregável** (de que pacote, em que período, do pacote ou extra, D-058); medições de período e de entrega, com os ajustes (D-038, D-043); modelo de estrutura de pastas |
 | Projetos e entregáveis | Projetos (opcionais), links, notas, **entregáveis** e tipos de entregável (D-038) |
-| Biblioteca | Modelos de Tarefa e de Processo (versões imutáveis), Skills, ferramentas, fontes de dados, áreas internas, gatilhos por evento |
-| Execução | Processos aplicados (com **dono**, D-037), ajustes, tarefas, pontos de ancoragem, itens de validação, execuções, sessões do agente (Claude Code ou Codex, D-055), ligações entre processos (D-049) |
+| Biblioteca | Serviços (D-058), Modelos de Tarefa e de Processo (versões imutáveis), Skills, ferramentas, fontes de dados, setores (áreas internas), gatilhos por evento |
+| Execução | Processos aplicados (com **dono**, D-037), ajustes, tarefas, pontos de ancoragem, itens de validação, execuções, sessões do agente (a ferramenta escolhida na lista, D-055, D-058), ligações entre processos (D-049) |
 | Agenda | Rotinas, ocorrências, compromissos |
-| Social media | Tipos de conteúdo, pilares, regras de alternância, **publicação como complemento do entregável** (D-038) |
+| Social media (**opcional**, em duas partes, §5.3) | Tipos de conteúdo, pilares, regras de alternância, **publicação como complemento do entregável** (D-038) |
 | Reuniões | Reuniões, decisões, perguntas em aberto |
 | Área do cliente | Só a preparação: comentários, ator `cliente_externo` e credenciais (D-034) |
 
-### 5.1 Comercial flexível [VALIDADO, D-031]
+### 5.1 Condições comerciais configuráveis [VALIDADO, D-031]
 - **Cadastro único:** contato/lead → oportunidade → cliente. Um lead precisa de **um identificador qualquer**.
 - Várias oportunidades e propostas por contato ao mesmo tempo.
 - **Proposta:** itens livres com valores, com a **opção de mostrar ou esconder a decomposição** ao cliente, e **versões** (D-037). As páginas que o cliente vê ficam na **Área do cliente** (D-034), com um modelo geral e variações por serviço.
@@ -161,29 +163,29 @@ O D1 cobra **linhas percorridas**, não linhas devolvidas: **toda consulta frequ
 - ~~Financeiro completo no MVP~~ → **substituído pela D-041:** só o controle de pago ou não pago das parcelas. Nota fiscal, impostos, contador, contas a pagar, fluxo de caixa e custos ficam fora. Renovação e reajuste de contrato são manuais; o sistema só avisa antes do fim da vigência.
 - **Fora do sistema:** módulo administrativo (o administrativo é feito por processos), Demandas, Finanças PF.
 - **Pagamento:** confirmação manual. A exigência de assinatura no aceite é uma configuração.
-- **Serviços iniciais:**
-  1. Identidade visual;
-  2. Social media (contínuo e pacote);
-  3. Sites e landing pages;
-  4. Vídeos (edição e institucional);
-  5. Papelaria digital.
+- **Serviços:** cadastro livre, que começa vazio, e cada empresa cadastra o que vende. Exemplo da Agência Exemplo: identidade visual; social media (contínuo e pacote); sites e landing pages; vídeos (edição e institucional); papelaria digital.
 
 ### 5.2 Entregáveis [VALIDADO, D-038]
 - O **entregável** é a unidade comum de tudo o que a empresa produz, para clientes e para ela mesma: post, carrossel, vídeo, logo, site, peça de papelaria. Situação: previsto → em produção → pronto → entregue (ou cancelado). **Pronto e sem data é reserva.** "Válido até" é opcional.
 - **Tipos de entregável:** cadastro livre do usuário. O tipo é opcional.
 - **Previsão no contrato (opcional):** um item pode prever um **pacote por período** (tipos e quantidades), uma **entrega única** ou nada. A **rotina do pacote** cria os entregáveis previstos de cada período.
-- Cada entregável é **do pacote** ou **extra**. O extra tem um motivo de uma lista aberta nas Configurações, mais "Outro", com texto livre.
+- Cada entregável é **do pacote** ou **extra**. O extra tem um motivo de uma lista aberta nas Configurações, mais "Outro", com texto livre. Isso fica no **entregável do pacote**, do lado do contrato: o entregável não sabe que o contrato existe (D-058).
 - **Medição de período (fechamento do pacote):** o sistema mostra previsto × entregue × extras por tipo, e o usuário decide cada diferença (passa adiante, perde, compensa, cobra ou outra), com justificativa. Uma preferência padrão só pré-preenche. O extra **cobrado** vira uma parcela que você adiciona no contrato, e a parcela guarda o ajuste que a originou (Q-079, D-043).
 - **Medição de entrega (contrato sem recorrência, D-043):** acontece numa **data definida no registro do contrato** ou **depois de entregas, parciais ou totais**. A parcela pode apontar para a medição. Você marca na medição quais entregáveis ela espera (alguns = parcial; todos = total); quando eles são entregues, o sistema avisa que ela pode ser fechada; ao fechar, o prazo da parcela passa a ser a data do fechamento, e você pode mudar (Q-084).
-- **Publicação:** complemento de rede social do entregável (§5.3).
+- **Publicação:** complemento de rede social do entregável, quando o social media está ligado para aquela marca (§5.3). Quais tipos de entregável viram publicação é uma configuração do social media (`tipos_que_viram_publicacao`, D-058).
 - **Telas:** tela única de entregáveis (§13).
 
 ### 5.3 Social media [D-030, respostas validadas]
+- **Opcional, em duas partes independentes** (21/12/2026), cada uma ligada ou desligada nas Configurações (§17):
+  - **social media da empresa:** vale para a marca da própria empresa (começa ligado);
+  - **social media para clientes:** vale para as marcas dos clientes (começa desligado).
+  Por exemplo: uma padaria liga só a da empresa; uma empresa que não posta nada desliga as duas, e nenhuma tela de posts aparece. Nada do núcleo (tarefas, processos, contratos, parcelas, entregáveis) depende do social media.
+- **Desligar não apaga nada:** os tipos, pilares, regras e publicações ficam guardados e só deixam de aparecer. Ao ligar de novo, eles voltam.
 - Novas entidades:
   - **Marca** (um cliente pode ter várias; a empresa também tem a sua);
   - **Publicação**, o **complemento de rede social de um entregável** (D-038): rede, perfil, tipo de conteúdo, pilar, legenda, descrição do visual, link da publicação e métricas opcionais. As datas e a situação (previsto → em produção → pronto → entregue) são do entregável.
 - MVP: **Instagram**. Métricas padrão: **curtidas, comentários e salvos**, todas opcionais e configuráveis. Sem importação de histórico por enquanto.
-- Tipos, pilares e **regras de alternância** são configuráveis por marca. O sistema alerta quando uma regra é violada. O Claude sugere pautas e analisa o desempenho.
+- Tipos, pilares e **regras de alternância** são configuráveis por marca. O sistema alerta quando uma regra é violada. O agente sugere pautas e analisa o desempenho.
 - A estratégia de conteúdo é definida de forma **consultiva**, por um Modelo de Processo próprio.
 
 ### 5.4 Área do cliente [VALIDADO, D-034]
@@ -293,7 +295,7 @@ Cada item tem o próprio status. **Só itens aprovados são aplicados**, numa tr
 - `modo` (`manual` ou `ia`) é atributo da **Tarefa** no Processo Aplicado. O Modelo de Tarefa traz `modo_padrao` (padrão: **manual**) e `apta_para_ia`.
 - O modo muda na aplicação e depois dela, por tarefa ou em lote, pelo ajuste `alterar_modo`, registrado no histórico. Não muda com a tarefa `em_andamento` ou reservada.
 - **Fila de IA:** `estado = pronta` **e** `modo = ia`.
-- **Falha da IA** (`reportar_falha`): a tarefa volta a `pronta` em modo `manual`, com o motivo registrado e o usuário avisado.
+- **Falha da IA** (`reportar_falha`): a tarefa volta a `pronta`, com o motivo registrado e o usuário avisado. Volta em modo `ia` até o limite `tentativas_ia` (padrão 1) e depois em `manual` (D-054); com o padrão, volta direto em manual.
 - **Tarefas mistas** devem ser divididas em duas.
 - **Painel de contexto:** as mesmas entradas resolvidas, mostradas à pessoa (links, cópia, prompt) e entregues à IA (MCP).
 
@@ -321,18 +323,20 @@ Cada item tem o próprio status. **Só itens aprovados são aplicados**, numa tr
 - **Permitido:** Claude Code e Claude.ai usando o MCP do sistema, `/loop`, canais e rotinas (recursos oficiais).
 - O agente sempre ativo 24 horas (VM ou harness) é fase futura.
 - **Em estudo (18/12/2026, Q-090, D-052):** usar também o Codex, o sistema escolher a ferramenta de cada tarefa pela cota, e o executor chamar o Claude Code original sem tela (`claude -p`), logado na sua assinatura, numa VPS 24h. A página oficial da Anthropic conferida em 18/12/2026 aceita o `claude -p` com a assinatura (gasta o limite dela) e continua proibindo o login da assinatura no Agent SDK e em programas de terceiros. **Até você decidir, vale esta seção como está.**
+- **Decidido em 21/12/2026 (D-057):** o agente pode ser o Claude Code ou o Codex, conforme o botão "ferramenta preferida" das Configurações. O Claude Code é acordado pelo canal; o Codex, por um iniciador no mesmo computador (§8.3). Antes de construir o iniciador, conferir as regras da OpenAI para o Codex com a assinatura.
 
-### 8.2 Ferramentas MCP [PROPOSTA — nomes indicativos]
-Toda chamada é **autenticada** e registrada no histórico com o ator do agente (tipo `agente`, Q-091).
+### 8.2 Ferramentas MCP [PROPOSTA — catálogo de operações e portas, `CONTRATOS.md` §7 e §8]
+Toda chamada é **autenticada** e registrada no histórico com o ator do agente (tipo `agente`, Q-091). Cada ferramenta é uma operação do catálogo, com o mesmo contrato da tela e da API; o catálogo diz o que o agente faz direto, o que vira sugestão e o que ele não faz (CT-33). A tabela abaixo é o resumo. As ferramentas, com as descrições que o agente lê e as dicas do MCP, saem do catálogo (`contratos/portas/mcp.json`, CT-41).
 
 | Grupo | Ferramentas |
 |---|---|
-| Contexto e leitura | `resumo_do_dia`, `listar_pendencias`, `o_que_mudou_desde(cursor)`, `obter_processo`, `obter_contato`, recursos de leitura (glossário, biblioteca de modelos) |
-| Fila de IA | `listar_tarefas_prontas_para_ia`, `assumir_tarefa(id)` (reserva), `obter_contexto_da_tarefa(id)` (contrato, entradas resolvidas e passo atual), `entregar_resultado(id, saidas, ferramenta, modelo, consumo)`, `reportar_falha(id, motivo)` |
+| Contexto e leitura | `resumo_do_dia`, `listar_pendencias`, `o_que_mudou_desde(cursor)`, `listar_eventos`, `obter_processo`, `obter_contato`, e as leituras genéricas `obter_registro` e `listar_registros` (CT-40), recursos de leitura (glossário, biblioteca de modelos) |
+| Fila de IA | `iniciar_sessao(ferramenta, acionada_por)` e `encerrar_sessao(id, motivo)` (a sessão do agente, D-055), `listar_tarefas_prontas_para_ia`, `assumir_tarefa(id)` (reserva), `obter_contexto_da_tarefa(id)` (contrato, entradas resolvidas e passo atual), `entregar_resultado(id, saidas, ferramenta, modelo, consumo)`, `reportar_falha(id, motivo)` |
 | Pontos de ancoragem | `listar_pontos_pendentes` (com os vencidos primeiro, D-053), `preparar_ponto(id, preparo)` (grava o contexto, as opções e a recomendação do agente, D-053), `obter_ponto(id)` para montar o material de revisão, já com o preparo. **Liberar um ponto é ação humana**: o Claude não aprova pontos (Q-016). Exceção (D-042): o **sistema** libera um ponto sem itens manuais quando todos os testes passam, só se você configurou o ponto assim |
 | Processos ligados | `ligar_processos(anterior, seguinte, tipo, folga)`: liga dois processos aplicados no padrão do MS Project (D-049). Pelo MCP, entra como sugestão (D-037); na tela, como ajuste `ligar_processo` |
 | Reunião | `abrir_reuniao` (devolve o briefing), `registrar_ata(...)` (cria a sugestão pendente) |
 | Sugestões | `sugerir_alteracoes(sugestao)`, `sugerir_processo(dono, projeto?)`, `sugerir_ajustes_processo(id, ajustes)`. Todas criam uma sugestão pendente (D-037). `sugerir_alteracoes` aceita qualquer operação do catálogo, em JSON: é a mesma entrada por JSON da tela (P14, D-043) |
+| Escrita | As outras operações com nome que o agente pode chamar (`aplicar_processo`, `criar_proposta`, `planejar_entregavel`…), cada uma com a sua ferramenta, e os cadastros pelas ferramentas `ver_cadastros` e `operar_cadastro` (CT-41). Ele faz direto só o que não mexe em nada de ninguém; o resto vira sugestão sozinho (CT-33). Cada chamada que grava leva uma chave de repetição (CT-35). As operações que o agente não faz não viram ferramenta |
 
 **Regras:**
 - `entregar_resultado` é **idempotente**: a mesma entrega repetida não duplica.
@@ -343,22 +347,24 @@ Toda chamada é **autenticada** e registrada no histórico com o ator do agente 
 ### 8.3 Acionamento (D-023) [VALIDADO]
 1. **Automático — canal próprio**, das 9h às 17h, com o Claude Code aberto no computador:
    - o canal é um servidor MCP local (stdio), iniciado junto com o Claude Code;
-   - consulta `GET /api/eventos?desde=<cursor>` a cada ~30 s, com token. Isso **não gasta cota do Claude**;
-   - para cada evento (`tarefa_pronta`, `ponto_aprovado`), emite `notifications/claude/channel` com **payload estruturado**, apenas `{tipo, id}`;
-   - persiste o cursor localmente;
+   - consulta `GET /api/eventos?desde=<ordem do último aviso visto>` a cada ~30 s, com token. Isso **não gasta cota do Claude**;
+   - para os avisos que pedem trabalho do agente (tarefa da IA pronta, ponto esperando você, ponto aprovado, tarefa da IA que falhou e voltou à fila; CT-42), emite `notifications/claude/channel` com uma frase fixa e os dados de roteamento (`tipo`, `tabela`, `id`, `ordem`), nunca texto de cliente. Os outros avisos servem aos lembretes, aos gatilhos e ao Telegram, e não acordam o agente;
+   - persiste a ordem localmente e só a avança depois de avisar a sessão;
+   - é de mão única: sem ferramentas e sem repasse de pedidos de permissão. Não funciona no modo sem tela (`claude -p`): o Claude Code só carrega canais numa sessão interativa (BM-F2-06, Q-090);
+   - **com o Codex escolhido no botão (D-057, D-058):** um iniciador no mesmo computador e no mesmo horário faz a mesma consulta e, para os mesmos avisos, abre o Codex pelo Codex App Server (`codex app-server`) com o mesmo pedido; o Codex usa o mesmo servidor MCP do mHBOS. Os dois programas olham o botão "ferramenta preferida", e só o da ferramenta escolhida age. Os dois são conectores fora do núcleo (P12): o núcleo só publica os avisos. A ferramenta é escolhida na lista `ferramentas_ia`, que você edita, e a configuração `conector_por_ferramenta` diz qual conector acorda cada uma (D-058);
    - o Claude reage chamando as ferramentas da fila pelo MCP.
    - Durante a prévia, é carregado com `--dangerously-load-development-channels`. **O `--dangerously-skip-permissions` é proibido.**
    - **Sem limite de quantidade de execuções.** O teto é a cota de uso do Pro.
-2. **Humano — Telegram** (plugin oficial do Claude Code):
+2. **Humano — mensagens** (hoje, o Telegram, pelo plugin oficial do Claude Code; a resposta vai para a ferramenta escolhida, D-058, e como o Codex recebe fica na Q-090):
    - o sistema avisa pelo bot;
    - o usuário responde, inclusive pelo celular, e o plugin leva a mensagem à sessão;
    - **não é usado para acionamento automático**: o plugin só repassa mensagens de contas pareadas, e mensagens enviadas pelo próprio bot não chegam à sessão.
-3. **Gestão — rotinas na nuvem:**
+3. **Gestão — rotinas na nuvem** (da ferramenta escolhida no botão, D-058; como o Codex as roda fica na Q-090):
    - 7h (briefing) e 19h (fechamento);
    - a rotina das 7h também revisa todos os pontos em aberto e grava o preparo de cada um, para o Scrum diário (D-053);
    - os processos estratégicos marcados por horário (oportunidade, retrospectiva) **não têm rotina própria**: o Cron do sistema cria o processo na data, e as tarefas de IA dele são feitas dentro da rotina das 7h ou das 19h, conforme o Modelo (D-053). O uso fica em duas rotinas por dia;
    - limite do Pro: **5 rotinas por dia**; recurso em prévia.
-   - Rotinas **não** são usadas para encadear tarefas: a retomada depois de um ponto é disparada pela aprovação do usuário ("Aprovar e continuar com Claude").
+   - Rotinas **não** são usadas para encadear tarefas: a retomada depois de um ponto é disparada pela aprovação do usuário ("Aprovar e continuar com o agente", que vai para a ferramenta escolhida, D-058).
 4. **`/loop`:** alternativa sem código ao canal, mas executa o prompt a cada intervalo mesmo com a fila vazia, e gasta cota. Usar só como paliativo.
 
 ### 8.4 Permissões do Claude Code
@@ -375,13 +381,13 @@ Toda chamada é **autenticada** e registrada no histórico com o ator do agente 
 - **Padrão** em todo Modelo de Tarefa (`usa_skills = sim`), **não obrigatório**, desativável no Modelo ou na tarefa.
 - Ficam guardadas na **pasta `skills/` do repositório**: o clone local é a pasta no disco, e o GitHub guarda as versões. Formato: `SKILL.md` mais arquivos de apoio leves.
 - O **executor local** (Claude Code no computador, D-021) as usa nativamente. O sistema cadastra nome, descrição e caminho, e exibe o conteúdo, atualizado automaticamente a cada envio ao GitHub.
-- **Sem o app do Google Drive para computador.** O Drive é usado só pela API: a integração do servidor (pastas de clientes, D-024) e, se for útil numa tarefa, o conector do Claude (esclarecimento do usuário, D-037).
+- **Sem o app do Google Drive para computador.** O Drive é usado só pela API: a integração do servidor (pastas de clientes, D-024) e, se for útil numa tarefa, o conector do Claude (esclarecimento do usuário, D-037). O serviço de arquivos fica só no conector: no núcleo, os nomes são genéricos (`pasta`, `id_externo`), para dar para trocar de serviço um dia sem mexer no resto (D-058).
 
 ---
 
 ## 9. Reunião assistida (MVP) [VALIDADO no MVP; desenho em PROPOSTA, D-010]
 
-1. Botão **"Iniciar reunião"** na UI: abre o Claude (Projeto da empresa) com uma mensagem curta. Se não for possível pré-preencher pelo link, copia a mensagem para a área de transferência (Q-007).
+1. Botão **"Iniciar reunião"** na UI: abre o agente da ferramenta escolhida (D-058; com o Claude, o Projeto da empresa) com uma mensagem curta. Se não for possível pré-preencher pelo link, copia a mensagem para a área de transferência (Q-007).
 2. O Claude chama `abrir_reuniao`. **O sistema monta o briefing** de forma determinística e enxuta:
    - hoje (compromissos, prazos, atrasos);
    - semana (entregas, carga, riscos);
@@ -407,8 +413,8 @@ Toda chamada é **autenticada** e registrada no histórico com o ator do agente 
   - medição pronta para fechar: as entregas que ela espera aconteceram (D-043);
   - testes do ponto esgotaram as tentativas; ponto liberado pelo sistema (D-042);
   - prazo final em risco.
-- Canal: Telegram (Bot API). E-mail opcional.
-- Toda notificação enviada fica registrada, para evitar repetição.
+- **Canais, como o SNS (D-058):** o sistema solta cada aviso uma vez; cada canal ligado recebe a sua cópia. Os canais são a lista `canais_aviso` das Configurações (hoje Telegram, pela Bot API, e e-mail); WhatsApp ou uma chamada a outro sistema entram como conector novo, sem mudar o núcleo. A regra de lembrete pode escolher alguns canais (vazio = todos os ligados).
+- Toda notificação enviada fica registrada, uma por canal, para evitar repetição.
 
 ---
 
@@ -416,7 +422,7 @@ Toda chamada é **autenticada** e registrada no histórico com o ator do agente 
 O usuário pediu um histórico **real e completo**, não parcial. A regra antiga (I-18) era de uma versão muito mais simples do sistema.
 
 1. **Auditoria completa de mudanças.** Toda criação, alteração e exclusão (lógica), em **todas** as entidades, gera um evento numa tabela **somente de inclusão**:
-   - `id, momento, ator (pessoa|claude|sistema|cliente_externo), origem (ui|mcp|cron|evento|reuniao|canal|portal), entidade, entidade_id, acao, antes_json, depois_json, diff, ref_sugestao, ref_reuniao, ref_execucao, correlacao`.
+   - `id, momento, ator (pessoa|agente|sistema|cliente_externo), origem (ui|mcp|cron|evento|reuniao|canal|portal), entidade, entidade_id, acao, antes_json, depois_json, diff, ref_sugestao, ref_reuniao, ref_execucao, correlacao`.
    - Nada é apagado de fato: exclusões são lógicas e ficam registradas.
 2. **Versionamento completo dos Modelos.** Cada versão de Modelo de Processo e de Modelo de Tarefa fica guardada **imutável**: é possível ver, comparar e restaurar versões anteriores. Cada Processo Aplicado aponta para a versão exata que o originou, e mantém o próprio snapshot. **Só existe uma versão que vale, a atual** (Q-088, 17/12/2026): as anteriores são histórico. Um Modelo de Processo usa sempre a versão atual de cada Modelo de Tarefa; ao aplicar, a cópia congelada guarda a versão de cada tarefa, e o que já está rodando nunca muda. Salvar um Modelo de Tarefa confere os Modelos de Processo que o usam (CT-15).
 3. **Configurações versionadas** (D-025): quem mudou, quando, antes e depois.
@@ -505,6 +511,8 @@ O usuário pediu um histórico **real e completo**, não parcial. A regra antiga
 ## 16. Pendências que bloqueiam o início do código
 ✅ Os itens que bloqueavam foram validados em 07/12 (D-027): estados, histórico completo, login, stack, tipos de valor e armazenamento. O método (Q-050) e a conta Cloudflare (Q-003) foram respondidos (D-028).
 
+**Fase 2, etapas 3 e 4 (21/12/2026):** o catálogo de operações (`CONTRATOS.md` §7, CT-32 a CT-39) e as portas (§8, CT-40 a CT-43: a API, as ferramentas do MCP e o canal) estão feitos, em proposta. Falta a porta da fase 2: o usuário revisa a página `visualizacao/revisao_fase2.html`.
+
 A etapa 2 (modelo lógico) foi validada em 17/12 (D-044, Q-085). A etapa 3 (modelo físico: Drizzle, migrações do D1 e medida) foi validada em 17/12 (D-045, Q-086). O fechamento mensal de indicadores foi validado na Q-087 (D-046) e entrou no modelo. **A fase 1 está completa**, e a bateria de testes de conformidade passou (`TESTES_CONFORMIDADE.md`). **A fase 2 (contratos, D-047) começou em 17/12:** as etapas 1 e 2 de 4 estão feitas (`CONTRATOS.md`); a Q-088 foi respondida (só existe a versão atual de cada modelo). Ficam para depois os valores padrão das configurações (Q-004, Q-025, Q-032, Q-048); detalhes em `PERGUNTAS_ABERTAS.md`.
 
 **Arquitetura do harness (18/12/2026, D-048 a D-054):** validada, menos a D-052 (Claude Code e Codex), em estudo na Q-090. As colunas e tabelas que ela pede (ligação entre processos, preparo do ponto, contexto, modelo e tentativas da tarefa, ferramenta e consumo da execução, eventos novos) entraram nos modelos e nos contratos em 20/12/2026, depois da revisão do usuário item a item (D-055, `COMPATIBILIZACAO.md`, "Arquitetura do harness"). O banco já guarda qual ferramenta fez cada execução (Claude Code ou Codex); quem escolhe a ferramenta continua na Q-090.
@@ -517,3 +525,5 @@ A etapa 2 (modelo lógico) foi validada em 17/12 (D-044, Q-085). A etapa 3 (mode
 - O MCP lê as configurações. Alterá-las exige ação humana ou sugestão.
 - Regra de projeto: quando surgir uma dúvida do tipo "como deve funcionar X" cuja resposta varia conforme a operação, o padrão é **criar uma configuração com valor padrão**.
 - **Novas em 18/12/2026 (D-048 a D-054):** profundidade máxima de processos que organizam processos (`profundidade_max_processos`, padrão 2); lista de modelos de IA (lista aberta, D-051); horários da varredura dos pontos em aberto, feita por código e sem modelo (D-053; valores padrão na Q-004). Se a D-052 for adiante (Q-090): limites de uso por ferramenta e ferramenta preferida.
+- **Novas em 21/12/2026 (D-058):** lista das ferramentas de IA (`ferramentas_ia`, hoje `claude_code` e `codex`), o conector de cada uma (`conector_por_ferramenta`), os canais de aviso (`canais_aviso`, hoje Telegram e e-mail) e os tipos de entregável que viram publicação (`tipos_que_viram_publicacao`, do social media).
+- **Novas em 21/12/2026 (D-030, D-025):** social media da empresa (`social_media_empresa`, padrão ligado) e social media para clientes (`social_media_clientes`, padrão desligado), independentes uma da outra (§5.3).

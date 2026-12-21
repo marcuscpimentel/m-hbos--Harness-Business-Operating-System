@@ -1,6 +1,6 @@
 # Harness Business Operating System (mHBOS) — Pacote de especificações
 
-**Versão:** 1.66 · **Data:** 21/12/2026
+**Versão:** 1.73 · **Data:** 21/12/2026
 
 O **mHBOS** (o "m" é de Marcos) é um sistema para **empresas**: comercial, marketing, administrativo e operação, com o harness que organiza os processos e o trabalho dos agentes de IA. Serve para **qualquer tipo de empresa**. Os exemplos deste pacote usam uma **agência**, porque é o primeiro uso; no protótipo, ela se chama **Agência Exemplo** e é fictícia.
 
@@ -22,7 +22,7 @@ Este pacote é a **memória oficial do projeto**. Ele foi escrito para que **qua
 6. **`MODELO_CONCEITUAL.md`:** todas as coisas que o sistema guarda e os dados de cada uma (fase 1, etapa 1).
 7. **`MODELO_LOGICO.md`:** cada tabela e coluna, com tipo, obrigatoriedade, regras e índices (fase 1, etapa 2, validado em 17/12).
 8. **`MODELO_FISICO.md`:** o esquema Drizzle, as migrações do D1 e a medida das consultas com três anos de histórico (fase 1, etapa 3, validado em 17/12).
-9. **`CONTRATOS.md`:** o formato exato de tudo o que entra e sai do sistema, inclusive Processos e Tarefas (fase 2, em andamento: etapas 1 e 2 de 4, mais os formatos da arquitetura do harness, de 20/12).
+9. **`CONTRATOS.md`:** o formato exato de tudo o que entra e sai do sistema, inclusive Processos e Tarefas (fase 2: as 4 etapas feitas, com os formatos da arquitetura do harness, de 20/12, o catálogo de operações e as portas, de 21/12; falta a sua revisão na página `visualizacao/revisao_fase2.html`).
 10. **`GLOSSARIO.md`**, **`PERGUNTAS_ABERTAS.md`**, **`MODULOS.md`**, **`REFERENCIA_UX.md`**.
 11. **`COMPATIBILIZACAO.md`:** a conferência geral de 16/12/2026, com as regras para resolver conflitos e cada achado.
 
@@ -35,14 +35,14 @@ Este pacote é a **memória oficial do projeto**. Ele foi escrito para que **qua
 | `ARQUITETURA_HARNESS.md` | Como o sistema (o harness) e o agente trabalham juntos, com exemplos (D-048 a D-054). A parte de Claude Code e Codex está em estudo (Q-090) |
 | `Especificação para criação de skills.txt` | Nota do usuário de 18/12/2026: os campos obrigatórios de toda skill (papel, o que lê e grava no banco, pode, não pode, roteiro, para quando, pronto se, contexto), com uma seção que aponta onde cada regra está nas specs |
 | `MODELO_PROCESSOS_E_TAREFAS.md` | Formato genérico (JSON) de processos e tarefas |
-| `METODO_IMPLEMENTACAO.md` | Como construir: fases, portas, fatias, ciclo de cada tarefa, práticas |
+| `METODO_IMPLEMENTACAO.md` | Como construir: fases, portas, fatias, ciclo de cada tarefa, práticas e, nas fases de código, o fluxo de trabalho com várias IAs (§12, D-056) |
 | `DECISOES.md` | Decisões com contexto e razões (índice no topo) |
 | `MATRIZ_MARCO01.md` | Vigência das decisões I-01 a I-41 do Marco 01 |
 | `referencia_marco01/` | Requisitos funcionais, checklist e telas do Marco 01 (cópia integral) |
 | `MODELO_CONCEITUAL.md` | Fase 1, etapa 1 (versão 2): todas as coisas do sistema, os dados de cada uma, as ligações, as três rodadas de revisão e os pontos para decisão. Visualização em `visualizacao/modelo_conceitual.html`; esquema completo em `visualizacao/esquema_completo.svg`, gerado de `visualizacao/modelo_dados.py` |
 | `MODELO_LOGICO.md` · `modelo_logico/` | Fase 1, etapa 2 (D-044, validado em 17/12): o dicionário de dados e as decisões L-01 a L-22. Tudo é gerado de `modelo_logico/modelo_logico.py` por `gerar_modelo_logico.py`, que também escreve os esquemas SQLite e Postgres e a página `visualizacao/modelo_logico.html` |
 | `MODELO_FISICO.md` · `modelo_fisico/` | Fase 1, etapa 3 (D-045, validado em 17/12): o esquema Drizzle gerado do modelo lógico (`projeto/src/schema.ts`), as migrações do D1 (`projeto/migrations/`), os dados de exemplo (`dados/exemplo.sql`), o teto de linhas por consulta e os scripts que conferem e medem tudo no D1 local (`rodar_tudo.sh`). O documento é gerado das medidas |
-| `CONTRATOS.md` · `contratos/` | Fase 2 (D-047, em proposta; etapas 1 e 2 de 4 feitas em 17/12, e os formatos da arquitetura do harness em 20/12, D-055): os esquemas Zod de cada tabela (gerados do modelo lógico), dos formatos JSON, dos Processos e Tarefas e dos avisos do canal; a conferência das ligações; as decisões CT-01 a CT-31; e a prova contra o protótipo (`node validar_prototipo.ts`) |
+| `CONTRATOS.md` · `contratos/` | Fase 2 (D-047, em proposta; etapas 1 e 2 de 4 feitas em 17/12, os formatos da arquitetura do harness em 20/12, D-055, e as etapas 3 e 4 em 21/12): os esquemas Zod de cada tabela (gerados do modelo lógico), dos formatos JSON, dos Processos e Tarefas e dos avisos do canal; a conferência das ligações; o catálogo de operações (§7); as portas (§8: a API em OpenAPI, as ferramentas do MCP e o canal, em `contratos/portas/`); as decisões CT-01 a CT-44; a prova contra o protótipo (`node validar_prototipo.ts`); e a página de revisão da fase 2 (`visualizacao/revisao_fase2.html`, a porta da fase 2) |
 | `TESTES_CONFORMIDADE.md` · `testes/` | Bateria de testes de conformidade (pedida em 17/12/2026, antes da fase 2): refazer tudo do zero, os modelos casam, o sistema se comporta, os documentos não se contradizem, as páginas abrem, e a releitura das decisões. Rodar de novo: `python3 testes/bateria.py` |
 | `prototipo_validacao/` | Banco de teste (SQLite) gerado do modelo lógico, com dezembro de 2026 e janeiro de 2027 fictícios, as 28 perguntas do dia a dia, as 21 regras e o relatório das quatro rodadas (`RELATORIO.md`, `validacao.html`) |
 | `benchmarks/` | Notas de benchmark por fase (pergunta, fontes, o que adotamos/rejeitamos e por quê) |
@@ -67,6 +67,7 @@ Este pacote é a **memória oficial do projeto**. Ele foi escrito para que **qua
 
 - Ao fim de cada conversa importante, os itens novos entram aqui, com contexto, e o CHANGELOG é atualizado.
 - **"Registrado" só vale quando está escrito neste pacote.**
+- **Toda versão nova do pacote ganha o pedido pronto para o Antigravity subir a versão para o GitHub, depois que o usuário conversa sobre ela e aprova** (modelo no `METODO_IMPLEMENTACAO.md` §12.10, D-056).
 - O pacote trata **exclusivamente do mHBOS**, um sistema para qualquer empresa. A agência é o exemplo, não um limite: o que for específico de um negócio fica em processos e configurações, não no núcleo.
 - **Linguagem (pedido do usuário):** escrever em português natural do Brasil, sem traduções literais do inglês. Quando um termo técnico em inglês é o usado no dia a dia no Brasil (por exemplo, *commit*, *deploy*, *backlog*, *pipeline*, *kanban*, *ORM*), **manter o termo original** e explicá-lo na primeira vez, em vez de inventar uma tradução. Perguntas ao usuário devem ser diretas, com contexto concreto e sem jargão.
 - **Em caso de conflito (ordem única de precedência, usada por todos os documentos):**

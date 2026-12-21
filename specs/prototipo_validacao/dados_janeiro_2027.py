@@ -61,6 +61,13 @@ class Banco:
         self.n_ev = 0
 
     def ins(self, tabela, id_, em="2027-01-02T09:00:00", por=MARCOS, hist=True, **cols):
+        pacote = {k: cols.pop(k) for k in PACOTE if k in cols} if tabela == "entregavel" else {}
+        self._ins(tabela, id_, em, por, hist, **cols)
+        if pacote.get("item_comercial_id"):  # o lado do pacote fica do lado do contrato, em entregavel_pacote (D-058)
+            self._ins("entregavel_pacote", "ep" + id_[2:], em, por, hist, entregavel_id=id_, **pacote)
+        return id_
+
+    def _ins(self, tabela, id_, em, por, hist, **cols):
         etiquetas = cols.pop("etiquetas", None) if tabela == "contato" else None  # viraram tabela (L-13)
         cols = {k: _json(tabela, k, v) for k, v in cols.items()}
         cols = {"id": id_, **cols}
@@ -77,16 +84,20 @@ class Banco:
             self.hist(tabela, id_, "criar", em, por, depois={k: v for k, v in cols.items() if k not in ("criado_em", "criado_por_id")})
         return id_
 
-    def hist(self, entidade, entidade_id, acao, em, por, antes=None, depois=None, origem="ui", sugestao=None, reuniao=None, execucao=None):
+    def hist(self, entidade, entidade_id, acao, em, por, antes=None, depois=None, origem="ui", sugestao=None, execucao=None):
         self.n_hist += 1
         self.con.execute(
-            "INSERT INTO evento_historico (id, momento, ator_id, origem, entidade, entidade_id, acao, antes, depois, sugestao_id, reuniao_id, execucao_id)"
-            " VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO evento_historico (id, momento, ator_id, origem, entidade, entidade_id, acao, antes, depois, sugestao_id, execucao_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             (f"eh_{self.n_hist:05d}", _z(em), por, origem, entidade, entidade_id, acao,
              json.dumps(antes, ensure_ascii=False) if antes else None, json.dumps(depois, ensure_ascii=False) if depois else None,
-             sugestao, reuniao, execucao))
+             sugestao, execucao))
 
     def mudar(self, tabela, id_, em, por, origem="ui", **novos):
+        if tabela == "entregavel" and any(k in PACOTE for k in novos):  # D-058: o lado do pacote muda em entregavel_pacote
+            self.mudar("entregavel_pacote", "ep" + id_[2:], em, por, origem, **{k: novos.pop(k) for k in list(novos) if k in PACOTE})
+            if not novos:
+                return
         novos = {k: _json(tabela, k, v) for k, v in novos.items()}
         antes = dict(zip(novos, self.con.execute(f"SELECT {', '.join(novos)} FROM {tabela} WHERE id=?", (id_,)).fetchone()))
         sets = ", ".join(f"{k}=?" for k in novos)
@@ -101,6 +112,10 @@ class Banco:
         self.n_ev += 1
         self.ins("evento_sistema", f"es_{self.n_ev:04d}", em=em, por=SISTEMA, hist=False, ordem=self.n_ev, tipo=tipo,
                  entidade=entidade, entidade_id=entidade_id, dados=dados or None)
+
+
+# As colunas do entregável que ficam do lado do contrato, em entregavel_pacote (D-058)
+PACOTE = ("item_comercial_id", "periodo", "relacao_pacote", "motivo_extra", "ajuste_origem_id")
 
 
 def tem_coluna(con, tabela, coluna):
@@ -129,18 +144,22 @@ def preencher(con):
                     # os horários padrão da varredura estão na Q-004; os limites de uso por ferramenta ficam vazios até a Q-090.
                     ("profundidade_max_processos", "processos", 2), ("modelos_ia", "agente", ["modelo_rapido", "modelo_forte"]),
                     ("horarios_varredura_pontos", "lembretes", ["09:00", "13:00", "17:00"]),
-                    ("limites_uso_por_ferramenta", "agente", {"claude_code": None, "codex": None}), ("ferramenta_preferida", "agente", "claude_code")]:
+                    ("limites_uso_por_ferramenta", "agente", {"claude_code": None, "codex": None}), ("ferramenta_preferida", "agente", "claude_code"),
+                    # D-058: a lista das ferramentas de IA e o conector que acorda cada uma; os canais de aviso; os tipos que viram publicação
+                    ("ferramentas_ia", "agente", ["claude_code", "codex"]), ("conector_por_ferramenta", "agente", {"claude_code": "canal", "codex": "iniciador"}),
+                    ("canais_aviso", "lembretes", ["telegram", "email"]),
+                    ("tipos_que_viram_publicacao", "social", ["te_imagem", "te_carrossel", "te_video"])]:
         I("configuracao", f"cfg_{k}", em="2026-12-01T09:00:00", grupo=g, chave=k, valor=json.dumps(v, ensure_ascii=False), valor_padrao=json.dumps(v, ensure_ascii=False))
     I("definicao_campo_personalizado", "dc_especialidade", aplica_a="contato", chave="especialidade", rotulo="Especialidade da clínica",
       tipo_valor="lista", opcoes=["odontologia", "dermatologia", "estética", "laboratório"], ordem=1, obrigatorio=0)
     I("credencial_acesso", "cr_mcp", ator_id=CLAUDE, tipo="token_mcp", segredo_hash=__H__("cr_mcp"), escopo={"permissoes": ["mcp:tudo"]})
     I("credencial_acesso", "cr_canal", ator_id=SISTEMA, tipo="token_canal", segredo_hash=__H__("cr_canal"), escopo={"permissoes": ["eventos:ler"]})
-    I("regra_lembrete", "rl_agenda", nome="Agenda do dia", tipo="horario_fixo", parametros={"hora": "07:00", "conteudo": "agenda do dia"}, canal="telegram", ativa=1)
-    I("regra_lembrete", "rl_prazo", nome="Um dia antes do prazo", tipo="antes_do_prazo", parametros={"antecedencia_dias": 1, "hora": "08:00"}, canal="telegram", ativa=1)
-    I("regra_lembrete", "rl_ponto", nome="Ponto esperando validação", tipo="evento", parametros={"evento": "ponto_aguardando_validacao", "repetir_horas": 4}, canal="telegram", ativa=1)
+    I("regra_lembrete", "rl_agenda", nome="Agenda do dia", tipo="horario_fixo", parametros={"hora": "07:00", "conteudo": "agenda do dia"}, canais=["telegram"], ativa=1)
+    I("regra_lembrete", "rl_prazo", nome="Um dia antes do prazo", tipo="antes_do_prazo", parametros={"antecedencia_dias": 1, "hora": "08:00"}, canais=["telegram"], ativa=1)
+    I("regra_lembrete", "rl_ponto", nome="Ponto esperando validação", tipo="evento", parametros={"evento": "ponto_aguardando_validacao", "repetir_horas": 4}, canais=["telegram"], ativa=1)
     I("regra_lembrete", "rl_pontos_abertos", nome="Todos os pontos em aberto", tipo="pontos_em_aberto", parametros={"conteudo": "pontos em aberto, os vencidos primeiro"},
-      canal="telegram", ativa=1)  # D-053: nos horários da varredura, sem modelo
-    I("regra_lembrete", "rl_followup", nome="Follow-up sem resposta", tipo="sem_atividade", parametros={"dias_sem_atividade": 3}, canal="telegram", ativa=1)
+      canais=["telegram"], ativa=1)  # D-053: nos horários da varredura, sem modelo
+    I("regra_lembrete", "rl_followup", nome="Follow-up sem resposta", tipo="sem_atividade", parametros={"dias_sem_atividade": 3}, canais=["telegram"], ativa=1)
 
     # ---------------- Contatos e marcas ----------------
     I("contato", "ct_agencia", em="2026-12-01T09:00:00", tipo="interno", empresa="Agência Exemplo", email="contato@agenciaexemplo.example", instagram="@agenciaexemplo",
@@ -219,7 +238,7 @@ def preencher(con):
     I("modelo_pagina", "pg_proposta", em="2026-12-06T09:00:00", tipo="proposta", nome="Proposta (geral)", conteudo={"blocos": [{"tipo": "capa"}, {"tipo": "escopo"}, {"tipo": "valores"}, {"tipo": "aceite"}]})
     I("modelo_pagina", "pg_envelope", em="2026-12-06T09:00:00", tipo="envelope", nome="Envelope animado", conteudo={"blocos": [{"tipo": "envelope"}]})
     for k, (n, mp) in servicos.items():
-        I("servico", f"sv_{k}", em="2026-12-06T09:00:00", nome=n, modelo_processo_id=mp, pagina_padrao_id="pg_proposta", ativo=1)
+        I("servico", f"sv_{k}", em="2026-12-06T09:00:00", nome=n, modelo_processo_id=mp, ativo=1)
     I("modelo_condicoes_comerciais", "mcc_4030", em="2026-12-06T09:00:00", nome="40/30/30", conteudo={"parcelas": [
       {"descricao": "Entrada", "percentual": 40, "quando": "na assinatura"},
       {"descricao": "Layout", "percentual": 30, "quando": "depois da entrega do layout", "depois_da_medicao": True},
@@ -298,9 +317,9 @@ def preencher(con):
     b.mudar("parcela", "ctr_x_p1", "2027-01-05T11:20:00", MARCOS, paga=1, paga_em="2027-01-05")
     b.evento("pagamento_confirmado", "parcela", "ctr_x_p1", "2027-01-05T11:20:00", contrato_id="ctr_x", contato_id="ct_x", paga_em="2027-01-05", primeira_parcela=True)
     # ---------------- Entregáveis: tipos e previsões (D-038) ----------------
-    for k, n, sv, rede in [("imagem", "Imagem", "sv_sm", 1), ("carrossel", "Carrossel", "sv_sm", 1), ("video", "Vídeo", "sv_sm", 1), ("logo", "Logo", "sv_iv", 0),
-                           ("manual", "Manual da marca", "sv_iv", 0), ("site", "Site", "sv_site", 0), ("landing", "Landing page", "sv_site", 0), ("papelaria", "Peça de papelaria", "sv_pap", 0)]:
-        I("tipo_entregavel", f"te_{k}", em="2026-11-01T09:00:00", nome=n, servico_padrao_id=sv, vai_para_rede=rede, ativo=1)
+    for k, n, sv in [("imagem", "Imagem", "sv_sm"), ("carrossel", "Carrossel", "sv_sm"), ("video", "Vídeo", "sv_sm"), ("logo", "Logo", "sv_iv"),
+                     ("manual", "Manual da marca", "sv_iv"), ("site", "Site", "sv_site"), ("landing", "Landing page", "sv_site"), ("papelaria", "Peça de papelaria", "sv_pap")]:
+        I("tipo_entregavel", f"te_{k}", em="2026-11-01T09:00:00", nome=n, servico_padrao_id=sv, ativo=1)  # os que viram publicação: configuração do social media (D-058)
     for k, tp, q in [("img", "te_imagem", 6), ("car", "te_carrossel", 4), ("vid", "te_video", 2)]:
         I("previsao_entregaveis", f"pv_y_{k}", em="2026-11-28T16:00:00", item_comercial_id="ctr_y_i1", tipo_entregavel_id=tp, quantidade=q, por_periodo="mensal", preferencia_saldo=None)
     I("previsao_entregaveis", "pv_x_logo", em="2026-12-18T16:00:00", item_comercial_id="ctr_x_i1", tipo_entregavel_id="te_logo", quantidade=1, prazo="2027-02-19")
@@ -310,16 +329,17 @@ def preencher(con):
 
     # ---------------- Projetos ----------------
     P = lambda id_, em, **c: I("projeto", id_, em=em, **c)
-    P("pj_x_iv", "2027-01-06T09:10:00", contato_id="ct_x", contrato_id="ctr_x", servico_id="sv_iv", nome="Identidade visual", estado="em_andamento", inicio_previsto="2027-01-06", fim_previsto="2027-02-19")
-    P("pj_x_site", "2027-01-06T09:10:00", contato_id="ct_x", contrato_id="ctr_x", servico_id="sv_site", nome="Site institucional", estado="planejado", inicio_previsto="2027-02-22", fim_previsto="2027-03-31")
-    P("pj_y_sm", "2026-12-12T09:00:00", contato_id="ct_y", contrato_id="ctr_y", servico_id="sv_sm", nome="Social media 2027", estado="em_andamento", inicio_previsto="2027-01-01", fim_previsto="2027-12-31")
-    P("pj_vita_iv", "2027-01-08T16:30:00", contato_id="ct_vita", contrato_id="ctr_vita", servico_id="sv_iv", nome="Identidade visual (parceria)", estado="em_andamento", inicio_previsto="2027-01-11", fim_previsto="2027-02-26")
+    P("pj_x_iv", "2027-01-06T09:10:00", contato_id="ct_x", servico_id="sv_iv", nome="Identidade visual", estado="em_andamento", inicio_previsto="2027-01-06", fim_previsto="2027-02-19")
+    P("pj_x_site", "2027-01-06T09:10:00", contato_id="ct_x", servico_id="sv_site", nome="Site institucional", estado="planejado", inicio_previsto="2027-02-22", fim_previsto="2027-03-31")
+    P("pj_y_sm", "2026-12-12T09:00:00", contato_id="ct_y", servico_id="sv_sm", nome="Social media 2027", estado="em_andamento", inicio_previsto="2027-01-01", fim_previsto="2027-12-31")
+    P("pj_vita_iv", "2027-01-08T16:30:00", contato_id="ct_vita", servico_id="sv_iv", nome="Identidade visual (parceria)", estado="em_andamento", inicio_previsto="2027-01-11", fim_previsto="2027-02-26")
     P("pj_bemviver_lp", "2027-01-15T16:30:00", contato_id="ct_bemviver", servico_id="sv_site", nome="Landing page (parceria)", estado="pausado", inicio_previsto="2027-01-18")
-    if tem_coluna(con, "projeto", "item_comercial_id"):  # correção A-1: o projeto sabe de que item do contrato veio
-        for pj, it in [("pj_x_iv", "ctr_x_i1"), ("pj_x_site", "ctr_x_i2"), ("pj_y_sm", "ctr_y_i1"), ("pj_vita_iv", "ctr_vita_i1")]:
-            b.mudar("projeto", pj, "2027-01-06T09:11:00", SISTEMA, origem="evento", item_comercial_id=it)
-    I("link", "lk_x_pasta", em="2027-01-05T11:21:00", por=SISTEMA, contato_id="ct_x", tipo="pasta_drive", titulo="Pasta da Clínica X", endereco="https://drive.google.com/…/clinica-x", id_drive="1AbC", principal=1, modelo_pastas_id="mep_cliente")
-    I("link", "lk_x_iv_figma", em="2027-01-07T10:00:00", projeto_id="pj_x_iv", tipo="figma", titulo="Arquivo do logo", endereco="https://figma.com/…/logo-x")
+    # o item do contrato sabe que projeto nasceu dele (correção A-1; desde a 1.73, a ligação fica do lado do contrato, D-058)
+    for pj, it in [("pj_x_iv", "ctr_x_i1"), ("pj_x_site", "ctr_x_i2"), ("pj_y_sm", "ctr_y_i1"), ("pj_vita_iv", "ctr_vita_i1")]:
+        b.mudar("item_comercial", it, "2027-01-06T09:11:00", SISTEMA, origem="evento", projeto_id=pj)
+    I("link", "lk_x_pasta", em="2027-01-05T11:21:00", por=SISTEMA, contato_id="ct_x", tipo="pasta", titulo="Pasta da Clínica X", endereco="https://drive.google.com/…/clinica-x", id_externo="1AbC", principal=1,
+      registro_origem_entidade="modelo_estrutura_pastas", registro_origem_id="mep_cliente")
+    I("link", "lk_x_iv_figma", em="2027-01-07T10:00:00", projeto_id="pj_x_iv", tipo="design", titulo="Arquivo do logo", endereco="https://figma.com/…/logo-x")
     I("nota", "nt_y", em="2027-01-09T10:00:00", projeto_id="pj_y_sm", tipo="anotacao", texto="Cliente prefere posts às 18h.")
     I("resposta_formulario", "rf_briefing_x", em="2027-01-06T15:00:00", formulario_id="fm_briefing_iv", contato_id="ct_x", projeto_id="pj_x_iv",
       respostas={"como_quer_ser_vista": "Moderna e acolhedora"}, preenchida_por="usuario", enviada_em="2027-01-06")
@@ -443,7 +463,8 @@ def preencher(con):
 
     # ---------------- Rotinas e ocorrências ----------------
     R = lambda id_, **c: I("rotina", id_, em="2026-12-10T09:00:00", **c)
-    R("rt_agenda_y", modelo_processo_id="mp_agenda", dono_id="ct_y", projeto_id="pj_y_sm", pacote_id="ctr_y_i1", parametros={"marca": "mc_y_estetica"}, recorrencia={"frequencia": "mensal", "prazo": {"dia_do_mes": 25, "mes": "anterior"}}, inicio="2026-11-28", fim="2027-10-31", ativa=1)
+    R("rt_agenda_y", modelo_processo_id="mp_agenda", dono_id="ct_y", projeto_id="pj_y_sm", parametros={"marca": "mc_y_estetica"}, recorrencia={"frequencia": "mensal", "prazo": {"dia_do_mes": 25, "mes": "anterior"}}, inicio="2026-11-28", fim="2027-10-31", ativa=1)
+    b.mudar("item_comercial", "ctr_y_i1", "2026-12-10T09:00:00", MARCOS, rotina_id="rt_agenda_y")  # o pacote sabe a rotina dele (D-058)
     R("rt_agenda_ag", modelo_processo_id="mp_agenda", dono_id="ct_agencia", area_id="ar_mkt", parametros={"marca": "mc_agencia"}, recorrencia={"frequencia": "mensal", "prazo": {"dia_do_mes": 25, "mes": "anterior"}}, inicio="2026-12-01", ativa=1)
     R("rt_prosp", modelo_processo_id="mp_prosp", dono_id="ct_agencia", area_id="ar_com", parametros={"segmento": "clínicas odontológicas"}, recorrencia={"frequencia": "semanal", "dias_semana": ["seg"], "prazo": {"dia_semana": "sex"}}, inicio="2027-01-04", ativa=1)
     R("rt_fech", modelo_processo_id="mp_fech", dono_id="ct_agencia", area_id="ar_adm", recorrencia={"frequencia": "mensal", "prazo": {"dia_do_mes": 5, "mes": "do_periodo"}}, inicio="2027-01-01", ativa=1)
@@ -617,8 +638,8 @@ def preencher(con):
         ocorrencia("rt_dms", d, tarefa=f"tf_dms_{d}", em=f"{d}T03:00:00")
 
     # Tarefas avulsas: follow-ups e ajuste pontual
-    I("tarefa", "tf_fu_dermasul", em="2027-01-14T10:00:00", dono_id="ct_dermasul", oportunidade_id="op_dermasul", versao_modelo_id="mtv_followup_1", estado="pronta", modo="manual", prazo=HOJE)
-    I("tarefa", "tf_fu_prime", em="2027-01-12T18:30:00", dono_id="ct_prime", oportunidade_id="op_prime", versao_modelo_id="mtv_followup_1", estado="pronta", modo="manual", prazo="2027-01-15")
+    I("tarefa", "tf_fu_dermasul", em="2027-01-14T10:00:00", dono_id="ct_dermasul", registro_origem_entidade="oportunidade", registro_origem_id="op_dermasul", versao_modelo_id="mtv_followup_1", estado="pronta", modo="manual", prazo=HOJE)
+    I("tarefa", "tf_fu_prime", em="2027-01-12T18:30:00", dono_id="ct_prime", registro_origem_entidade="oportunidade", registro_origem_id="op_prime", versao_modelo_id="mtv_followup_1", estado="pronta", modo="manual", prazo="2027-01-15")
     I("tarefa", "tf_ajuste_y", em="2027-01-13T10:00:00", dono_id="ct_y", projeto_id="pj_y_sm", versao_modelo_id="mtv_ajuste_1", estado=C, modo="manual", prazo="2027-01-14")
 
     # ---------------- Pontos: itens de validação ----------------
@@ -641,9 +662,9 @@ def preencher(con):
       situacao="em_producao", processo_id="pa_bemviver_lp", visivel_ao_cliente=0)
 
     # ---------------- Claude: sessões e execuções ----------------
-    I("sessao_agente", "ss_0107", em="2027-01-07T09:02:00", por=CLAUDE, ator_id=CLAUDE, acionada_por="canal", inicio="2027-01-07T09:02:00", fim="2027-01-07T09:30:00", tarefas_feitas=1, motivo_parada="ponto de ancoragem")
-    I("sessao_agente", "ss_0120", em="2027-01-20T09:05:00", por=CLAUDE, ator_id=CLAUDE, acionada_por="canal", inicio="2027-01-20T09:05:00", fim="2027-01-20T09:41:00", tarefas_feitas=2, motivo_parada="ponto de ancoragem")
-    I("sessao_agente", "ss_0120b", em="2027-01-20T10:20:00", por=CLAUDE, ator_id=CLAUDE, acionada_por="canal", inicio="2027-01-20T10:20:00", tarefas_feitas=0)
+    I("sessao_agente", "ss_0107", em="2027-01-07T09:02:00", por=CLAUDE, ator_id=CLAUDE, ferramenta="claude_code", acionada_por="aviso", inicio="2027-01-07T09:02:00", fim="2027-01-07T09:30:00", tarefas_feitas=1, motivo_parada="ponto de ancoragem")
+    I("sessao_agente", "ss_0120", em="2027-01-20T09:05:00", por=CLAUDE, ator_id=CLAUDE, ferramenta="claude_code", acionada_por="aviso", inicio="2027-01-20T09:05:00", fim="2027-01-20T09:41:00", tarefas_feitas=2, motivo_parada="ponto de ancoragem")
+    I("sessao_agente", "ss_0120b", em="2027-01-20T10:20:00", por=CLAUDE, ator_id=CLAUDE, ferramenta="claude_code", acionada_por="aviso", inicio="2027-01-20T10:20:00", tarefas_feitas=0)
     X = lambda id_, em, por, **c: I("execucao", id_, em=em, por=por, **c)
     # ferramenta, modelo e consumo (D-051). Os nomes dos modelos são exemplos da lista modelos_ia; o consumo é o que a ferramenta informou
     IA = lambda ferramenta, modelo, entrada=None, saida=None: dict(ferramenta=ferramenta, modelo=modelo,  # noqa: E731
@@ -689,7 +710,7 @@ def preencher(con):
     K("cp_x_layout", titulo="Apresentação do layout — Clínica X", inicio="2027-01-20T14:00:00", fim="2027-01-20T15:00:00", contato_id="ct_x", projeto_id="pj_x_iv", processo_id="pa_x_iv")
     K("cp_gravacao", titulo="Gravação de vídeos para o Instagram", inicio="2027-01-20T16:00:00", fim="2027-01-20T17:30:00")
     K("cp_bemviver", titulo="Conversa com a Bem Viver", inicio="2027-01-20T11:00:00", fim="2027-01-20T11:30:00", contato_id="ct_bemviver", projeto_id="pj_bemviver_lp")
-    K("cp_sorrir", titulo="Ligação com @clinicasorrir", inicio="2027-01-21T10:00:00", fim="2027-01-21T10:20:00", oportunidade_id="op_sorrir", contato_id="ct_sorrir")
+    K("cp_sorrir", titulo="Ligação com @clinicasorrir", inicio="2027-01-21T10:00:00", fim="2027-01-21T10:20:00", registro_origem_entidade="oportunidade", registro_origem_id="op_sorrir", contato_id="ct_sorrir")
     K("cp_diaria", titulo="Reunião diária com o Claude", inicio="2027-01-04T09:00:00", fim="2027-01-04T09:20:00", recorrencia="FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR")
 
     # ---------------- Reuniões ----------------
@@ -705,15 +726,15 @@ def preencher(con):
     for i, (op, est, ref) in enumerate([
             ({"op": "criar_decisao", "dados": {"reuniao_id": "rn_0119", "texto": "Parcerias: até 2 projetos sem custo por trimestre"}}, "aplicado", "dc_parc_2"),
             ({"op": "criar_compromisso", "dados": {"titulo": "Ligação com @clinicasorrir", "inicio": "2027-01-21T10:00:00Z", "contato_id": "ct_sorrir"}}, "aplicado", "cp_sorrir"),
-            ({"op": "alterar_prazo", "dados": {"processo_id": "pa_vita_iv", "deslocar_dias": 5}}, "rejeitado", None),
-            ({"op": "criar_nota", "dados": {"texto": "Dra. Ana aprova por áudio"}}, "pendente", None)], 1):
+            ({"op": "alterar_prazo", "dados": {"processo_id": "pa_vita_iv", "deslocar_dias": 5}}, "rejeitado", None)], 1):
         I("item_sugestao", f"is_0119_{i}", em="2027-01-19T18:45:00", por=CLAUDE, sugestao_id="sg_0119", ordem=i, operacao=op, estado=est,
           registro_resultante_entidade=op["op"].replace("criar_", "") if est == "aplicado" else None,
           registro_resultante_id=ref if est == "aplicado" else None)
-    b.hist("decisao", "dc_parc_2", "criar", "2027-01-19T19:00:00", MARCOS, origem="reuniao", sugestao="sg_0119", reuniao="rn_0119")
-    I("sugestao", "sg_claude_0120", em="2027-01-20T09:41:00", por=CLAUDE, autor_id=CLAUDE, origem="claude", titulo="Remanejar a semana: layout da Clínica X atrasado", estado="pendente")
+    b.hist("decisao", "dc_parc_2", "criar", "2027-01-19T19:00:00", MARCOS, origem="reuniao", sugestao="sg_0119")
+    I("sugestao", "sg_claude_0120", em="2027-01-20T09:41:00", por=CLAUDE, autor_id=CLAUDE, origem="agente", titulo="Remanejar a semana: layout da Clínica X atrasado", estado="pendente")
     I("item_sugestao", "is_0120_1", em="2027-01-20T09:41:00", por=CLAUDE, sugestao_id="sg_claude_0120", ordem=1, operacao={"op": "alterar_prazo", "dados": {"tarefa_id": "pa_x_iv_t3", "deslocar_dias": 1}}, estado="pendente")
-    I("nota", "nt_x_aprend", em="2027-01-19T19:00:00", contato_id="ct_x", tipo="aprendizado", texto="Dra. Ana responde melhor por áudio.", reuniao_id="rn_0119")
+    I("nota", "nt_x_aprend", em="2027-01-19T19:00:00", contato_id="ct_x", tipo="aprendizado", texto="Dra. Ana responde melhor por áudio.",
+      registro_origem_entidade="reuniao", registro_origem_id="rn_0119")
 
     # ---------------- Fechamento mensal de indicadores (D-046) ----------------
     # O sistema fechou novembro em 01/12 e dezembro em 01/01, às 03h. Janeiro ainda está em andamento.

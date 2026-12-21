@@ -12,6 +12,7 @@ modelo lógico, e não do esquema Drizzle.
 
 Uso:  python3 gerar_entidades.py
 """
+import json
 import os
 import re
 import sys
@@ -72,7 +73,7 @@ def gerar_tipos(tabs):
     for k, (valores, desc) in ENUMS.items():
         o.append(f"export const {k} = z.enum([{', '.join(s(v.strip()) for v in valores.split(','))}]).describe({s(desc)});")
         o.append(f"export type {k} = z.infer<typeof {k}>;")
-    faltando = set(TIPOS) - set(NOME_BASE) - {"enum", "json"}
+    faltando = set(TIPOS) - set(NOME_BASE) - {"enum", "catalogo", "json"}
     if faltando:
         raise SystemExit(f"tipo lógico sem esquema no contrato: {faltando}")
     return "\n".join(o) + "\n"
@@ -80,7 +81,7 @@ def gerar_tipos(tabs):
 
 def coluna(c):
     t = c["tipo"]
-    if t == "enum":
+    if t in ("enum", "catalogo"):
         z = c["enum_nome"] if c["enum_nome"] else f"z.enum([{', '.join(s(v) for v in c['valores'])}])"
     elif t == "json":
         z = f"Json.{c['json']}"
@@ -110,7 +111,53 @@ def gerar_entidades(tabs):
     o.append("export const TABELAS = {")
     o += [f"  {n}: {nomes[n]}," for n in tabs]
     o.append("} as const;")
+    o += [""] + gerar_meta(tabs)
     return "\n".join(o) + "\n"
+
+
+def exatamente_um(expr):
+    """As colunas de uma regra "exatamente um entre…" (A-8), nos dois jeitos em que o modelo lógico a escreve."""
+    m = re.fullmatch(r"\((\w+) IS NULL\) <> \((\w+) IS NULL\)", expr.strip())
+    if m:
+        return [m.group(1), m.group(2)]
+    partes = re.findall(r"CASE WHEN (\w+) IS NULL THEN 0 ELSE 1 END", expr)
+    if partes and re.search(r"END\)\s*=\s*1\s*$", expr):
+        return partes
+    return None
+
+
+def gerar_meta(tabs):
+    """O que as operações de cadastro e a tradução dos erros do banco precisam saber de cada tabela (CONTRATOS.md §7)."""
+    o = ["/** O que as operações de cadastro precisam de cada tabela (CONTRATOS.md §7): o tipo, as colunas com valor padrão (opcionais ao",
+         " * criar), as tabelas que ela compõe (sai junto na exclusão, L-08), para onde cada coluna aponta e as regras \"exatamente um\" (A-8). */",
+         "export const META: Record<string, { tipo: string; padrao: readonly string[]; compoe: readonly string[]; refs: Readonly<Record<string, string>>;",
+         "  exatamente_um: readonly (readonly [string, readonly string[]])[] }> = {"]
+    for n, t in tabs.items():
+        padrao = [c["nome"] for c in t["cols"] if c["padrao"] is not None and not c["padrao_tabela"]]
+        compoe = [] if not t["compoe"] else ([t["compoe"]] if isinstance(t["compoe"], str) else list(t["compoe"]))
+        refs = {c["nome"]: c["ref"] for c in t["cols"] if c["ref"] and not c["padrao_tabela"]}
+        um = [[nome, cols] for nome, expr in t["regras"] if (cols := exatamente_um(expr))]
+        o.append(f"  {n}: {{ tipo: {s(t['tipo'])}, padrao: {json.dumps(padrao)}, compoe: {json.dumps(compoe)}, refs: {json.dumps(refs)}, "
+                 f"exatamente_um: {json.dumps(um, ensure_ascii=False)} }},")
+    o.append("};")
+    o += ["", "/** Cada regra, único e índice com nome do banco, com a frase dele (F-06): é assim que o erro do D1 vira uma mensagem clara. */",
+          "export const REGRAS_DO_BANCO: Record<string, { tabela: string; regra: string; colunas?: readonly string[] }> = {"]
+    for n, t in tabs.items():
+        for nome_regra, expr in t["regras"]:
+            o.append(f"  {G.abrev(n, nome_regra)}: {{ tabela: {s(n)}, regra: {s(nome_regra)} }},")
+        for c in t["cols"]:
+            for sufixo, _ in G.checks_coluna(c, "sqlite"):
+                frase = {"valores": f"{c['nome']} só aceita: " + ", ".join(c["valores"] or []),
+                         "booleano": f"{c['nome']} é sim ou não (0 ou 1)", "json": f"{c['nome']} precisa ser um JSON válido"}[sufixo]
+                o.append(f"  {G.curto('ck_' + n + '__' + c['nome'] + '_' + sufixo)}: {{ tabela: {s(n)}, regra: {s(frase)} }},")
+        if t["tipo"] == "ligacao" and t["unicos"]:
+            cols = list(t["unicos"][0][0])
+            o.append(f"  pk_{n}: {{ tabela: {s(n)}, regra: {s('a ligação já existe: ' + ', '.join(cols))}, colunas: {json.dumps(cols)} }},")
+        for i in G.plano_indices(t):
+            if i["unico"]:
+                o.append(f"  {i['nome']}: {{ tabela: {s(n)}, regra: {s('não pode repetir: ' + ', '.join(i['cols']))}, colunas: {json.dumps(i['cols'])} }},")
+    o.append("};")
+    return o
 
 
 def main():

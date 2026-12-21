@@ -48,7 +48,7 @@ def coluna_ts(t, c, nomes_tabelas):
         b = f"real({ts_str(nome)})"
     elif tipo == "json":
         b = f'text({ts_str(nome)}, {{ mode: "json" }}).$type<EsquemasJson[{ts_str(c["json"])}]>()'
-    elif tipo == "enum":
+    elif tipo in ("enum", "catalogo"):
         b = f"text({ts_str(nome)}, {{ enum: [{', '.join(ts_str(v) for v in c['valores'])}] }})"
     elif tipo == "entidade":
         b = f"text({ts_str(nome)}, {{ enum: NOMES_TABELAS }})"
