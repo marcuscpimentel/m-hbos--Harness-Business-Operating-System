@@ -6,64 +6,140 @@
 
 | ID | Título | Status |
 |---|---|---|
-| D-001 | Escopo: o sistema completo da empresa | Validada (direção) |
-| D-002 | Cloudflare como infraestrutura | Validada |
-| D-003 | Plano gratuito → Workers Paid | Validada |
-| D-004 | Sem espelho no Supabase | Validada |
-| D-005 | Sistema preparado para agentes (fundação) | Validada (diretriz) |
-| D-006 | MCP próprio como camada fina | Proposta aceita |
-| D-007 | Claude Code com a conta Pro; restrição de OAuth | Proposta aceita |
-| D-008 | Três camadas: organização sem depender do computador | Validada |
-| D-009 | Regra é do sistema, julgamento é do Claude | Validada |
-| D-010 | Reunião assistida no MVP | Validada (MVP) / desenho em proposta |
-| D-011 | Referência de UX | Validada |
-| D-012 | Método das especificações | Validada |
-| D-013 | Processos com pontos de ancoragem, sem concorrência | Validada (conceito) |
-| D-014 | Vocabulário (Modelo de Processo, Processo Aplicado…) | Validada |
-| D-015 | Prazos padrão editáveis | Validada (direção) |
-| D-016 | Tarefa como contrato automatizável | Validada (direção) |
-| D-017 | Tudo é processo; interno e externo; recorrência | Validada |
-| D-018 | Roteiro guiado e entradas obrigatórias | Validada (D-031, resposta 16) |
-| D-019 | Conectores no nível da tarefa; catálogo de ferramentas | Validada (conectores no nível da tarefa) / resto em proposta |
-| D-020 | Fila de IA e gatilhos (com complementos) | Proposta, superada em parte pelo D-023 |
-| D-021 | Executor local (com complementos) | Validada; texto de referência na D-023 |
-| D-022 | Síntese do caminho recomendado | Proposta; **escopo do MVP substituído pelo D-026** |
-| D-023 | **Mecanismo oficial de acionamento e controle de acesso** | **Validada** |
-| D-024 | Registros alterados por processos; gatilho por evento | Direção do usuário / proposta |
-| D-025 | **Tudo o que é configurável fica nas Configurações do sistema** | **Validada** |
-| D-026 | **Escopo do MVP = tudo o que foi discutido; ordem de implementação** | **Validada** |
-| D-027 | Validação dos itens que bloqueavam o código (estados, histórico completo, login, stack, tipos de valor) | **Validada** |
-| D-028 | Método de implementação (orientado por especificação, fases com portas, fatias verticais, benchmark) | **Validada** |
-| D-029 | Modo de execução (manual ou IA) decidido por tarefa no processo aplicado; contexto da tarefa acessível a pessoa e à IA | **Validada** |
-| D-030 | Social media: registro de publicações (histórico de conteúdo) com métricas opcionais | Direção do usuário / desenho em proposta |
-| D-031 | Condições comerciais configuráveis; respostas do levantamento comercial e financeiro | **Validada** |
-| D-032 | Skills: padrão em toda tarefa, não obrigatórias, desativáveis; pasta no repositório (GitHub). O Drive pode ser usado pela API (corrigido pela D-037) | **Validada** |
-| D-033 | Agendamento de processos: âncora, direção e tipo de prazo (resolve os processos internos); marcação externo/interno | **Validada** |
-| D-034 | **Área do cliente**: app separado (sobre a mesma API) com tudo o que o cliente vê; branding; **fora do MVP**, com o sistema preparado para ela | **Validada** |
-| D-035 | Resultados dos benchmarks da fase 1 (auditoria, estados, versões, funil, campos personalizados, IDs, D1/Drizzle) | Proposta |
-| D-036 | **Acoplamento muito fraco, operações em funções separadas, injeção de dependências, troca de banco a qualquer momento** | **Validada** (exigência do usuário) |
-| D-037 | Respostas ao modelo conceitual v2: dono do trabalho, status "dispensado", versões de proposta, "sugestão", "execução" e tela "Rotinas", parceiros como clientes com etiqueta, ficha como texto; esclarecimento sobre o Drive | **Validada** |
-| D-038 | Entregável como unidade comum de tudo o que a empresa produz; reserva (pronto sem data); tipos livres; previsão por pacote no contrato; publicação como complemento; tela única de entregáveis com filtros; saldo e extras decididos no fechamento | **Validada** |
-| D-039 | Gestão de referências dentro do sistema (proposta) | **Substituída pela D-040** |
-| D-040 | A gestão de referências fica fora do sistema: o usuário escolhe as referências e as coloca num lugar pré-definido; um app separado pode vir no futuro | Validada |
-| D-041 | Fronteira do sistema: gestão, produção de conteúdo e orquestração de agentes. Financeiro só com pago ou não pago; aviso antes do fim da vigência; contrato contínuo pode ser pausado ou finalizado; o resto fica fora | Validada (detalhes: Q-077, Q-078 e D-043) |
-| D-042 | Testes automáticos nos pontos de ancoragem (hooks configurados no ponto), **desligados por padrão**. Princípio P13: o comportamento do processo é configuração do processo, não do backend | Validada (17/12/2026) |
-| D-043 | Respostas de 17/12: extra cobrado vira parcela; entrada por JSON preparada por LLMs; parcela vence por data, e contrato sem recorrência paga por medições (em data ou depois de entregas); pausar e finalizar contrato | Validada (17/12; a Q-084 confirmou a ligação parcela–medição) |
-| D-044 | Modelo lógico de dados (fase 1, etapa 2): 68 tabelas com tipos, obrigatoriedade, regras, únicos e índices, independente de banco; decisões L-01 a L-22 | **Validada** em 17/12/2026 (Q-085) |
-| D-045 | Modelo físico (fase 1, etapa 3): esquema Drizzle gerado do modelo lógico, migrações do D1, medida com três anos de histórico; decisões F-01 a F-13 e índices novos | **Validada** em 17/12/2026 (Q-086), exceto a taxa do funil, que virou a D-046 |
-| D-046 | Fechamento mensal de indicadores (Data e Analytics): no dia 1º, o sistema grava os números estratégicos do mês anterior numa tabela pequena (`indicador_mensal`); produção pela data da entrega, financeiro pela data do recebimento | **Validada** em 17/12/2026 (Q-087); a lista de indicadores foi delegada ao Claude |
-| D-047 | Contratos (fase 2): os esquemas de tudo o que entra e sai, em Zod 4, gerados do modelo lógico para as tabelas e escritos à mão para os formatos JSON, os processos e os avisos do canal; decisões CT-01 a CT-45 | Proposta em 17/12/2026 (etapas 1 e 2 de 4), com a etapa 3 (catálogo de operações) e a etapa 4 (portas e página de revisão) em 21/12/2026; a revisão é na porta da fase 2 (`visualizacao/revisao_fase2.html`); Q-088 respondida (só a versão atual vale) |
-| D-048 | O sistema é o harness: tudo é processo, tudo é estado, decisão só no ponto de ancoragem (decisão no meio vira duas tarefas); camada rasa de processos que organizam processos; o agente executa e cuida dos pontos pendentes | Validada (18/12/2026) |
-| D-049 | Quatro tipos de gatilho (horário, manual, ligação com outro processo, mudança nos dados) e ligações entre processos no padrão do MS Project (TI, II, TT, IT, com folga) | Validada (18/12/2026) |
-| D-050 | Fila em duas origens (regra do banco e itens estratégicos do modelo, aprovados por você); oportunidade, Scrum diário e retrospectiva como processos; mudança de skill passa por você | Validada (18/12/2026) |
-| D-051 | Contexto (novo, continua, incluir), modelo e conferência da saída escolhidos por tarefa; a execução grava ferramenta, modelo e consumo | Validada (18/12/2026) |
-| D-052 | Ferramentas de execução (Claude Code e Codex), quem escolhe a ferramenta e como o harness aciona cada uma | Proposta (18/12/2026); em aberto na Q-090, vale a regra atual (D-007, D-023) |
-| D-053 | Pontos em aberto: prazo opcional por ponto; o agente revisa todos os pontos em aberto todo dia, sempre avisa e prepara cada um com contexto, opções e recomendação; nada se decide sozinho; quatro ritmos (na hora, manual, varredura sem modelo, Scrum preparado às 7h); estratégia dentro das rotinas das 7h e 19h | Validada (18/12/2026) |
-| D-054 | Erro é da tarefa: o processo fica aberto até tudo dar certo; tentativas da IA no Modelo (padrão 1, como a D-029) | Validada (18/12/2026) |
-| D-055 | Passo 0: a arquitetura do harness no banco e nos contratos, coluna por coluna (os 14 itens do `COMPATIBILIZACAO.md`), com três mudanças: o modelo da execução em coluna própria, o banco já preparado para Claude Code e Codex, e os limites de uso por ferramenta nas Configurações | Validada (20/12/2026), item a item |
-| D-056 | Fluxo de trabalho nas fases de código: Claude como arquiteto e desenvolvedor do código importante, Antigravity como executor com acesso ao GitHub, ChatGPT como segunda opinião; três níveis de tarefa; ciclo de cada tarefa; painel e fichas em linguagem simples; merge só pelo usuário. Testes, versão principal travada, AGENTS.md como arquivo único de regras e uso da cota; toda versão nova vem com o pedido pronto para subir | Validada (21/12/2026), item a item |
-| D-057 | Acordar o agente: Claude Code ou Codex, conforme o botão "ferramenta preferida"; o Claude Code pelo canal, o Codex pelo iniciador, dois conectores fora do núcleo, com o mesmo aviso e as mesmas ferramentas do MCP | Validada (21/12/2026); responde os itens (1) e (2) da Q-090 |
-| D-058 | Acoplamento fraco: tudo são processos na mesma estrutura, agrupados por setores que a empresa cria; o núcleo não aponta para nenhuma parte específica (a ligação fica do lado dela); o agente é uma coluna escolhida numa lista que você edita; os avisos saem uma vez e cada canal ligado recebe (como o SNS); rotinas e botões seguem o agente escolhido; nomes genéricos no lugar de nomes de fornecedor | Validada (21/12/2026), sobre a análise de acoplamento da 1.72 |
+| D-001 | Escopo: o sistema completo da empresa | Validada (direção) · **v2: muda em parte** |
+| D-002 | Cloudflare como infraestrutura | Validada · **v2: continua** |
+| D-003 | Plano gratuito → Workers Paid | Validada · **v2: continua** |
+| D-004 | Sem espelho no Supabase | Validada · **v2: continua** |
+| D-005 | Sistema preparado para agentes (fundação) | Validada (diretriz) · **v2: continua** |
+| D-006 | MCP próprio como camada fina | Proposta aceita · **v2: muda em parte** |
+| D-007 | Claude Code com a conta Pro; restrição de OAuth | Proposta aceita · **v2: continua** |
+| D-008 | Três camadas: organização sem depender do computador | Validada · **v2: continua** |
+| D-009 | Regra é do sistema, julgamento é do Claude | Validada · **v2: continua** |
+| D-010 | Reunião assistida no MVP | Validada (MVP) / desenho em proposta · **v2: muda em parte** |
+| D-011 | Referência de UX | Validada · **v2: continua** |
+| D-012 | Método das especificações | Validada · **v2: continua** |
+| D-013 | Processos com pontos de ancoragem, sem concorrência | Validada (conceito) · **v2: muda em parte** |
+| D-014 | Vocabulário (Modelo de Processo, Processo Aplicado…) | Validada · **v2: muda em parte** |
+| D-015 | Prazos padrão editáveis | Validada (direção) · **v2: continua** |
+| D-016 | Tarefa como contrato automatizável | Validada (direção) · **v2: muda em parte** |
+| D-017 | Tudo é processo; interno e externo; recorrência | Validada · **v2: muda em parte** |
+| D-018 | Roteiro guiado e entradas obrigatórias | Validada (D-031, resposta 16) · **v2: muda em parte** |
+| D-019 | Conectores no nível da tarefa; catálogo de ferramentas | Validada (conectores no nível da tarefa) / resto em proposta · **v2: muda em parte** |
+| D-020 | Fila de IA e gatilhos (com complementos) | Proposta, superada em parte pelo D-023 · **v2: continua** |
+| D-021 | Executor local (com complementos) | Validada; texto de referência na D-023 · **v2: continua** |
+| D-022 | Síntese do caminho recomendado | Proposta; **escopo do MVP substituído pelo D-026** · **v2: continua** |
+| D-023 | **Mecanismo oficial de acionamento e controle de acesso** | **Validada** · **v2: muda em parte** |
+| D-024 | Registros alterados por processos; gatilho por evento | Direção do usuário / proposta · **v2: muda em parte** |
+| D-025 | **Tudo o que é configurável fica nas Configurações do sistema** | **Validada** · **v2: muda em parte** |
+| D-026 | **Escopo do MVP = tudo o que foi discutido; ordem de implementação** | **Validada** · **v2: muda em parte** |
+| D-027 | Validação dos itens que bloqueavam o código (estados, histórico completo, login, stack, tipos de valor) | **Validada** · **v2: muda em parte** |
+| D-028 | Método de implementação (orientado por especificação, fases com portas, fatias verticais, benchmark) | **Validada** · **v2: continua** |
+| D-029 | Modo de execução (manual ou IA) decidido por tarefa no processo aplicado; contexto da tarefa acessível a pessoa e à IA | **Validada** · **v2: muda em parte** |
+| D-030 | Social media: registro de publicações (histórico de conteúdo) com métricas opcionais | Direção do usuário / desenho em proposta · **v2: vira esquema livre** |
+| D-031 | Condições comerciais configuráveis; respostas do levantamento comercial e financeiro | **Validada** · **v2: muda em parte** |
+| D-032 | Skills: padrão em toda tarefa, não obrigatórias, desativáveis; pasta no repositório (GitHub). O Drive pode ser usado pela API (corrigido pela D-037) | **Validada** · **v2: muda em parte** |
+| D-033 | Agendamento de processos: âncora, direção e tipo de prazo (resolve os processos internos); marcação externo/interno | **Validada** · **v2: muda em parte** |
+| D-034 | **Área do cliente**: app separado (sobre a mesma API) com tudo o que o cliente vê; branding; **fora do MVP**, com o sistema preparado para ela | **Validada** · **v2: vira esquema livre** |
+| D-035 | Resultados dos benchmarks da fase 1 (auditoria, estados, versões, funil, campos personalizados, IDs, D1/Drizzle) | Proposta · **v2: continua** |
+| D-036 | **Acoplamento muito fraco, operações em funções separadas, injeção de dependências, troca de banco a qualquer momento** | **Validada** (exigência do usuário) · **v2: muda em parte** |
+| D-037 | Respostas ao modelo conceitual v2: dono do trabalho, status "dispensado", versões de proposta, "sugestão", "execução" e tela "Rotinas", parceiros como clientes com etiqueta, ficha como texto; esclarecimento sobre o Drive | **Validada** · **v2: muda em parte** |
+| D-038 | Entregável como unidade comum de tudo o que a empresa produz; reserva (pronto sem data); tipos livres; previsão por pacote no contrato; publicação como complemento; tela única de entregáveis com filtros; saldo e extras decididos no fechamento | **Validada** · **v2: vira esquema livre** |
+| D-039 | Gestão de referências dentro do sistema (proposta) | **Substituída pela D-040** · **v2: sem efeito** |
+| D-040 | A gestão de referências fica fora do sistema: o usuário escolhe as referências e as coloca num lugar pré-definido; um app separado pode vir no futuro | Validada · **v2: muda em parte** |
+| D-041 | Fronteira do sistema: gestão, produção de conteúdo e orquestração de agentes. Financeiro só com pago ou não pago; aviso antes do fim da vigência; contrato contínuo pode ser pausado ou finalizado; o resto fica fora | Validada (detalhes: Q-077, Q-078 e D-043) · **v2: muda em parte** |
+| D-042 | Testes automáticos nos pontos de ancoragem (hooks configurados no ponto), **desligados por padrão**. Princípio P13: o comportamento do processo é configuração do processo, não do backend | Validada (17/12/2026) · **v2: continua** |
+| D-043 | Respostas de 17/12: extra cobrado vira parcela; entrada por JSON preparada por LLMs; parcela vence por data, e contrato sem recorrência paga por medições (em data ou depois de entregas); pausar e finalizar contrato | Validada (17/12; a Q-084 confirmou a ligação parcela–medição) · **v2: vira esquema livre** |
+| D-044 | Modelo lógico de dados (fase 1, etapa 2): 68 tabelas com tipos, obrigatoriedade, regras, únicos e índices, independente de banco; decisões L-01 a L-22 | **Validada** em 17/12/2026 (Q-085) · **v2: refeita** |
+| D-045 | Modelo físico (fase 1, etapa 3): esquema Drizzle gerado do modelo lógico, migrações do D1, medida com três anos de histórico; decisões F-01 a F-13 e índices novos | **Validada** em 17/12/2026 (Q-086), exceto a taxa do funil, que virou a D-046 · **v2: refeita** |
+| D-046 | Fechamento mensal de indicadores (Data e Analytics): no dia 1º, o sistema grava os números estratégicos do mês anterior numa tabela pequena (`indicador_mensal`); produção pela data da entrega, financeiro pela data do recebimento | **Validada** em 17/12/2026 (Q-087); a lista de indicadores foi delegada ao Claude · **v2: vira esquema livre** |
+| D-047 | Contratos (fase 2): os esquemas de tudo o que entra e sai, em Zod 4, gerados do modelo lógico para as tabelas e escritos à mão para os formatos JSON, os processos e os avisos do canal; decisões CT-01 a CT-45 | Proposta em 17/12/2026 (etapas 1 e 2 de 4), com a etapa 3 (catálogo de operações) e a etapa 4 (portas e página de revisão) em 21/12/2026; a revisão é na porta da fase 2 (`visualizacao/revisao_fase2.html`); Q-088 respondida (só a versão atual vale) · **v2: refeita** |
+| D-048 | O sistema é o harness: tudo é processo, tudo é estado, decisão só no ponto de ancoragem (decisão no meio vira duas tarefas); camada rasa de processos que organizam processos; o agente executa e cuida dos pontos pendentes | Validada (18/12/2026) · **v2: muda em parte** |
+| D-049 | Quatro tipos de gatilho (horário, manual, ligação com outro processo, mudança nos dados) e ligações entre processos no padrão do MS Project (TI, II, TT, IT, com folga) | Validada (18/12/2026) · **v2: muda em parte** |
+| D-050 | Fila em duas origens (regra do banco e itens estratégicos do modelo, aprovados por você); oportunidade, Scrum diário e retrospectiva como processos; mudança de skill passa por você | Validada (18/12/2026) · **v2: muda em parte** |
+| D-051 | Contexto (novo, continua, incluir), modelo e conferência da saída escolhidos por tarefa; a execução grava ferramenta, modelo e consumo | Validada (18/12/2026) · **v2: muda em parte** |
+| D-052 | Ferramentas de execução (Claude Code e Codex), quem escolhe a ferramenta e como o harness aciona cada uma | Proposta (18/12/2026); em aberto na Q-090, vale a regra atual (D-007, D-023) · **v2: muda em parte** |
+| D-053 | Pontos em aberto: prazo opcional por ponto; o agente revisa todos os pontos em aberto todo dia, sempre avisa e prepara cada um com contexto, opções e recomendação; nada se decide sozinho; quatro ritmos (na hora, manual, varredura sem modelo, Scrum preparado às 7h); estratégia dentro das rotinas das 7h e 19h | Validada (18/12/2026) · **v2: continua** |
+| D-054 | Erro é da tarefa: o processo fica aberto até tudo dar certo; tentativas da IA no Modelo (padrão 1, como a D-029) | Validada (18/12/2026) · **v2: continua** |
+| D-055 | Passo 0: a arquitetura do harness no banco e nos contratos, coluna por coluna (os 14 itens do `COMPATIBILIZACAO.md`), com três mudanças: o modelo da execução em coluna própria, o banco já preparado para Claude Code e Codex, e os limites de uso por ferramenta nas Configurações | Validada (20/12/2026), item a item · **v2: muda em parte** |
+| D-056 | Fluxo de trabalho nas fases de código: Claude como arquiteto e desenvolvedor do código importante, Antigravity como executor com acesso ao GitHub, ChatGPT como segunda opinião; três níveis de tarefa; ciclo de cada tarefa; painel e fichas em linguagem simples; merge só pelo usuário. Testes, versão principal travada, AGENTS.md como arquivo único de regras e uso da cota; toda versão nova vem com o pedido pronto para subir | Validada (21/12/2026), item a item · **v2: continua** |
+| D-057 | Acordar o agente: Claude Code ou Codex, conforme o botão "ferramenta preferida"; o Claude Code pelo canal, o Codex pelo iniciador, dois conectores fora do núcleo, com o mesmo aviso e as mesmas ferramentas do MCP | Validada (21/12/2026); responde os itens (1) e (2) da Q-090 · **v2: muda em parte** |
+| D-058 | Acoplamento fraco: tudo são processos na mesma estrutura, agrupados por setores que a empresa cria; o núcleo não aponta para nenhuma parte específica (a ligação fica do lado dela); o agente é uma coluna escolhida numa lista que você edita; os avisos saem uma vez e cada canal ligado recebe (como o SNS); rotinas e botões seguem o agente escolhido; nomes genéricos no lugar de nomes de fornecedor | Validada (21/12/2026), sobre a análise de acoplamento da 1.72 · **v2: muda em parte** |
+| D-059 | O motor não conhece o negócio (V2-01) | **Validada** |
+| D-060 | Serve para qualquer empresa (V2-02) | **Validada** |
+| D-061 | Tudo é configurado antes, por você (V2-03) | **Validada** |
+| D-062 | Tudo é configurável e ajustável (V2-04) | **Validada** |
+| D-063 | Todo processo tem uma entrega (V2-05) | **Validada** |
+| D-064 | Alteração é um processo novo (V2-06) | **Validada** |
+| D-065 | A avaliação do cliente é um processo à parte (V2-07) | **Validada** |
+| D-066 | Publicar é sempre um processo próprio (V2-08) | **Validada** |
+| D-067 | A ligação fica fora do processo, no fluxo (V2-09) | **Validada** |
+| D-068 | O resultado indica qual ligação seguir (V2-10) | **Validada** |
+| D-069 | Não há limite (V2-11) | **Validada** |
+| D-070 | Processos que administram processos são parte do sistema (V2-12) | **Validada** |
+| D-071 | O setor estratégico só faz o que você autorizou (V2-13) | **Validada** |
+| D-072 | As decisões críticas são suas, uma a uma (V2-14) | **Validada** |
+| D-073 | Regra complexa é processo com etapas (V2-15) | **Validada** |
+| D-074 | Cada fila de referências é um processo (V2-16) | **Validada** |
+| D-075 | Três tipos de fonte: (V2-17) | **Validada** |
+| D-076 | O sistema funciona inteiro sem RAG (V2-18) | **Validada** |
+| D-077 | A etapa recebe só o que precisa (V2-19) | **Validada** |
+| D-078 | As consultas ficam prontas antes, fora do motor (V2-20) | **Validada** |
+| D-079 | Tabelas se criam pela configuração (V2-21) | **Validada** |
+| D-080 | Os arquivos ficam no Drive (V2-22) | **Validada** |
+| D-081 | Duas categorias (V2-23) | **Validada** |
+| D-082 | Clientes, leads e fornecedores são separados (V2-24) | **Validada** |
+| D-083 | O comercial entra nos essenciais (V2-25) | **Validada** |
+| D-084 | Contratos e recebimentos são assuntos diferentes (V2-26) | **Validada** |
+| D-085 | O que tinha saído do sistema só volta como esquema livre (V2-27) | **Validada** |
+| D-086 | Áreas diferentes merecem esquemas diferentes (V2-28) | **Validada** |
+| D-087 | Existe um catálogo de funções (V2-29) | **Validada** |
+| D-088 | Primeiro se usa o que já existe (V2-30) | **Validada** |
+| D-089 | Quando acaba o limite de uso (V2-31) | **Validada** |
+| D-090 | A primeira entrega é só o core, com os esquemas essenciais (V2-32) | **Validada** |
+| D-091 | Tudo segue um padrão de item, na linha do n8n (V2-33) | **Validada** |
+| D-092 | Cada empresa nasce de uma instalação virgem (V2-34) | **Validada** |
+| D-093 | Os arquivos entram por um conector (V2-35) | **Validada** |
+| D-094 | Algumas informações precisam durar mais que uma etapa: (V2-36) | **Validada** |
+| D-095 | Ferramenta diferente, processo diferente (V2-37) | **Validada** |
+| D-096 | Refazer dentro do processo continua existindo (P-01) | **Validada** |
+| D-097 | A alteração não começa do zero (P-02) | **Validada** |
+| D-098 | A entrega pode apontar outra etapa (P-03) | **Validada** |
+| D-099 | O processo diz só o que precisa receber (P-04) | **Validada** |
+| D-100 | Os quatro tipos de ligação e a folga em dias continuam (P-05) | **Validada** |
+| D-101 | Fluxo que se repete sem parar (P-06) | **Validada** |
+| D-102 | O processo pode rodar sem cliente (P-07) | **Validada** |
+| D-103 | O que já está rodando não muda (P-08) | **Validada** |
+| D-104 | Enviar junto, responder separado (P-09) | **Validada** |
+| D-105 | Consulta e função viram um catálogo só (P-10) | **Validada** |
+| D-106 | As consultas nascem ao montar a etapa (P-11) | **Validada** |
+| D-107 | O sistema testa cada consulta sozinho: (P-12) | **Validada** |
+| D-108 | Cada função diz o que fazer quando não acha nada: (P-13) | **Validada** |
+| D-109 | O agente só usa as funções liberadas naquela etapa (P-14) | **Validada** |
+| D-110 | Material fixo é um parâmetro fixo da etapa (P-15) | **Validada** |
+| D-111 | Quem baixa e envia é o programa que já acorda o agente (P-16) | **Validada** |
+| D-112 | Etapa com arquivo só roda com o computador ligado (P-17) | **Validada** |
+| D-113 | A entrega é a peça inteira (P-18) | **Validada** |
+| D-114 | A aprovação vale para aquela versão (P-19) | **Validada** |
+| D-115 | A peça lembra de onde veio: (P-20) | **Validada** |
+| D-116 | Clientes, leads e fornecedores dividem uma base comum (P-21) | **Validada** |
+| D-117 | O comercial se divide em três: (P-22) | **Validada** |
+| D-118 | Um livre pode apontar para um essencial, nunca o contrário (P-23) | **Validada** |
+| D-119 | Desligar não apaga (P-24) | **Validada** |
+| D-120 | Regras de dinheiro ficam travadas (P-25) | **Validada** |
+| D-121 | O sistema aprende com as suas correções (P-26) | **Validada** |
+| D-122 | Informação compartilhada, em vez de cache (P-27) | **Validada** |
+| D-123 | Adaptar uma empresa nunca mexe no core (P-28) | **Validada** |
+| D-124 | A primeira entrega é provada com duas empresas fictícias diferentes (P-29) | **Validada** |
+| D-125 | Todo conector tem um contrato curto (P-30) | **Validada** |
+| D-126 | O conector de RAG liga a um serviço de busca pronto (P-31) | **Validada** |
+| D-127 | Conexões MCP são geridas em três níveis (P-32) | **Validada** |
+| D-128 | O que entra na primeira entrega: (P-33) | **Validada** |
+| D-129 | Um usuário só no começo (P-34) | **Validada** |
+| D-130 | Quando um lead vira cliente | **Validada** |
+| D-131 | As parcelas de uma proposta aceita | **Validada** |
+| D-132 | Nenhuma etapa é pulada por condição | **Validada** |
+| D-133 | O mHBOS é um molde; o que é de uma empresa fica fora dele | **Validada** |
+| D-134 | A versão 2.0 está aprovada: as fases 1 e 2, refeitas | **Validada** |
 
 Formato de cada item: **status · data · origem**, seguido de contexto, decisão, alternativas consideradas, consequências e conflitos.
 
@@ -73,6 +149,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-001 — Escopo: o sistema completo da empresa
 **Status:** validada como direção · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. O escopo é o motor geral, com os essenciais. A agência é só um exemplo. Ver D-090.
 
 > **Nota de compatibilização (16/12/2026):** o módulo administrativo saiu (D-031: o administrativo é feito por processos), e o controle de custos também (D-041).
 
@@ -96,6 +174,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 ### D-002 — Cloudflare como infraestrutura
 **Status:** validada · 07/12/2026 · usuário (com recomendação do Claude)
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto.** O pacote anterior previa React, Firebase Auth, Firestore, plano Spark e nenhum backend próprio. Com o escopo ampliado (D-001) e a preparação para agentes (D-005), essa base deixou de servir.
 
 **Decisão.** Usar Cloudflare Workers como API e backend, o D1 (banco SQL) e os Cron Triggers para tarefas agendadas.
@@ -114,6 +194,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-003 — Plano: começar no gratuito e subir para o Workers Paid (US$ 5/mês)
 **Status:** validada · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Continua.
 
 **Limites conferidos em 07/12/2026.** Os limites valem **por conta**, não por projeto.
 
@@ -141,6 +223,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 ### D-004 — Sem espelho no Supabase
 **Status:** validada · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto.** O pacote anterior previa o Supabase como espelho somente para leitura pela IA, com importação de dados por copiar e colar.
 
 **Decisão.** O espelho sai. O agente lê e propõe mudanças pela própria API e pelo MCP (D-005, D-006).
@@ -151,6 +235,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-005 — O sistema é desenhado para ser operado também por agentes
 **Status:** validada como diretriz · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Continua.
 
 > **Nota de compatibilização (16/12/2026):** o conflito com a I-18 (item 2) foi resolvido pela D-027: o histórico é completo.
 
@@ -173,6 +259,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-006 — Comunicação do agente com o sistema: um MCP próprio, como camada fina
 **Status:** proposta aceita como direção · 07/12/2026 · Claude, discutida com o usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. As ferramentas do agente passam a depender do que a etapa libera (D-109), e as chamadas a outros serviços passam pelo porteiro (D-127). Ver D-078, D-109, D-127.
 
 **Contexto.** O usuário perguntou como o agente se comunicaria com o sistema: criando um MCP próprio ou usando um MCP externo.
 
@@ -207,6 +295,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-007 — Cenário 1: o Claude Code (conta Pro) como "cérebro", conectado pelo MCP
 **Status:** proposta aceita como primeiro cenário · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Continua.
 
 **Contexto.** O usuário quer usar o Claude Code com a conta Pro dele como modelo de IA, sem montar um harness próprio por enquanto. A referência de arquitetura para um agente sempre ativo tem cinco peças: entrada de eventos, timers, memória, permissões e saída.
 
@@ -247,6 +337,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 ### D-008 — Sempre organizado, sem depender do computador: três camadas
 **Status:** validada (essência) · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto.** Para o usuário, "sempre ativo" não significa um agente analisando tudo o tempo todo. Significa **o sistema sempre organizando as tarefas, mandando lembretes e ajudando na organização, sem depender do computador aberto nem do horário comercial** ("não dá para trabalhar só das 9 às 6").
 
 **Decisão.**
@@ -268,6 +360,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-009 — Princípio: "regra é do sistema, julgamento é do Claude"
 **Status:** validada · 07/12/2026 · usuário ("achei bem interessante")
+
+> **Versão 2 (22/12/2026):** Continua.
 
 **Contexto.** O usuário percebeu que muita coisa que ele imaginava como "o Claude intervindo e conversando comigo" pode ser feita **pelo próprio sistema**, com lembretes e integração com a agenda.
 
@@ -299,6 +393,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-010 — A reunião assistida entra no MVP
 **Status:** validada (entrada no MVP) · desenho detalhado ainda como proposta · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. A reunião assistida vira processo, com o esquema livre Reuniões e decisões.
 
 **Contexto.** O usuário vai ter conversas com o Claude todos os dias, às vezes mais de uma, funcionando **como reuniões**: alinhamentos, decisões, aprendizado e validações. Essas conversas **não podem começar soltas**. Precisam partir do contexto do sistema (o status do dia e da semana, os pontos em aberto), ser conduzidas pelo Claude e deixar espaço para assuntos novos. Ao final, o sistema precisa ser atualizado com o que foi decidido.
 
@@ -334,12 +430,16 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 ### D-011 — Referência oficial de UX
 **Status:** validada · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Decisão.** A referência visual passa a ser a interface fornecida pelo usuário (`referencias/ux_referencia.png`), detalhada em `REFERENCIA_UX.md`. A imagem do editor linear do pacote anterior deixa de ser a referência visual principal, mas o comportamento do editor continua aprovado.
 
 ---
 
 ### D-012 — Método de organização das especificações
 **Status:** validada (estrutura) · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Continua.
 
 **Decisão.** Vale a estrutura deste pacote, com o ciclo de vida `proposta → em discussão → validada → substituída` (ver `00_LEIA_PRIMEIRO.md`). A modelagem acompanha as decisões em paralelo.
 
@@ -351,6 +451,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-013 — Processos com pontos de ancoragem (sem concorrência)
 **Status:** validada (conceito) · detalhes em discussão · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. Refazer só vale antes da entrega; depois, é processo novo (D-064, D-096). Ver D-063, D-064, D-065, D-096, D-103.
 
 **Contexto (palavras do usuário, resumidas).**
 - Um processo é um conjunto de tarefas encadeadas.
@@ -409,6 +511,8 @@ PROCESSO APLICADO (cliente X) = cópia (snapshot) do template + personalizaçõe
 ### D-014 — Vocabulário de processos e tarefas
 **Status:** validada (nomes) · a separação entre tarefa e item de validação foi adotada na reunião de 07/12/2026 (`historico/ATA_2026-12-07.md`) · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. O vocabulário ganha fluxo, entrega, resultado, conexão, função e esquema. Ver D-091, D-103.
+
 **Contexto.**
 - O usuário achou confuso que o template e a cópia aplicada se chamassem igualmente "processo".
 - Ele também notou que pode estar usando "ação" e "tarefa" como sinônimos sem perceber. Nas mensagens de 07/12, "ação" apareceu nos dois sentidos: como o que se faz dentro do ponto de ancoragem ("mais de um tipo de ação necessária") e como as próprias tarefas do trecho ("3 ações seguidas, 3 tarefas seguidas").
@@ -432,6 +536,8 @@ Ver `GLOSSARIO.md`.
 ### D-015 — Prazos padrão no Modelo, editáveis na aplicação
 **Status:** direção validada · detalhes em proposta · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto (usuário).** O Modelo de Processo pode ter um **prazo padrão** para o processo e para cada tarefa. Esses prazos podem ser editados na aplicação, por exemplo pelo JSON de ajustes (D-013).
 
 **Proposta do Claude:**
@@ -447,6 +553,8 @@ Ver `GLOSSARIO.md`.
 
 ### D-016 — A tarefa como "contrato" automatizável: manual, assistida ou automatizada
 **Status:** direção validada · estrutura em proposta · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. O contrato da tarefa segue o formato único de item (D-091). Ver D-063, D-091, D-098.
 
 > **Nota de compatibilização (16/12/2026):** na tarefa em uso, o modo é **manual** ou **ia** (D-029). O "assistido" é o roteiro guiado de uma tarefa manual (D-018), e não um terceiro modo.
 
@@ -489,6 +597,8 @@ Ver `GLOSSARIO.md`.
 ### D-017 — "Tudo é processo": interno e externo, contínuo e recorrente
 **Status:** validada (conceito) · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. Interno e externo deixam de depender de um cliente cadastrado (D-102). Ver D-102.
+
 > **Nota de compatibilização (16/12/2026):** o "contexto" interno/externo virou o **dono** do trabalho (D-037): todo trabalho pertence a um contato (um cliente ou a empresa), e a área é obrigatória quando o dono é a empresa. Os processos que alimentam outros (Q-031) foram resolvidos como efeito de tarefa (D-031, resposta 13) e pelo agendamento da D-033.
 
 **Contexto (usuário).**
@@ -514,6 +624,8 @@ Ver `GLOSSARIO.md`.
 
 ### D-018 — Modo assistido como "roteiro guiado" e entradas obrigatórias
 **Status:** **validada** em 08/12/2026 (D-031, resposta 16: "validados") · direção do usuário de 07/12/2026 · usuário + Claude
+
+> **Versão 2 (22/12/2026):** Muda em parte. Material fixo vira parâmetro fixo da etapa (D-110). Ver D-075, D-077, D-099, D-108, D-110.
 
 > **Nota de compatibilização (16/12/2026):** validada pela D-031 (resposta 16): roteiro guiado e entradas obrigatórias.
 
@@ -548,6 +660,8 @@ Ver `GLOSSARIO.md`.
 
 ### D-019 — Conectores do Claude como forma de execução dos passos
 **Status:** direção do usuário · conectores no nível da tarefa validados em 07/12/2026 (ver "Atualização") · resto em proposta · usuário + Claude
+
+> **Versão 2 (22/12/2026):** Muda em parte. Conectores ganham catálogo, liberação na etapa e porteiro (D-127). Ver D-087, D-088, D-095, D-105, D-109, D-127.
 
 > **Nota de compatibilização (16/12/2026):** o modo de execução é da **tarefa**, e não do passo (D-029); se a tarefa em modo IA não puder ser feita, ela volta como manual. Sobre o Drive, valem a D-032 e a D-037.
 
@@ -588,6 +702,8 @@ Ver `GLOSSARIO.md`.
 
 ### D-020 — Como o sistema aciona o Claude para executar tarefas (sem API)
 **Status:** proposta · 07/12/2026 · Claude (pergunta do usuário)
+
+> **Versão 2 (22/12/2026):** Continua.
 
 > **Nota (18/12/2026):** encadear tarefas na mesma sessão virou uma opção por tarefa, o contexto `continua`; o padrão passou a ser sessão nova (D-051). A falha da tarefa e as tentativas estão na D-054.
 
@@ -661,6 +777,8 @@ Ver `GLOSSARIO.md`.
 ### D-021 — Executor local: Claude Code no computador do usuário processando a fila
 **Status:** validada · fechamento de 07/12/2026 (canal próprio, das 9h às 17h) · o texto de referência é a D-023
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto (ideia do usuário).** Um software local (ou um artefato) conversaria com a API do sistema na nuvem, manteria as tarefas e as próximas tarefas atualizadas, e o Claude Code rodando no computador do usuário executaria as tarefas uma a uma. Isso evitaria depender do limite de rotinas.
 
 **Análise.** A ideia faz sentido e tem caminho oficial. **Não é preciso uma cópia local das tarefas**: o Claude Code já acessa o sistema na nuvem pelo MCP (D-006). O que falta é só um jeito de **acordá-lo** enquanto a sessão está aberta. Há duas formas oficiais:
@@ -688,6 +806,8 @@ Ver `GLOSSARIO.md`.
 
 ### D-022 — Caminho recomendado para o contexto real do usuário (síntese)
 **Status:** proposta para validação · 07/12/2026 · Claude (a pedido do usuário: "pense no meu contexto, não jogue opções avulsas") · **o escopo do MVP daqui foi substituído pela D-026**
+
+> **Versão 2 (22/12/2026):** Continua.
 
 > **Nota de compatibilização (16/12/2026):** o canal próprio e o Telegram entraram no mecanismo oficial (D-023); o escopo do MVP é o da D-026, ajustado pelas D-034, D-040 e D-041.
 
@@ -774,6 +894,8 @@ Ver `GLOSSARIO.md`.
 ### D-023 — Mecanismo oficial de acionamento e controle de acesso do Claude
 **Status:** validada · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. O programa que acorda o agente também baixa e envia arquivos (D-111). As rotinas das 7h e das 19h não abrem arquivos (D-112). Ver D-111, D-112.
+
 > **Nota de compatibilização (16/12/2026):** a especificação (§8.4) concilia o item 5 com a D-019: além das ferramentas do mHBOS, ficam liberados os conectores necessários aos passos das tarefas.
 
 Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referência**.
@@ -808,6 +930,8 @@ Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referênci
 ### D-024 — Registros alterados por processos e processos disparados por evento
 **Status:** direção do usuário · desenho em proposta · 07/12/2026
 
+> **Versão 2 (22/12/2026):** Muda em parte. Efeitos e eventos ficam genéricos, para qualquer tabela. Ver D-075, D-105, D-115.
+
 > **Nota de compatibilização (16/12/2026):** o Lançamento sai do modelo (D-041): o financeiro é só "pago ou não pago" das parcelas. O efeito sobre o financeiro depende da Q-079.
 
 **Contexto (usuário).**
@@ -829,6 +953,8 @@ Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referênci
 
 ### D-025 — Tudo o que é configurável fica nas Configurações do sistema
 **Status:** validada · 07/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. Saem da lista a profundidade máxima e o que é de um esquema; entram os substitutos do agente e os dados da empresa. Ver D-062, D-079.
 
 > **Nota de compatibilização (16/12/2026):** o fechamento da medição é decidido pelo usuário (D-038), e não há regra de faturamento (D-041). O comportamento de cada processo (por exemplo, os testes de um ponto) fica no próprio Modelo, e não nas Configurações (P13).
 
@@ -876,6 +1002,8 @@ Consolida o D-020 e o D-021. Em caso de dúvida, **este é o texto de referênci
 ### D-026 — Escopo do MVP e ordem de implementação
 **Status:** validada · 07/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. A primeira entrega é só o core com os essenciais (D-090). Ver D-081, D-090, D-124, D-128.
+
 > **Nota de compatibilização (16/12/2026):** o financeiro ficou só "pago ou não pago" (D-041); as páginas da proposta são da Área do cliente, um app à parte (D-034); a gestão de referências ficou fora (D-040); a D-041 lista outros itens fora.
 
 **Decisão (usuário).** **Tudo o que foi discutido entra no MVP**, inclusive todo o comercial (propostas com os 3 assets, funil, follow-ups, contratos, financeiro, medição configurável, Drive) e tudo o que está nas decisões D-001 a D-025. **Substitui** a divisão anterior entre MVP e pós-MVP (`ESPECIFICACAO_TECNICA.md` §14 e D-022).
@@ -898,6 +1026,8 @@ Continuam **fora do MVP**, porque foram explicitamente adiados:
 ### D-027 — Validação dos itens que bloqueavam o código
 **Status:** validada · 07/12/2026 · usuário ("eu valido tudo")
 
+> **Versão 2 (22/12/2026):** Muda em parte. O modo ganha `funcao`. Arquivos continuam no Drive. Ver D-080, D-114, D-119.
+
 > **Nota de compatibilização (16/12/2026):** a tarefa e o processo ganharam o estado `dispensada`/`dispensado` (D-037). A D-042, validada em 17/12, acrescentou o estado `parado` ao ponto, para quando os testes esgotam as tentativas e o ponto está configurado para parar.
 
 1. **Estados da Tarefa:** bloqueada · pronta · aguardando_entrada · em_andamento · concluida · concluida_por_ia, mais a reabertura (de volta a pronta) ao refazer. "Atrasada" é condição derivada. Detalhe em `ESPECIFICACAO_TECNICA.md` §6.
@@ -914,6 +1044,8 @@ Continuam **fora do MVP**, porque foram explicitamente adiados:
 
 ### D-028 — Método de implementação
 **Status:** validada · 07/12/2026 · usuário ("o método serve sim")
+
+> **Versão 2 (22/12/2026):** Continua.
 
 Ver `METODO_IMPLEMENTACAO.md`. Em resumo:
 - **Desenvolvimento orientado por especificação**, com o fluxo explorar → planejar → implementar → commit no Claude Code;
@@ -933,6 +1065,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-029 — Modo de execução por tarefa e contexto acessível a pessoa e à IA
 **Status:** validada · 07/12/2026 (noite) · usuário ("concordo com tudo")
+
+> **Versão 2 (22/12/2026):** Muda em parte. Quem executa: pessoa, agente ou função. Ver D-087, D-129.
 
 **Contexto (usuário, ajuste fino):**
 1. Toda tarefa deve **sempre** poder ser configurada para trabalho **manual** ou **com IA**, com **a mesma estrutura** (parâmetros, informações etc.).
@@ -968,6 +1102,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-030 — Social media: registro de publicações e histórico inteligente de conteúdo
 **Status:** direção do usuário (requisito do MVP, D-026) · desenho em proposta · 07/12/2026 (noite)
+
+> **Versão 2 (22/12/2026):** Passa a descrever um esquema livre: Redes sociais. Ver D-066.
 
 > **Nota de compatibilização (16/12/2026):** a publicação virou o complemento de rede social do **entregável** (D-038): o ciclo (previsto → em produção → pronto → entregue) é do entregável, a agenda distribui entregáveis, e a medição conta os entregáveis do pacote.
 >
@@ -1036,6 +1172,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 ### D-031 — Comercial flexível e respostas do levantamento comercial e financeiro
 **Status:** validada · 07/12/2026 (noite) · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. Contatos vira base; Clientes, Leads e Fornecedores se separam; o comercial se divide. Ver D-081, D-082, D-083, D-116, D-117.
+
 > **Atualização (13/12/2026):** o "financeiro completo no MVP" desta decisão foi **substituído pela D-041**: o sistema só controla se cada parcela foi paga ou não.
 >
 > **Nota de compatibilização (16/12/2026):** a resposta 15 (Skills no Drive) foi substituída pela D-032 (Skills no repositório). A resposta 6 (reajuste e renovação configuráveis) foi substituída pela D-041: são manuais, e o sistema só avisa antes do fim da vigência. As parcelas são cadastradas à mão, com valor, prazo, pago e data (Q-077, Q-078). No modelo (rodada 3 da compatibilização): a recorrência por item virou só uma periodicidade informativa, porque nada é gerado sozinho; a forma de pagamento saiu da parcela, que ficou com o que a Q-077 lista (descrição, valor, prazo, paga e data). O gatilho de parcela saiu (Q-083, D-043, 17/12): a parcela vence por data; num contrato sem recorrência, vence depois de uma medição, em data definida ou depois de uma entrega.
@@ -1073,6 +1211,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-032 — Toda tarefa tem Skills associadas
 **Status:** validada (direção) · detalhes em proposta · 08/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. A Skill vale para etapa feita por pessoa ou agente; etapa que é só função não precisa (D-087). Os arquivos vêm pela API (D-111). Ver D-080, D-093, D-111.
 
 **Contexto (usuário):** "Todas as tarefas terão skills associadas."
 
@@ -1134,6 +1274,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-033 — Agendamento de processos: âncora, direção e tipo de prazo
 **Status:** validada · 08/12/2026 · Claude (questão levantada pelo usuário) · ver "Validação e complemento"
+
+> **Versão 2 (22/12/2026):** Muda em parte. O prazo rígido vem da configuração do processo ou do fluxo, e não do dono. Ver D-102.
 
 > **Nota de compatibilização (16/12/2026):** a agenda cria **entregáveis** com data, e cada um aplica "Gerar post" ancorado na própria data (D-038); o "contexto" interno/externo virou o **dono** do trabalho (D-037).
 
@@ -1205,6 +1347,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-034 — Portal de aprovação do cliente: futuro, com o terreno preparado agora
 **Status:** validada (conclusão de 08/12/2026, noite) · a Área do cliente é um app à parte, fora do MVP do sistema principal, que só deixa a interface pronta · Claude (ideia do usuário)
+
+> **Versão 2 (22/12/2026):** Passa a descrever um esquema livre: Área do cliente. Ver D-065, D-104.
 
 **Contexto (usuário).** No futuro, ter um lugar onde os clientes entrem para **aprovar ou não posts e sites**, **apontar detalhes** de que não gostaram e **pedir revisões**. O usuário perguntou se isso seria uma tarefa com conector para outro app onde os clientes entrariam.
 
@@ -1288,6 +1432,8 @@ Com isso:
 ### D-035 — Resultados dos benchmarks da fase 1
 **Status:** proposta (para a porta da fase 1) · 08/12/2026 · Claude
 
+> **Versão 2 (22/12/2026):** Continua.
+
 Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
 - **Auditoria:** uma tabela única, só de inclusão, com o antes e o depois em JSON, gravada pela aplicação no mesmo `batch()`. Sem *triggers*. Exclusão lógica.
 - **Estados:** coluna com `CHECK`; regras de transição no núcleo; transições no histórico.
@@ -1301,6 +1447,8 @@ Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
 
 ### D-036 — Acoplamento fraco, funções separadas, injeção de dependências e independência do banco
 **Status:** validada (exigência explícita do usuário) · 08/12/2026
+
+> **Versão 2 (22/12/2026):** Muda em parte. Continua inteira; ganha as portas de função, conexão e transferência de arquivo. Ver D-059, D-118, D-123, D-125, D-126.
 
 **Exigências do usuário:**
 1. O app deve ter um **nível de acoplamento muito fraco**.
@@ -1340,6 +1488,8 @@ Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
 ### D-037 — Respostas do usuário ao modelo conceitual (versão 2)
 **Status:** validada · 08/12/2026, 22h42 (itens 1 a 5) e 22h54 (itens 6 a 8) · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. O dono vira opcional (D-102). O resto continua. Ver D-080, D-082, D-102, D-116.
+
 **Contexto.** O `MODELO_CONCEITUAL.md` (versão 2) trouxe seis pontos para decisão (P-1 a P-6). Na primeira redação, as perguntas estavam difíceis de entender, e o usuário pediu que fossem reescritas. As respostas abaixo são à versão reescrita.
 
 **Validado:**
@@ -1364,6 +1514,8 @@ Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
 
 ### D-038 — Entregável como unidade comum, reserva, previsão por pacote e tela única de entregáveis
 **Status:** validada · itens 1 a 5 em 09/12/2026, 10h22 ("pode registrar"); item 6 em 09/12/2026, 10h24 · usuário
+
+> **Versão 2 (22/12/2026):** Passa a descrever um esquema livre: Entregas e Medição. Ver D-113.
 
 **Contexto.** O usuário tem posts prontos e atemporais que ainda não foram publicados, e perguntou como tratar esse "buffer". A conversa evoluiu: ele não quer tratar o social media à parte. Nas palavras dele, "os serviços possuem um mesmo nível": uma imagem, um site ou qualquer outra entrega aparecem juntos quando se filtra o cliente. O social media é um **pacote** (por exemplo, por mês, X imagens, Y carrosséis e Z vídeos), que entra na rotina da empresa pelo mesmo mecanismo das rotinas internas. Ele também pediu **uma tela geral**, e não uma tela por cliente, com filtros em vários níveis e atalhos que a abram já filtrada.
 
@@ -1394,6 +1546,8 @@ Ver `benchmarks/BM-F1_MODELAGEM.md`. Resumo:
 
 ### D-039 — Gestão de referências visuais e criativas
 **Status:** **substituída pela D-040** (10/12/2026, 19h57). Fica só como histórico: nada desta decisão vale para o sistema. Antes: itens 1 a 6 validados (decididos pelo usuário no texto "Nova frente: Gestão inteligente de referências", 10/12/2026, 12h09) e desenho em proposta.
+
+> **Versão 2 (22/12/2026):** Já não valia.
 
 **Contexto (usuário).** A empresa quer referências organizadas de forma que a IA consiga analisá-las: não copiar uma referência, e sim entender o que um conjunto tem em comum (o "DNA"), cruzar com o briefing e gerar algo novo e único para cada cliente. Dois usos:
 - **curadoria:** a IA filtra, analisa e apresenta 2 ou 3 direções com justificativa, e o usuário escolhe e ajusta;
@@ -1442,6 +1596,8 @@ No longo prazo, o usuário quer que o sistema produza conteúdo sozinho com base
 ### D-040 — A gestão de referências fica fora do sistema
 **Status:** validada · 10/12/2026, 19h57 · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. Referências podem voltar como esquema livre, com uma fila por processo (D-074, D-085). Ver D-074, D-085.
+
 **Contexto.** Na discussão da D-039, o desenho cresceu: catálogo de pastas, etiquetas, direção visual na marca, tabela de elementos entregues e ferramentas para o Claude ver as imagens. O teste com o conector do Drive (10/12) mostrou que o Claude não vê imagens por ele, então seria preciso programar uma ferramenta própria. O usuário avaliou que a complexidade e o risco não compensam.
 
 **Decisão:**
@@ -1466,6 +1622,8 @@ O modelo de dados não tinha sido alterado.
 
 ### D-041 — Fronteira do sistema: o que fica fora
 **Status:** validada · 13/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. O que ficou fora continua fora do motor; pode ser esquema livre (D-085). Ver D-084, D-085, D-120.
 
 **Contexto.** Em 10/12, o Claude listou as linhas de processo já combinadas e os pontos ainda não conversados, para achar o que faltava tratar. O usuário respondeu ponto a ponto em 13/12.
 
@@ -1501,6 +1659,8 @@ O **modelo de dados muda depois das respostas** às Q-077 a Q-080.
 
 ### D-042 — Testes automáticos nos pontos de ancoragem
 **Status:** **validada em 17/12/2026** · usuário ("Sim, mas lembre-se, por padrão eles estão desligados, e para eles acontecerem é necessário que eu configure") · proposta em 16/12/2026 (Q-081 e Q-082 respondidas) · compatibilizada com o pacote. O item 6 (P13) já valia desde 16/12.
+
+> **Versão 2 (22/12/2026):** Continua.
 
 > **Validação (17/12/2026):** os testes são **desligados por padrão**. Um ponto sem `testes` configurados funciona exatamente como antes: só você libera. Nada roda sem você configurar no ponto, e `liberar_sozinho` também começa desligado. As mudanças da lista "O que muda quando for validada" foram aplicadas no pacote 1.50.
 
@@ -1557,6 +1717,8 @@ O **modelo de dados muda depois das respostas** às Q-077 a Q-080.
 ### D-043 — Respostas de 17/12/2026: pagamentos, medições e entrada por JSON
 **Status:** validada · 17/12/2026 · usuário (respostas às Q-079, Q-080 e Q-083). O item 3c foi proposto pelo Claude e **confirmado pelo usuário na Q-084** (17/12, "Sim").
 
+> **Versão 2 (22/12/2026):** Passa a descrever um esquema livre: Contratos e Medição; as regras de pagamento vão para Recebimentos. Ver D-084, D-120.
+
 **Respostas (usuário):**
 1. **Q-079, sim:** o extra cobrado no fechamento vira uma **parcela** que você adiciona no contrato. A parcela guarda o ajuste que a originou (opcional), para o fechamento mostrar o que já foi cobrado.
 2. **Entrada por JSON** ("lembre-se também do sisteminha de inputs json que permite os llms me ajudarem a gerir o sistema"): "adicionar à mão" também vale por JSON.
@@ -1584,6 +1746,8 @@ O **modelo de dados muda depois das respostas** às Q-077 a Q-080.
 
 ### D-044 — Modelo lógico de dados (fase 1, etapa 2)
 **Status:** **validada em 17/12/2026** · proposta de 17/12/2026 · Claude (pedido do usuário: "faça a etapa 2") · validada pelo usuário na Q-085: "Concordo com tudo."
+
+> **Versão 2 (22/12/2026):** Refeita na versão 2 (Modelo lógico).
 
 **O que foi feito:**
 - `MODELO_LOGICO.md`, gerado de uma fonte única (`modelo_logico/modelo_logico.py`): cada tabela e cada coluna com o tipo lógico, se é obrigatória, o valor padrão e o que significa, as regras que o banco garante, os únicos, os índices e as regras que ficam no núcleo.
@@ -1615,6 +1779,8 @@ As outras 17 são técnicas e não mudam o que você vê: nomes, tipos, dinheiro
 ### D-045 — Modelo físico de dados (fase 1, etapa 3)
 **Status:** **validada em 17/12/2026** (Q-086), exceto a taxa do funil · proposta de 17/12/2026 · Claude (pedido do usuário: "Pode começar", depois da validação da etapa 2).
 
+> **Versão 2 (22/12/2026):** Refeita na versão 2 (Modelo físico).
+
 **Validação (17/12/2026, Q-086):** as 13 decisões técnicas, F-01 a F-13 ("Faz sentido, eu aceito"); a página do cliente e as listas de histórico mostram o aberto e o recente, e o resto vem por páginas ("pode ser o item 2 assim"). **Não validada:** a taxa de fechamento do funil pelos últimos 90 dias. O usuário trocou por um fechamento mensal de indicadores, que vale para toda a parte de dados e indicadores (D-046).
 
 **O que foi feito** (detalhes e números no `MODELO_FISICO.md`, gerado das próprias medidas):
@@ -1644,6 +1810,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-046 — Fechamento mensal de indicadores (Data e Analytics)
 **Status:** **validada em 17/12/2026** (Q-087) · direção e respostas do usuário; a lista de indicadores foi delegada ao Claude ("aí você pode definir") e está abaixo.
+
+> **Versão 2 (22/12/2026):** Passa a descrever um esquema livre: Metas e indicadores; o fechamento vira processo com função. Ver D-115.
 
 **O que o usuário disse** (resposta à Q-086, item 1, sobre a taxa de fechamento do funil): não só para o funil, mas para tudo o que é dado e indicador, deve haver um **fechamento mensal**. Os números do fechamento ficam guardados **numa tabela à parte, pequena e simples**, só com os dados estratégicos, "para não ter que ser feita consultas complexas toda vez".
 
@@ -1690,6 +1858,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-047 — Contratos (fase 2)
 **Status:** proposta em 17/12/2026 · Claude (pedido do usuário: "pode", depois da bateria de testes; etapa 2: "Sim, por favor"). As 4 etapas feitas (a 3 e a 4 em 21/12/2026). A revisão é na porta da fase 2, numa página em português simples (METODO_IMPLEMENTACAO.md, fase 2).
+
+> **Versão 2 (22/12/2026):** Refeita na versão 2 (Contratos dos formatos).
 
 **O que é.** O formato exato de tudo o que entra e sai do sistema: cada tabela, cada coluna JSON, cada aviso do canal e, nas próximas etapas, cada operação da API e do MCP. Todas as portas usam o mesmo contrato; o que não bate é barrado com o motivo, em português, antes de chegar ao banco. Detalhes, decisões CT-01 a CT-13 e a tabela dos formatos: `CONTRATOS.md`. Pesquisa: `benchmarks/BM-F2_CONTRATOS.md`.
 
@@ -1740,6 +1910,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-048 — O sistema é o harness: tudo é processo, tudo é estado, decisão só no ponto
 **Status:** validada · 18/12/2026 · usuário (itens 1 a 4, 7, 8, 15 e 18 da conversa de 18/12)
 
+> **Versão 2 (22/12/2026):** Muda em parte. Sai o item 3, a camada rasa (D-069, D-070). Os outros ficam. Ver D-061, D-067, D-069, D-070, D-072, D-073, D-101.
+
 **Contexto (usuário).** "O meu problema hoje não é executar, é orquestrar. São muitas tarefas, muitas coisas diferentes, nada conversa com nada." O sistema "não é agente, ele é para gerenciar a memória, para gerenciar tarefas, para gerenciar dados. Então ele é o harness". O agente trabalha "do lado dele". O objetivo não é autonomia total: "eu sempre estarei tomando decisões e guiando o trabalho, mas o trabalho vai ser sempre realizado por modelos".
 
 **Decisão (validada):**
@@ -1764,6 +1936,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-049 — Quatro tipos de gatilho e ligações entre processos no padrão do MS Project
 **Status:** validada · 18/12/2026 · usuário (item 6, com correção)
+
+> **Versão 2 (22/12/2026):** Muda em parte. As ligações vão para o fluxo; os quatro tipos e a folga continuam (D-067, D-100). Ver D-067, D-068, D-099, D-100.
 
 **Contexto.** O Claude listou quatro tipos de gatilho: horário (cron), manual, fim de outro processo e mudança nos dados. O usuário corrigiu: "Esse fim de processo não é só fim de processo, então ele segue aquele padrão igual do Microsoft Project... Então tem início, fim." Na conversa ele já tinha dito: "processos que são iniciados através de após a finalização desse processo" e "se naquela planilha surgiu um novo cliente, então entra um processo".
 
@@ -1797,6 +1971,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-050 — Fila em duas origens e trabalho estratégico como processo
 **Status:** validada · 18/12/2026 · usuário (itens 9, 11 a 14 e 17, com correções)
 
+> **Versão 2 (22/12/2026):** Muda em parte. Continua; o setor estratégico só faz o que foi configurado (D-071). Ver D-070, D-071, D-121.
+
 > **Complemento (18/12/2026, D-053):** o Scrum diário é a revisão do dia, preparada pela rotina na nuvem das 7h; os pontos também são vistos na hora, a qualquer momento e por uma varredura sem modelo. Os processos de oportunidade e de retrospectiva não têm rotina própria: rodam dentro das rotinas das 7h e das 19h.
 
 **Contexto.** O Claude escreveu "fila sem modelo: o harness monta a fila só por regra". O usuário corrigiu: "pode existir itens de fila criados automaticamente e pode existir itens de fila criados a partir do modelo, ou seja, itens de fila que são mais estratégicos, eles devem vir do modelo... não é tudo que dá para colocar em back-end. Eu quero aproveitar também a parte de inteligência, a parte estratégica do modelo, eu não quero que o modelo seja apenas executor, eu quero que ele seja um planejador também." Sobre o planejamento: "podem existir processos para fazer isso... ativados por gatilhos específicos ou por cron. E nem sempre o processo precisa retornar em um super plano mirabolante, mas ele precisa olhar para o negócio como um todo e se achar uma oportunidade, converter aquela oportunidade em algo interessante."
@@ -1823,6 +1999,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-051 — Contexto, modelo e conferência da saída escolhidos por tarefa
 **Status:** validada · 18/12/2026 · usuário (itens 10, 19 e 21, com correção no 10)
 
+> **Versão 2 (22/12/2026):** Muda em parte. Continua; a etapa também declara funções, conexões e parâmetros. Ver D-077, D-094, D-097, D-122.
+
 **Contexto.** O Claude escreveu "contexto mínimo: cada etapa recebe só os registros de que precisa". O usuário corrigiu: "para cada caso eu vou escolher se o modelo recebe apenas o contexto daquela etapa ou se ele recebe um contexto de mais de uma etapa". A nota de skills de 18/12 já tinha o campo CONTEXTO ("continua" ou "novo"). Antes, na conversa: "essa etapa, o modelo tal que vai executar, ele vai carregar contexto das etapas anteriores, ou o contexto que ele vai carregar é simplesmente as informações de banco".
 
 **Decisão (validada):**
@@ -1847,6 +2025,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-052 — Ferramentas de execução: Claude Code e Codex, e como o harness aciona cada uma
 **Status:** proposta · 18/12/2026 · os itens (1) e (2) da Q-090 foram respondidos em 21/12/2026 (D-057); o item (3) continua em aberto
 
+> **Versão 2 (22/12/2026):** Muda em parte. Fica resolvida em parte pela lista de substitutos (D-089). Ver D-089.
+
 **Contexto (usuário).** "Quando eu falei que o sistema deveria poder rodar tanto no Claude Code quanto no Codex, e que deveria existir uma forma inteligente de direcionar isso, seria para tentar fazer esse controle de cota." Em 18/12, perguntado se o executor pode chamar o Claude Code e o Codex direto, uma chamada por tarefa, ele respondeu: "O número 2 eu ainda não sei. Porque se eles chamam o Claude Code e o Codex, eles tinham que chamar um dos dois, eles tinham que decidir qual chamar. Realmente eu ainda preciso estudar um pouco mais... Então por enquanto eu deixo isso como uma pendência."
 
 > **Complemento (20/12/2026, D-055):** o usuário pediu: "eu quero já deixar preparado para usar tanto codex quanto claude code" e, perguntado, respondeu "Sim, incluir agora". O banco e os contratos já guardam a ferramenta (`claude_code` ou `codex`) em cada execução e em cada sessão (`sessao_claude` virou `sessao_agente`), e as Configurações têm o limite de uso por ferramenta e a ferramenta preferida. **Nada disto decide a Q-090:** usar o Codex de fato, quem escolhe a ferramenta de cada tarefa e como chamar cada uma continuam em aberto, e até lá vale a regra atual.
@@ -1867,6 +2047,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-053 — Pontos de ancoragem em aberto: o agente revisa todos, todo dia, e sempre avisa
 **Status:** validada · 18/12/2026 · usuário (itens 5 e 16, com correção no 5, e resposta de 18/12)
+
+> **Versão 2 (22/12/2026):** Continua.
 
 **Contexto.** O Claude propôs "cada ponto tem um prazo e uma decisão padrão caso ninguém decida a tempo". O usuário: "essa parte é polêmica do ponto com prazo. É porque eu quero que o agente faça sempre o controle dos pontos que estão pendentes para não deixar nada para trás." Depois, sobre um prazo padrão geral: "eu não vou trabalhar com um prazo específico... pode ter dentro do ponto um campo opcional de prazo... a gente pode trabalhar com ou sem prazo, e aí depende do processo... Mas acho que é uma regra muito importante que todas as análises do modelo em relação aos pontos, o modelo sempre vai ver todos os pontos que estão em aberto e o modelo sempre vai me avisar sobre eles. Ou seja, sempre vai ser uma pendência ali."
 
@@ -1899,6 +2081,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-054 — Erro é da tarefa: o processo fica aberto até tudo dar certo
 **Status:** validada · 18/12/2026 · usuário (item 20, com correção) · o padrão de tentativas foi escolhido pelo Claude para manter a D-029
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto.** O Claude escreveu "erro também é estado: quando uma etapa falha, ela fica em erro". O usuário: "os erros, eles não são saídas de processos, acho que eles são saídas de etapas. Então, se todas as etapas não foram concluídas com sucesso, o processo não foi concluído. Então ele continua na fila." Sobre o limite de tentativas: "é uma decisão que é definida no modelo de processo" (P13).
 
 **Decisão:**
@@ -1918,6 +2102,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-055 — Passo 0: a arquitetura do harness no banco e nos contratos
 **Status:** validada · 20/12/2026 · usuário, item a item (revisão das colunas antes de gerar tudo de novo, como pedia o `ONDE_PARAMOS.md`)
+
+> **Versão 2 (22/12/2026):** Muda em parte. As colunas do harness continuam, menos o nível.
 
 **Contexto.** As decisões de 18/12 (D-048 a D-054) pediam tabelas, colunas, listas e formatos novos. A lista exata ficou no `COMPATIBILIZACAO.md` ("Arquitetura do harness", itens 1 a 14), para o usuário revisar antes de entrar (C-96). Em 20/12/2026, o usuário revisou cada item, com a pergunta "é novo ou é alteração?" respondida contra o esquema real, e aprovou um a um.
 
@@ -1946,6 +2132,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 ### D-056 — Fluxo de trabalho nas fases de código
 **Status:** validada · 21/12/2026 · usuário, item a item
 
+> **Versão 2 (22/12/2026):** Continua.
+
 **Contexto.** Nas férias, o usuário vai ter tempo, mas só o celular. A conversa de especificação com o Claude não escreve no GitHub, e o ChatGPT do usuário também não tem acesso ao repositório. O Jules, do Google, já não aceita tarefas e sai do ar em 31/12/2026. O Antigravity do Google (plano Google AI Pro do usuário) roda agentes na nuvem, funciona no navegador do celular, mexe no GitHub e oferece os modelos Claude. O primeiro teste deu certo em 21/12/2026: o Antigravity subiu as especificações 1.66 para `specs/`, com a tag `specs-v1.66`. O usuário pediu, então, um plano para o trabalho de código com o Claude como arquiteto e desenvolvedor principal, o ChatGPT Pro para desenvolver ou revisar e o Antigravity.
 
 **Alcance (frase do usuário).** "esse que eu tô falando é apenas para as fases de code; ou seja, ele não substitui nada, apenas acrescente um nível de planejamento para os casos que existe código". O método (D-026, D-028) continua inteiro. Esta decisão é sobre construir o mHBOS; os agentes que vão trabalhar dentro dele continuam na Q-090.
@@ -1969,6 +2157,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 ### D-057 — Acordar o agente: Claude Code ou Codex, pelo botão
 **Status:** validada · 21/12/2026 · usuário
 
+> **Versão 2 (22/12/2026):** Muda em parte. O botão continua, como o primeiro da lista. Se ele não puder trabalhar, segue a regra de troca que você deixou (D-089). Ver D-089, D-111.
+
 **Contexto.** Na revisão da fase 2, o usuário soube que o canal (D-023) acorda só o Claude Code, com a janela aberta. O Codex não tem esse aviso numa sessão aberta, mas pode ser aberto por outro programa, pelo Codex App Server, que a OpenAI documenta. O usuário decidiu: "então, acho que eu quero que vc deixe um caminho nocódigo para isso, e se ele vai chamar o codex ou o claude code depende de um botão que eu deixei selecionado no sistema".
 
 **Decisão (validada):**
@@ -1983,6 +2173,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 
 ### D-058 — Acoplamento fraco: processos por setor, núcleo sem nada sob medida, agente e avisos como listas
 **Status:** validada · 21/12/2026 · usuário
+
+> **Versão 2 (22/12/2026):** Muda em parte. É levada até o fim: contatos, marcas, projetos e entregáveis também saem do núcleo. Ver D-059, D-060, D-092, D-093, D-118, D-123.
 
 **Contexto.** O usuário pediu uma análise a fundo pela premissa da D-057: "o app deve ser fracamente acoplado, isso é muito importante para dar para gerenciar funcionalidades como se fossem conectores, sem prejuízo ao core do app". A análise (`analise_acoplamento_v1.72.md`, fora do pacote) achou listas fechadas no banco, o núcleo apontando para as partes específicas em 13 lugares e nomes de fornecedor no núcleo. Sobre ela, o usuário decidiu:
 - sobre "módulos": "eles tem a mesma estrutura, de processos montados na mesma estrutura de etapas, pontos e agente. o que muda de um para outro é que são agrupados em categorias, tipo categoria de comercial, de operações, etc";
@@ -2001,3 +2193,705 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 7. **Listas que crescem com o código não ficam presas no banco.** Os tipos de aviso do sistema e os indicadores são um **catálogo** no código: o contrato confere, o banco não. Um tipo ou indicador novo não muda o banco.
 
 **Como foi aplicado (21/12/2026, versão 1.73):** modelo lógico (tabela nova `entregavel_pacote`; tipo `catalogo`; colunas movidas, L-28) e conceitual (65 coisas), contratos (`portas.ts`, `operacoes.ts`, `json.ts`), protótipo (os mesmos dados, só mudados de lugar ou de nome; configurações novas `ferramentas_ia`, `conector_por_ferramenta`, `canais_aviso` e `tipos_que_viram_publicacao`), especificação (§2, §5, §8, §9, §10, §17), D-036 e P12, `ARQUITETURA_HARNESS.md`, `CONTRATOS.md` (CT-44), glossário, Q-090 e o teste 4.9 da bateria, que agora confere todas as partes específicas.
+
+---
+
+## Bloco I — Versão 2 (22/12/2026)
+
+**Aprovado pelo usuário em 22/12/2026, às 11h16** ("tá aprovado"), num documento só, com 37 decisões dele (V2) e 34 propostas do Claude (P). Em conflito com uma decisão mais antiga, vale este bloco. O código do registro fica entre parênteses no título.
+
+### D-059 — O motor não conhece o negócio (V2-01)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O motor não conhece o negócio. Ele só sabe de processos, etapas, pontos de ancoragem, testes, fluxos e de onde vêm os dados de cada etapa.
+
+**Tipo:** alteração. **Toca:** D-058, D-036.
+
+**Motivo.** Sem isso, cada empresa nova exigiria mexer no sistema.
+
+### D-060 — Serve para qualquer empresa (V2-02)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Serve para qualquer empresa. O mHBOS é o molde. A agência e a Ética são projetos separados, e os dados nunca se misturam.
+
+**Tipo:** reforço. **Toca:** D-058.
+
+**Motivo.** O mHBOS é o molde; os projetos de cada empresa não podem contaminar o molde nem uns aos outros.
+
+### D-061 — Tudo é configurado antes, por você (V2-03)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Tudo é configurado antes, por você. O motor não inventa caminho nem decide nada.
+
+**Tipo:** reforço. **Toca:** D-009, D-048.
+
+**Motivo.** O resultado precisa ser previsível: quem configura decide, o motor executa.
+
+### D-062 — Tudo é configurável e ajustável (V2-04)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Tudo é configurável e ajustável, como um lego.
+
+**Tipo:** reforço. **Toca:** D-025, D-042.
+
+**Motivo.** Cada empresa trabalha de um jeito.
+
+### D-063 — Todo processo tem uma entrega (V2-05)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Todo processo tem uma entrega. Por padrão, é a da última etapa. No Post estático, é o arquivo do post.
+
+**Tipo:** novo. **Toca:** D-013, D-016.
+
+**Motivo.** O próximo processo precisa saber exatamente o que recebe.
+
+### D-064 — Alteração é um processo novo (V2-06)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Alteração é um processo novo. Cada processo gera uma versão; versão nova pede processo novo.
+
+**Tipo:** novo. **Toca:** D-013.
+
+**Motivo.** Cada versão fica completa e rastreável, sem reabrir um trabalho que já terminou.
+
+### D-065 — A avaliação do cliente é um processo à parte (V2-07)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** A avaliação do cliente é um processo à parte. É um exemplo seu, e não uma regra para todos: cada processo é personalizado.
+
+**Tipo:** alteração. **Toca:** D-013, D-034.
+
+**Motivo.** A resposta do cliente demora e pode mudar o caminho; presa dentro do processo, ela o deixaria aberto.
+
+### D-066 — Publicar é sempre um processo próprio (V2-08)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Publicar é sempre um processo próprio.
+
+**Tipo:** reforço. **Toca:** D-030.
+
+**Motivo.** Publicar depende de aprovação e de data, e não de quem fez a peça.
+
+### D-067 — A ligação fica fora do processo, no fluxo (V2-09)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** A ligação fica fora do processo, no fluxo. O processo não sabe quem vem antes nem depois.
+
+**Tipo:** alteração. **Toca:** D-049, D-048.
+
+**Motivo.** O mesmo processo serve em fluxos diferentes. Na simulação, a ligação gravada no processo começou 28 processos errados; no fluxo, nenhum.
+
+### D-068 — O resultado indica qual ligação seguir (V2-10)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O resultado indica qual ligação seguir, sempre entre as que você deixou prontas. Resultado sem ligação não começa nada.
+
+**Tipo:** novo. **Toca:** D-049.
+
+**Motivo.** O caminho muda conforme o resultado, sem o motor decidir nada.
+
+### D-069 — Não há limite (V2-11)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Não há limite. de processos, de corrente nem de níveis.
+
+**Tipo:** alteração. **Toca:** D-048.
+
+**Motivo.** Tudo pode depender de tudo; um limite fixo quebraria fluxos reais.
+
+### D-070 — Processos que administram processos são parte do sistema (V2-12)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Processos que administram processos são parte do sistema. O setor estratégico funciona assim.
+
+**Tipo:** alteração. **Toca:** D-048, D-050.
+
+**Motivo.** O setor estratégico trabalha organizando outros processos.
+
+### D-071 — O setor estratégico só faz o que você autorizou (V2-13)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O setor estratégico só faz o que você autorizou. As tarefas são definidas antes, sem mais poder do que ele precisa. Pode ser gatilho de outro processo, se você configurou.
+
+**Tipo:** reforço. **Toca:** D-050, D-053.
+
+**Motivo.** O poder dele vem da configuração, e não da iniciativa do agente.
+
+### D-072 — As decisões críticas são suas, uma a uma (V2-14)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** As decisões críticas são suas, uma a uma. Nada de aprovar em lote: cada cliente é diferente.
+
+**Tipo:** reforço. **Toca:** D-048, D-053.
+
+**Motivo.** Cada cliente é diferente; aprovar em bloco esconderia erros.
+
+### D-073 — Regra complexa é processo com etapas (V2-15)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Regra complexa é processo com etapas, e não código dentro do motor.
+
+**Tipo:** novo. **Toca:** D-048, D-042.
+
+**Motivo.** A regra fica visível e ajustável, em vez de escondida no código.
+
+### D-074 — Cada fila de referências é um processo (V2-16)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Cada fila de referências é um processo. Elas não se misturam, e a IA não escolhe referência por projeto.
+
+**Tipo:** novo. **Toca:** D-040.
+
+**Motivo.** Referências de assuntos diferentes não podem se misturar.
+
+### D-075 — Três tipos de fonte: (V2-17)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Três tipos de fonte:: tabelas, arquivos e busca por sentido (RAG).
+
+**Tipo:** novo. **Toca:** D-018, D-024.
+
+**Motivo.** Tabela, arquivo e texto longo se consultam de jeitos diferentes.
+
+### D-076 — O sistema funciona inteiro sem RAG (V2-18)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O sistema funciona inteiro sem RAG. Ele é um conector que se liga se um dia fizer falta.
+
+**Tipo:** novo.
+
+**Motivo.** A empresa não pode depender de um serviço extra para funcionar.
+
+### D-077 — A etapa recebe só o que precisa (V2-19)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** A etapa recebe só o que precisa. Os parâmetros que filtram os dados ficam guardados na etapa.
+
+**Tipo:** alteração. **Toca:** D-018, D-051.
+
+**Motivo.** Menos tokens, menos erro e nenhum dado que não interessa à etapa.
+
+### D-078 — As consultas ficam prontas antes, fora do motor (V2-20)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** As consultas ficam prontas antes, fora do motor. A IA ajuda a escrever. O cliente entra como parâmetro.
+
+**Tipo:** novo. **Toca:** D-005, D-006.
+
+**Motivo.** O agente não escreve consulta na hora: sai mais barato, testado e sem risco de misturar clientes.
+
+### D-079 — Tabelas se criam pela configuração (V2-21)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Tabelas se criam pela configuração, sem programar, e várias etapas e processos usam a mesma.
+
+**Tipo:** novo. **Toca:** D-025.
+
+**Motivo.** Uma empresa nova não pode depender de programador para guardar os seus dados.
+
+### D-080 — Os arquivos ficam no Drive (V2-22)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Os arquivos ficam no Drive. Na hora de usar, são baixados para o computador.
+
+**Tipo:** reforço. **Toca:** D-032, D-037, D-027.
+
+**Motivo.** O Drive já guarda os arquivos; copiar tudo para o sistema duplicaria.
+
+### D-081 — Duas categorias (V2-23)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Duas categorias. Os **essenciais** são os que quase toda empresa usa, vêm com o sistema e têm botão de ligar e desligar. Os **livres** cada empresa escolhe e adapta.
+
+**Tipo:** novo. **Toca:** D-026, D-031.
+
+**Motivo.** Quase toda empresa usa o mesmo básico; o resto varia muito.
+
+### D-082 — Clientes, leads e fornecedores são separados (V2-24)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Clientes, leads e fornecedores são separados.
+
+**Tipo:** alteração. **Toca:** D-031, D-037.
+
+**Motivo.** Cada um tem dados e caminhos próprios.
+
+### D-083 — O comercial entra nos essenciais (V2-25)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O comercial entra nos essenciais, com botão, e precisa ser mais bem trabalhado.
+
+**Tipo:** alteração. **Toca:** D-031.
+
+**Motivo.** Quase toda empresa vende.
+
+### D-084 — Contratos e recebimentos são assuntos diferentes (V2-26)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Contratos e recebimentos são assuntos diferentes. Um cliente pode ter vários contratos.
+
+**Tipo:** alteração. **Toca:** D-041, D-043.
+
+**Motivo.** Um cliente pode ter vários contratos, e existe recebimento sem contrato.
+
+### D-085 — O que tinha saído do sistema só volta como esquema livre (V2-27)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** O que tinha saído do sistema só volta como esquema livre, desligado até você querer: referências, financeiro completo, satisfação.
+
+**Tipo:** alteração. **Toca:** D-040, D-041.
+
+**Motivo.** O que não serve a uma empresa pode ser o centro de outra.
+
+### D-086 — Áreas diferentes merecem esquemas diferentes (V2-28)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Áreas diferentes merecem esquemas diferentes. Não forçar um padrão único de conhecimento.
+
+**Tipo:** novo.
+
+**Motivo.** O conhecimento de design e o de código, por exemplo, não cabem no mesmo molde.
+
+### D-087 — Existe um catálogo de funções (V2-29)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Existe um catálogo de funções, e cada etapa usa as que precisar, como as ferramentas de um agente.
+
+**Tipo:** novo. **Toca:** D-019, D-029.
+
+**Motivo.** Trabalho repetido e exato não precisa gastar o agente.
+
+### D-088 — Primeiro se usa o que já existe (V2-30)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Primeiro se usa o que já existe, inclusive funções de IA. Só se constrói o que não dá para conseguir pronto.
+
+**Tipo:** novo. **Toca:** D-019.
+
+**Motivo.** Construir custa tempo e manutenção.
+
+### D-089 — Quando acaba o limite de uso (V2-31)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Quando acaba o limite de uso, você deixa configurado: trocar o agente ou o modelo, esperar, ou esperar só se a troca não der certo.
+
+**Tipo:** novo. **Toca:** D-052, D-057.
+
+**Motivo.** O trabalho não pode parar sem aviso, nem trocar de agente sem você ter deixado.
+
+### D-090 — A primeira entrega é só o core, com os esquemas essenciais (V2-32)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** A primeira entrega é só o core, com os esquemas essenciais. É uma versão geral, que não é de nenhuma empresa e pode ser replicada para qualquer uma. O resto é peça adicional.
+
+**Tipo:** alteração. **Toca:** D-026, D-001.
+
+**Motivo.** Um core pequeno fica pronto antes e serve para qualquer empresa.
+
+### D-091 — Tudo segue um padrão de item, na linha do n8n (V2-33)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Tudo segue um padrão de item, na linha do n8n. Cada item tem entrada, saída, parâmetros e conexões com dados e com modelos. O processo reúne etapas, e cada etapa tem as suas conexões.
+
+**Tipo:** alteração. **Toca:** D-016, D-014.
+
+**Motivo.** Peças com o mesmo formato se encaixam; sem isso, não há lego.
+
+### D-092 — Cada empresa nasce de uma instalação virgem (V2-34)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Cada empresa nasce de uma instalação virgem, com o seu próprio banco. Os esquemas viram tabelas dentro desse banco.
+
+**Tipo:** novo. **Toca:** D-003, D-058.
+
+**Motivo.** Os dados de uma empresa nunca encostam nos de outra.
+
+### D-093 — Os arquivos entram por um conector (V2-35)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Os arquivos entram por um conector. Por enquanto, só o Google Drive. S3, Blob Storage e parecidos podem vir depois; agora fica só o espaço aberto.
+
+**Tipo:** reforço. **Toca:** D-058, D-032.
+
+**Motivo.** Começar simples, sem fechar a porta para outros serviços.
+
+### D-094 — Algumas informações precisam durar mais que uma etapa: (V2-36)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Algumas informações precisam durar mais que uma etapa:: no processo inteiro ou entre processos. Só o estritamente essencial e bem configurado.
+
+**Tipo:** novo. **Toca:** D-051.
+
+**Motivo.** Algumas informações servem a várias etapas; repetir a busca gasta tokens.
+
+### D-095 — Ferramenta diferente, processo diferente (V2-37)
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Ferramenta diferente, processo diferente. Trabalhar com o Figma é um processo; com o Canva, outro.
+
+**Tipo:** novo. **Toca:** D-019.
+
+**Motivo.** As etapas e os cuidados mudam com a ferramenta.
+
+### D-096 — Refazer dentro do processo continua existindo (P-01)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Refazer dentro do processo continua existindo, mas só antes da entrega. Na revisão interna, você manda refazer. Depois que a versão saiu, é processo novo.
+
+**Tipo:** novo. **Toca:** D-013.
+
+**Motivo.** Mantém a revisão interna rápida sem mexer em versão entregue.
+
+### D-097 — A alteração não começa do zero (P-02)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A alteração não começa do zero. Recebe a versão anterior, o comentário do cliente e o que já estava bom.
+
+**Tipo:** novo. **Toca:** D-051.
+
+**Motivo.** Refazer do zero perde o que o cliente já aprovou.
+
+### D-098 — A entrega pode apontar outra etapa (P-03)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A entrega pode apontar outra etapa, quando a última não produz o que interessa.
+
+**Tipo:** novo. **Toca:** D-016.
+
+**Motivo.** A última etapa às vezes só confere ou arquiva.
+
+### D-099 — O processo diz só o que precisa receber (P-04)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O processo diz só o que precisa receber, sem dizer de quem. É como o aparelho que diz “110V”. O sistema confere se combina antes de salvar o fluxo.
+
+**Tipo:** novo. **Toca:** D-018, D-049.
+
+**Motivo.** O processo continua independente e o erro aparece antes de rodar.
+
+### D-100 — Os quatro tipos de ligação e a folga em dias continuam (P-05)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Os quatro tipos de ligação e a folga em dias continuam, agora no fluxo. São os que você aprovou no padrão do MS Project.
+
+**Tipo:** reforço. **Toca:** D-049.
+
+**Motivo.** O padrão já tinha sido aprovado; muda só o lugar.
+
+### D-101 — Fluxo que se repete sem parar (P-06)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Fluxo que se repete sem parar. gera um aviso ao salvar, e não um bloqueio.
+
+**Tipo:** novo. **Toca:** D-048.
+
+**Motivo.** Repetir pode ser de propósito, como numa rotina.
+
+### D-102 — O processo pode rodar sem cliente (P-07)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O processo pode rodar sem cliente. Vazio quer dizer que é da própria empresa.
+
+**Tipo:** alteração. **Toca:** D-037, D-017, D-033.
+
+**Motivo.** Nem toda empresa tem clientes cadastrados, e nem todo trabalho é para um.
+
+### D-103 — O que já está rodando não muda (P-08)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O que já está rodando não muda. quando você altera um processo ou um fluxo.
+
+**Tipo:** reforço. **Toca:** D-013, D-014.
+
+**Motivo.** Já valia para o processo; passa a valer para o fluxo.
+
+### D-104 — Enviar junto, responder separado (P-09)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Enviar junto, responder separado. Os seus processos pedem mandar vários posts de uma vez ao cliente. A mensagem pode levar vários, mas cada post tem a sua avaliação e a sua resposta.
+
+**Tipo:** novo. **Toca:** D-034.
+
+**Motivo.** Uma peça reprovada não pode segurar as outras.
+
+### D-105 — Consulta e função viram um catálogo só (P-10)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Consulta e função viram um catálogo só. A etapa chama, por exemplo, “últimos posts”, com o cliente e a quantidade. Por dentro pode ser uma consulta, um código, um serviço ou uma IA.
+
+**Tipo:** novo. **Toca:** D-024, D-019.
+
+**Motivo.** Para a etapa, tanto faz como o dado é buscado.
+
+### D-106 — As consultas nascem ao montar a etapa (P-11)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** As consultas nascem ao montar a etapa. Você vê o resultado com dados reais e quantos tokens ele ocupa, e aprova.
+
+**Tipo:** novo. **Toca:** D-042.
+
+**Motivo.** Só dá para aprovar uma consulta vendo o que ela traz.
+
+### D-107 — O sistema testa cada consulta sozinho: (P-12)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O sistema testa cada consulta sozinho:: só lê, tem limite, respeita o cliente e não gasta demais do banco. Se a tabela mudar, testa de novo.
+
+**Tipo:** novo. **Toca:** D-042, D-003.
+
+**Motivo.** Uma consulta errada mistura clientes ou estoura o uso do banco.
+
+### D-108 — Cada função diz o que fazer quando não acha nada: (P-13)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Cada função diz o que fazer quando não acha nada:: seguir, avisar ou esperar.
+
+**Tipo:** novo. **Toca:** D-018, D-054.
+
+**Motivo.** Resultado vazio não é sempre erro.
+
+### D-109 — O agente só usa as funções liberadas naquela etapa (P-14)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O agente só usa as funções liberadas naquela etapa, e nunca troca o cliente nem o limite.
+
+**Tipo:** novo. **Toca:** D-019, D-006.
+
+**Motivo.** O agente fica dentro do que a etapa precisa.
+
+### D-110 — Material fixo é um parâmetro fixo da etapa (P-15)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Material fixo é um parâmetro fixo da etapa. Exemplo: o mesmo arquivo-modelo do Figma em todo post. Responde a Q-089, que estava aberta na 1.73.
+
+**Tipo:** novo. **Toca:** D-018.
+
+**Motivo.** Evita ligar o mesmo arquivo em cada processo. Responde a Q-089.
+
+### D-111 — Quem baixa e envia é o programa que já acorda o agente (P-16)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Quem baixa e envia é o programa que já acorda o agente. no seu computador. Ele baixa só os arquivos daquela etapa, sobe a versão nova e apaga a cópia.
+
+**Tipo:** novo. **Toca:** D-023, D-057, D-032.
+
+**Motivo.** O programa já existe e já tem acesso autorizado; o agente não precisa de um acesso novo.
+
+### D-112 — Etapa com arquivo só roda com o computador ligado (P-17)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Etapa com arquivo só roda com o computador ligado. As rotinas das 7h e das 19h, na nuvem, não abrem arquivos.
+
+**Tipo:** novo. **Toca:** D-008, D-023.
+
+**Motivo.** Na nuvem não existe a cópia do arquivo.
+
+### D-113 — A entrega é a peça inteira (P-18)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A entrega é a peça inteira. Um carrossel de 8 imagens é uma versão só, e você aprova o conjunto.
+
+**Tipo:** novo. **Toca:** D-038.
+
+**Motivo.** Trocar uma imagem muda o conjunto.
+
+### D-114 — A aprovação vale para aquela versão (P-19)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A aprovação vale para aquela versão. Se o arquivo mudar depois, o sistema percebe e avisa.
+
+**Tipo:** novo. **Toca:** D-027.
+
+**Motivo.** Aprovar uma versão e publicar outra é um erro caro.
+
+### D-115 — A peça lembra de onde veio: (P-20)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A peça lembra de onde veio:: modelo, foto, tema e resultado. Assim dá para saber o que funciona.
+
+**Tipo:** novo. **Toca:** D-024, D-046.
+
+**Motivo.** Sem a origem, não dá para aprender com o resultado.
+
+### D-116 — Clientes, leads e fornecedores dividem uma base comum (P-21)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Clientes, leads e fornecedores dividem uma base comum, Contatos, com nome e telefone. A mesma pessoa pode ser lead em janeiro e cliente em março sem duplicar.
+
+**Tipo:** novo. **Toca:** D-031, D-037.
+
+**Motivo.** Evita cadastrar a mesma pessoa duas vezes.
+
+### D-117 — O comercial se divide em três: (P-22)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O comercial se divide em três:: Leads, Negociações e Propostas. O próximo passo aparece na negociação, e as conversas com cada pessoa ficam num lugar só.
+
+**Tipo:** novo. **Toca:** D-031, D-035.
+
+**Motivo.** São três momentos diferentes da venda.
+
+### D-118 — Um livre pode apontar para um essencial, nunca o contrário (P-23)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Um livre pode apontar para um essencial, nunca o contrário. Assim, desligar um livre não quebra um essencial.
+
+**Tipo:** novo. **Toca:** D-036, D-058.
+
+**Motivo.** Desligar uma peça não pode quebrar outra.
+
+### D-119 — Desligar não apaga (P-24)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Desligar não apaga. Antes, o sistema mostra quais processos e fluxos vão parar.
+
+**Tipo:** novo. **Toca:** D-027.
+
+**Motivo.** Desligar por engano não pode custar os dados.
+
+### D-120 — Regras de dinheiro ficam travadas (P-25)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Regras de dinheiro ficam travadas, mesmo num esquema livre, como Contratos.
+
+**Tipo:** novo. **Toca:** D-043, D-041.
+
+**Motivo.** Erro de dinheiro não pode depender de configuração.
+
+### D-121 — O sistema aprende com as suas correções (P-26)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O sistema aprende com as suas correções. O motivo de uma reprovação pode virar regra, se você aprovar.
+
+**Tipo:** novo. **Toca:** D-050, D-053.
+
+**Motivo.** A mesma correção não deveria ser feita duas vezes.
+
+### D-122 — Informação compartilhada, em vez de cache (P-27)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Informação compartilhada, em vez de cache. Você declara cada item: o nome, quem grava e quem pode ler. Vale só no fluxo (ajustado com você em 22/12, às 11h34), porque dentro do processo as etapas já leem o que as anteriores entregaram. Quando o fluxo termina, ela deixa de valer e fica só no histórico. Guarda o endereço do dado, e não uma cópia, para não ficar velha; textos curtos, como a legenda, podem ir inteiros.
+
+**Tipo:** novo. **Toca:** D-051.
+
+**Motivo.** Um cache comum envelhece e ninguém sabe quem gravou.
+
+### D-123 — Adaptar uma empresa nunca mexe no core (P-28)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Adaptar uma empresa nunca mexe no core. Só entram configurações e peças. Assim, uma melhoria no core pode ir para todas as empresas.
+
+**Tipo:** novo. **Toca:** D-036, D-058.
+
+**Motivo.** Só assim uma melhoria chega a todas as empresas.
+
+### D-124 — A primeira entrega é provada com duas empresas fictícias diferentes (P-29)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** A primeira entrega é provada com duas empresas fictícias diferentes, por exemplo uma padaria e uma agência, com o mesmo core.
+
+**Tipo:** novo. **Toca:** D-026, D-028.
+
+**Motivo.** Uma empresa só não prova que o core é geral.
+
+### D-125 — Todo conector tem um contrato curto (P-30)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Todo conector tem um contrato curto. O de arquivos: listar, baixar, enviar e conferir a versão. Trocar de serviço é trocar o conector, sem mexer nos processos.
+
+**Tipo:** novo. **Toca:** D-036.
+
+**Motivo.** Trocar de serviço não pode mexer nos processos.
+
+### D-126 — O conector de RAG liga a um serviço de busca pronto (P-31)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O conector de RAG liga a um serviço de busca pronto. O contrato é: enviar ou atualizar um documento, remover, e buscar trechos com a origem. Os documentos continuam no Drive. Nada é construído na primeira entrega.
+
+**Tipo:** novo. **Toca:** D-036.
+
+**Motivo.** Serviços prontos já resolvem; construir seria desperdício.
+
+### D-127 — Conexões MCP são geridas em três níveis (P-32)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Conexões MCP são geridas em três níveis. O **catálogo** da empresa diz que conexões existem e o que cada ação faz: só lê, altera ou é sensível. A **etapa** libera as ações de que precisa. O **porteiro** confere cada chamada na hora. Ação nova que aparecer num serviço começa bloqueada.
+
+**Tipo:** novo. **Toca:** D-019, D-006.
+
+**Motivo.** Um serviço externo pode ganhar ações novas sem você saber.
+
+### D-128 — O que entra na primeira entrega: (P-33)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** O que entra na primeira entrega:: o motor com processos e fluxos, os 11 esquemas essenciais, a informação compartilhada, as funções básicas e as consultas prontas, o conector do Drive, o porteiro das conexões MCP e o mecanismo de instalar uma peça adicional. Sem esse mecanismo, a versão geral não se adapta a nenhuma empresa. RAG e outros conectores de arquivo ficam só com o encaixe.
+
+**Tipo:** novo. **Toca:** D-026.
+
+**Motivo.** Define o que é preciso para a versão geral funcionar e se adaptar.
+
+### D-129 — Um usuário só no começo (P-34)
+**Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+**Decisão.** Um usuário só no começo, como a 1.73 já diz. Mas cada etapa já guarda qual pessoa é a responsável, para uma empresa com equipe não exigir refazer isso.
+
+**Tipo:** reforço. **Toca:** D-005, D-029.
+
+**Motivo.** Evita refazer tudo quando uma empresa tiver equipe.
+
+### Descartado na versão 2
+
+Fica registrado para não voltar por engano.
+
+- Guardar os arquivos dentro do sistema
+- Decidir vários pontos de uma vez
+- Voltar a uma etapa antiga depois da entrega
+- Gravar a ligação dentro do processo, em quem entrega ou em quem recebe
+- Qualquer limite de níveis ou de corrente entre processos
+- Uma função para apagar os dados de uma pessoa
+- RAG como parte obrigatória
+- O agente cortar ou converter arquivos por conta própria: a sessão dele não tem esse acesso
+- O botão "aprovar tudo" na revisão de uma sugestão (aplicação da D-072)
+
+### D-130 — Quando um lead vira cliente
+**Status:** validada · 22/12/2026 · usuário (passo 4)
+
+**Decisão.** De dois jeitos: quando você marca à mão e quando a proposta é aceita. Cada empresa pode desligar o segundo.
+
+**Tipo:** alteração. **Toca:** D-031.
+
+**Motivo.** Na 1.73, dependia do primeiro pagamento; nem toda empresa espera por ele, e nem toda venda tem proposta.
+
+### D-133 — O mHBOS é um molde; o que é de uma empresa fica fora dele
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Os processos de uma empresa nunca entram no mHBOS, nem como pacote. Eles podem servir de inspiração para modelos, esquemas e funções de uso geral. Um modelo é copiado, e a cópia é personalizada pela empresa: quem avalia, quantos contatos, que intervalo, que ferramenta, um processo ou vários.
+
+**Tipo:** reforço. **Toca:** D-031.
+
+**Motivo (usuário).** O m-hbos é um molde para qualquer empresa; os processos que ele mostrou são da agência, e estão separados por isso.
+
+### D-132 — Nenhuma etapa é pulada por condição
+**Status:** validada · 22/12/2026 · usuário
+
+**Decisão.** Quando existe uma decisão que muda o caminho, o processo termina ali, com um resultado, e o caminho segue por processos encadeados. Dispensar uma etapa à mão, com motivo, continua possível.
+
+**Tipo:** reforço. **Toca:** D-013, D-068.
+
+**Motivo (usuário).** "Por isso existe encadeamento de processos": na prática, uma situação dessas é mais do que um processo.
+
+### D-131 — As parcelas de uma proposta aceita
+**Status:** validada · 22/12/2026 · usuário (passo 4)
+
+**Decisão.** Quando a proposta é aceita, o sistema mostra as parcelas. O usuário confere, ajusta e confirma. Só então elas entram em "a receber".
+
+**Tipo:** alteração. **Toca:** D-041, D-043.
+
+**Motivo.** É dinheiro, e as datas costumam mudar no fechamento.
+
+### D-134 — A versão 2.0 está aprovada: as fases 1 e 2, refeitas
+**Status:** validada · 22/12/2026, 15h35 · usuário ("aprovo")
+
+**Decisão.** O banco e os contratos da versão 2.0 estão aprovados. As decisões CT-01 a CT-48 passam a validadas, e a D-047 sai de proposta. Vale só para as fases 1 e 2: cada fase seguinte começa quando o usuário mandar.
+
+**Tipo:** aprovação. **Toca:** D-044, D-045, D-047.

@@ -1,0 +1,303 @@
+"""Testes do motor sobre o banco de verdade. Uso: python3 prova_motor.py [rodadas do caos]"""
+import copy, json, random, re, sys, os, datetime as dt
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.join(os.path.dirname(AQUI),'formatos')]
+from nucleo import Nucleo, Erro, Conflito, Queda, L, J
+from pecas import *
+ok = tot = 0; falhas = []
+def t(nome, c):
+    global ok, tot; tot += 1; ok += bool(c); print("PASSOU" if c else "FALHOU", nome)
+    if not c: falhas.append(nome)
+def barra(f, txt=""):
+    try: f(); return False
+    except Erro as x: return txt in str(x)
+def novo(*p, **k):
+    n = Nucleo(**k)
+    for x in p: n.publicar(copy.deepcopy(x))
+    return n
+def anda(n, gente, agente, funcoes=None, dias=0, max=400):
+    """gente e agente: {apelido: função(recebido, etapa)}; None = ainda não respondeu."""
+    parado = set()
+    for _ in range(max):
+        e = n.assumir()
+        if e: sai = agente.get(e["apelido"], lambda r, e: {x["chave"]: f"<{x['chave']}>" for x in n.definicao(e)["entrega"]})(L(e["recebido"]), e); n.falhar(e["id"], "deu errado") if sai is None else n.entregar(e["id"], sai); continue
+        if n.rodar_funcoes(funcoes or {}): continue
+        fez = False
+        for e in n.fila("pessoa"):
+            if e["id"] in parado: continue
+            f = gente.get(e["apelido"]); sai = f(L(e["recebido"]), e) if f else {x["chave"]: f"<{x['chave']}>" for x in n.definicao(e)["entrega"]}
+            if sai is None: parado.add(e["id"]); continue
+            n.entregar(e["id"], sai, "voce"); fez = True; break
+        if fez: continue
+        for o in n.q("SELECT * FROM ponto_ancoragem WHERE estado='aguardando_validacao' ORDER BY id"):
+            if o["id"] in parado: continue
+            f = gente.get(o["apelido"]); r = f(L(o["recebido"]) or {}, o) if f else {}
+            if r is None: parado.add(o["id"]); continue
+            if "refazer" in r: n.decidir(o["id"], False, refazer=r["refazer"], motivo="refaz")
+            else: n.decidir(o["id"], True, r)
+            fez = True; break
+        if fez: continue
+        if dias: dias -= 1; n.hoje += dt.timedelta(days=1); n.relogio(); continue
+        return
+    raise AssertionError("não parou")
+def coerente(n):
+    """O que nunca pode acontecer, em qualquer situação."""
+    r = []
+    a = lambda nome, sql: n.q(sql) and r.append(nome)
+    a("dois processos pela mesma ligação", "SELECT 1 FROM ligacao_aplicada WHERE estado='cumprida' AND processo_criado_id IS NULL")
+    a("processo do fluxo sem ligação que o criou", "SELECT 1 FROM processo_aplicado p WHERE fluxo_aplicado_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM ligacao_aplicada l WHERE l.processo_criado_id=p.id) AND id<>(SELECT min(id) FROM processo_aplicado q WHERE q.fluxo_aplicado_id=p.fluxo_aplicado_id)")
+    a("processo concluído com etapa aberta", "SELECT 1 FROM processo_aplicado p JOIN etapa e ON e.processo_id=p.id WHERE p.estado='concluido' AND e.estado NOT IN('concluida','dispensada')")
+    a("fluxo concluído com processo aberto", "SELECT 1 FROM fluxo_aplicado f JOIN processo_aplicado p ON p.fluxo_aplicado_id=f.id WHERE f.estado='concluido' AND p.estado IN('planejado','em_andamento')")
+    a("duas etapas abertas no mesmo processo", "SELECT processo_id FROM etapa WHERE estado IN('pronta','em_andamento','esperando') GROUP BY 1 HAVING count(*)>1")
+    a("etapa do agente em andamento sem reserva", "SELECT 1 FROM etapa WHERE estado='em_andamento' AND quem='agente' AND reservada_por_id IS NULL")
+    a("mudança sem histórico", "SELECT 1 FROM etapa e WHERE versao_registro<>(SELECT count(*) FROM evento_historico h WHERE h.entidade='etapa' AND h.entidade_id=e.id)")
+    a("duas versões aprovadas seguidas sem mudança", "SELECT 1 FROM entrega GROUP BY processo_id HAVING count(*)>1")
+    a("chave estrangeira quebrada", "PRAGMA foreign_key_check")
+    return r
+TODOS = (POST, AVALIA, ALTERA, PUBLICA, F_CLIENTE, F_INTERNO)
+CLI = {"tabela": "cliente", "id": "c1"}
+arte = lambda k=[0]: None
+def artista():
+    k = [0]
+    def f(r, e): k[0] += 1; return {"arquivos": [f"v{k[0]}_{i}.png" for i in range(8)]}
+    return f
+# ---------- o caminho normal
+n = novo(*TODOS); resp = iter(["mudanca_na_arte", "mudanca_na_arte", "aprovado"]); visto = {}
+G = {"resposta": lambda r, o: {"resposta": next(resp), "comentario": "aumentar o logo"}, "publicar": lambda r, e: visto.update(r) or {"link": "http://x"}}; ar = artista(); A = {"arte": ar, "ajustar": ar, "legenda": lambda r, e: {"legenda": "Oi!"}}
+fid = n.aplicar_fluxo("post_para_cliente", {"tema": "sono", "cliente": CLI}, assunto_entidade="cliente", assunto_id="c1"); anda(n, G, A)
+ent = n.q("SELECT * FROM entrega ORDER BY versao"); F = n.um("SELECT * FROM fluxo_aplicado")
+t("post para cliente chega ao fim com três versões", F["estado"] == "concluido" and [e["versao"] for e in ent] == [1, 2, 3] and [e["situacao"] for e in ent] == ["mudanca_pedida", "mudanca_pedida", "aprovada"])
+t("Publicar recebe a versão aprovada e a legenda guardada no fluxo", visto["arquivos"][0] == "v3_0.png" and visto["legenda"] == "Oi!")
+t("uma peça de 8 arquivos é uma versão só", len(L(ent[-1]["itens"])["arquivos"]) == 8)
+t("cada alteração foi um processo novo", n.um("SELECT count(*) k FROM processo_aplicado WHERE lugar='alterar'")["k"] == 2)
+t("dá para achar todo o trabalho de um registro", n.um("SELECT count(*) k FROM processo_aplicado WHERE assunto_entidade='cliente' AND assunto_id='c1'")["k"] == 7)
+t("nada incoerente no banco", coerente(n) == [])
+n = novo(*TODOS); fid = n.aplicar_fluxo("post_da_empresa", {"tema": "x"}); anda(n, {}, {}); t("o mesmo processo serve num fluxo sem cliente", n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido" and coerente(n) == [])
+n = novo(POST); pid = n.aplicar_processo("post_estatico", {"tema": "x"}); anda(n, {}, {}); t("um processo roda sozinho, sem fluxo, e deixa a entrega", n.um("SELECT estado FROM processo_aplicado")["estado"] == "concluido" and n.um("SELECT versao FROM entrega")["versao"] == 1)
+# ---------- a padaria, no mesmo motor
+n = novo(ENCOMENDA, PRODUZ, COBRA, F_PADARIA); tt = []
+n.aplicar_fluxo("encomenda", {"contato": {"tabela": "contato", "id": "a"}}); anda(n, {"anotar": lambda r, e: {"itens": [{"n": "bolo", "v": 80}, {"n": "pão", "v": 20}, {"n": "torta", "v": 60}], "para_quando": "2027-02-01"}, "gravar": lambda r, o: tt.append(r["total"]) or {}}, {}, {"calcular_valores": lambda r: {"total": sum(i["v"] for i in r["itens"])}})
+t("a padaria roda no mesmo motor: 3 itens feitos e R$ 160 a receber", n.um("SELECT count(*) k FROM processo_aplicado WHERE lugar='fazer' AND estado='concluido'")["k"] == 3 and tt == [160] and n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido" and coerente(n) == [])
+# ---------- vários itens, espera e encontro
+E1 = lambda ap, r, en, q="agente", **k: {"apelido": ap, "nome": ap, "quem": q, "recebe": r, "entrega": en, **k}
+P1 = lambda nome, rec, ets, **k: {"peca": "processo", "nome": nome, "recebe": rec, "etapas": ets, **k}
+LG = lambda a, b, tipo="termino_inicio", folga=0, res="pronto", **k: {"de": a, "resultado": res, "para": b, "tipo": tipo, "folga_dias": folga, **k}
+FL = lambda nome, rec, com, nos, ligs, **k: {"peca": "fluxo", "nome": nome, "recebe": rec, "comeca_em": com, "comeca_com": [{"tipo": "manual"}], "nos": nos, "ligacoes": ligs, **k}
+NO = lambda i, p=None, **k: {"id": i, "processo": p or i, **k}
+MES = [P1("agenda", [], [E1("a", {}, [D("temas", "lista")])]), P1("post", [R("tema", "texto")], [E1("leg", {"t": "{{recebe.tema}}"}, [D("legenda", "texto")], compartilha=["legenda"]), E1("arte", {"l": "{{leg.legenda}}"}, [D("arq", "arquivo")])]),
+ P1("aval", [R("arq", "arquivo")], [E1("av", {"q": "{{recebe.arq}}"}, [D("r", "opcao"), D("c", "texto_longo")], "pessoa", ponto=True)], resultados=["sim", "nao"], resultado_de=["av", "r"], avalia={"aprova_quando": ["sim"]}), P1("muda", [R("c", "texto_longo")], [E1("m", {"c": "{{recebe.c}}"}, [D("arq", "arquivo")])]),
+ P1("pub", [R("arq", "arquivo"), R("legenda", "texto")], [E1("p", {"x": "{{recebe.arq}}", "y": "{{recebe.legenda}}"}, [D("link", "link")])]), P1("relatorio", [R("links", "lista")], [E1("rel", {"l": "{{recebe.links}}"}, [D("t", "texto")])])]
+FMES = FL("mes", [], "agenda", [NO("agenda"), NO("post"), NO("aval", avalia="post"), NO("muda", versao_de="post"), NO("pub"), NO("relatorio", espera="todos_os_itens")],
+ [LG("agenda", "post", para_cada="{{de.temas}}", passa={"tema": "{{item}}"}), LG("post", "aval", passa={"arq": "{{de.arq}}"}), LG("aval", "muda", res="nao", passa={"c": "{{de.c}}"}), LG("muda", "aval", passa={"arq": "{{de.arq}}"}), LG("aval", "pub", res="sim", passa={"arq": "{{aprovada.post.arq}}", "legenda": "{{fluxo.legenda}}"}), LG("pub", "relatorio", passa={"links": "{{de.link}}"})], compartilhado=[{"chave": "legenda", "tipo": "texto", "grava": ["post"], "le": ["pub"]}])
+def mes(queda=None, ordem="BDAC", nega="A"):
+    n = novo(*MES, FMES, queda=None); n.queda = queda; pub = []; vez = {}; rel = []
+    aber = set()
+    def av(r, o):
+        x = r["q"][-1]
+        if x not in aber: return None
+        vez[x] = vez.get(x, 0) + 1; return {"r": "nao" if x in nega and vez[x] == 1 else "sim", "c": "mudar " + x}
+    A = {"a": lambda r, e: {"temas": list(ordem)}, "leg": lambda r, e: {"legenda": "leg " + r["t"]}, "arte": lambda r, e: {"arq": "arte " + r["l"][-1]}, "m": lambda r, e: {"arq": "nova " + r["c"][-1]}, "p": lambda r, e: pub.append((r["x"], r["y"])) or {"link": "http " + r["x"]}, "rel": lambda r, e: rel.append(r["l"]) or {"t": "ok"}}
+    return n, av, A, aber, pub, rel
+n, av, A, aber, pub, rel = mes(); n.aplicar_fluxo("mes")
+for x in "CADB": anda(n, {"av": av}, A); aber.add(x)
+antes = list(rel); anda(n, {"av": av}, A)
+t("quatro posts num fluxo, com respostas fora de ordem: cada um publica a sua arte e a sua legenda", sorted(pub) == [("arte B", "leg B"), ("arte C", "leg C"), ("arte D", "leg D"), ("nova A", "leg A")])
+t("o relatório espera os quatro, sai uma vez só e vem na ordem da agenda", antes == [] and rel == [["http arte B", "http arte D", "http nova A", "http arte C"]] and coerente(n) == [])
+n, av, A, aber, pub, rel = mes(ordem=""); n.aplicar_fluxo("mes"); anda(n, {}, A); t("agenda vazia não trava: o fluxo termina", n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido")
+S = lambda nome, *rec, q="agente", dias=0: P1(nome, [R(r, "texto", False) for r in rec], [E1("e", {r: "{{recebe.%s}}" % r for r in rec}, [D("s", "texto")], q, duracao_dias=dias)])
+JUNTA = FL("junta", [], "ini", [NO("ini"), NO("foto"), NO("texto"), NO("site", espera="todos")], [LG("ini", "foto"), LG("ini", "texto"), LG("foto", "site", passa={"f": "{{de.s}}"}), LG("texto", "site", passa={"x": "{{de.s}}"})])
+n = novo(S("ini"), S("foto", q="pessoa"), S("texto"), S("site", "f", "x"), JUNTA); n.aplicar_fluxo("junta"); rec = []; v = {"e": lambda r, e: None}; anda(n, v, {}); meio = n.um("SELECT count(*) k FROM processo_aplicado WHERE lugar='site'")["k"]
+anda(n, {}, {"e": lambda r, e: rec.append(r) or {"s": "z"}}); t("um encontro espera os dois lados e junta o que cada um trouxe", meio == 0 and rec == [{"f": "<s>", "x": "<s>"}] and n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido")
+def dupla(ordem): # o texto sai duas vezes e a foto também; tem de dar dois sites, em qualquer ordem
+    n = novo(S("ini"), P1("duas", [], [E1("d", {}, [D("s", "texto")])]), S("foto", q="pessoa"), S("texto", q="pessoa"), S("site", "f", "x"), FL("j2", [], "ini", [NO("ini"), NO("duas"), NO("foto"), NO("texto"), NO("site", espera="todos")], [LG("ini", "duas"), LG("ini", "foto"), LG("ini", "texto"), LG("duas", "foto"), LG("duas", "texto"), LG("foto", "site", passa={"f": "{{de.s}}"}), LG("texto", "site", passa={"x": "{{de.s}}"})])); n.aplicar_fluxo("j2"); anda(n, {"e": lambda r, e: None}, {}); c = {"foto": 0, "texto": 0}; got = []
+    for l in ordem:
+        l = {"F": "foto", "T": "texto"}[l]; e = n.um("SELECT e.id FROM etapa e JOIN processo_aplicado p ON p.id=e.processo_id WHERE p.lugar=? AND e.estado='pronta' ORDER BY e.id", l); c[l] += 1; n.entregar(e["id"], {"s": f"{l}{c[l]}"}, "voce"); anda(n, {"e": lambda r, e: None}, {"e": lambda r, e: got.append((r["f"], r["x"])) or {"s": "k"}})
+    return sorted(got), n.um("SELECT estado FROM fluxo_aplicado")["estado"]
+t("se os dois lados chegam duas vezes, formam pares, e a ordem não muda o resultado", all(dupla(o) == ([("foto1", "texto1"), ("foto2", "texto2")], "concluido") for o in ("FFTT", "FTFT", "TTFF", "TFFT")))
+# ---------- os quatro tipos de ligação e a folga
+def par(tipo, folga, da=0):
+    k = S("a", q="pessoa", dias=da), S("b", q="pessoa"), S("z"); f = FL("par", [], "z", [NO("z"), NO("a"), NO("b")], [LG("z", "a"), *([LG("a", "b", tipo, folga)] if tipo[-6:] == "inicio" else [LG("z", "b"), LG("a", "b", tipo, folga)])])
+    n = novo(*k, f); n.aplicar_fluxo("par"); anda(n, {"e": lambda r, e: None}, {}); return n
+est = lambda n, l: (lambda r: r and r["e"])(n.um("SELECT e.estado e FROM etapa e JOIN processo_aplicado p ON p.id=e.processo_id WHERE p.lugar=?", l))
+def faz(n, l): e = n.um("SELECT e.id FROM etapa e JOIN processo_aplicado p ON p.id=e.processo_id WHERE p.lugar=?", l); n.entregar(e["id"], {"s": "k"}, "voce")
+def passa(n, d):
+    for _ in range(d): n.hoje += dt.timedelta(days=1); n.relogio()
+n = par("termino_inicio", 2); faz(n, "a"); a0 = est(n, "b"); passa(n, 1); a1 = est(n, "b"); passa(n, 1); t("término com início, folga de 2 dias: começa no dia certo", (a0, a1, est(n, "b")) == (None, None, "pronta"))
+n = par("inicio_inicio", 1); a0 = est(n, "b"); passa(n, 1); t("início com início, folga de 1 dia: começa com o outro ainda aberto", a0 is None and est(n, "b") == "pronta" and est(n, "a") == "pronta")
+n = par("termino_termino", 0); a0 = est(n, "b"); faz(n, "a"); t("término com término: só pode terminar depois do outro", a0 == "esperando" and est(n, "b") == "pronta")
+n = par("inicio_termino", 3); a0 = est(n, "b"); passa(n, 3); t("início com término, folga de 3 dias: libera o fim no dia certo", a0 == "esperando" and est(n, "b") == "pronta")
+n = par("termino_inicio", -2, da=5); a0 = est(n, "b"); passa(n, 3); t("folga negativa: começa 2 dias antes do fim previsto do outro", a0 is None and est(n, "b") == "pronta" and est(n, "a") == "pronta")
+# ---------- refazer, versões e o que já está rodando
+n = novo(*TODOS); vez = [0]; n.aplicar_fluxo("post_da_empresa", {"tema": "x"})
+def rev(r, o): vez[0] += 1; return {"refazer": ["arte"]} if vez[0] == 1 else {}
+anda(n, {"revisao": rev}, {"arte": artista()}); en = n.q("SELECT * FROM entrega"); t("refazer antes da entrega não cria versão, e vale o arquivo novo", len(en) == 1 and L(en[0]["itens"])["arquivos"][0] == "v2_0.png")
+o = n.um("SELECT id FROM ponto_ancoragem"); t("depois da entrega não se reabre", barra(lambda: n.decidir(o["id"], False, refazer=["arte"]), "já terminou"))
+n = novo(*TODOS); n.aplicar_fluxo("post_da_empresa", {"tema": "x"}); p2 = copy.deepcopy(POST); p2["etapas"] = p2["etapas"][:1] + p2["etapas"][2:]; p2["etapas"][1]["recebe"] = {}; f2 = copy.deepcopy(F_INTERNO)
+t("mudar um processo de um jeito que quebra o fluxo é percebido ao salvar o fluxo", (n.publicar(p2), barra(lambda: n.publicar(f2), "não compartilha"))[1])
+anda(n, {}, {}); t("o que já está rodando não muda quando você altera o processo", n.um("SELECT count(*) k FROM etapa e JOIN processo_aplicado p ON p.id=e.processo_id WHERE p.lugar='criar'")["k"] == 3 and n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido")
+# ---------- agente: falha, limite de uso, reserva
+n = novo(P1("w", [], [E1("e", {}, [D("s", "texto")], tentativas=2)])); n.aplicar_processo("w"); e = n.assumir(); n.falhar(e["id"], "x"); q1 = n.um("SELECT quem FROM etapa")["quem"]; e = n.assumir(); n.falhar(e["id"], "x"); t("o agente falha: tenta de novo até o limite e depois passa para você", q1 == "agente" and n.um("SELECT quem,estado FROM etapa") == {"quem": "pessoa", "estado": "pronta"} and n.um("SELECT estado FROM processo_aplicado")["estado"] == "em_andamento")
+def lim(regra, quais):
+    n = novo(P1("w", [], [E1("e", {}, [D("s", "texto")], modelo={"lista": ["a1", "a2"], "se_acabar": regra})]))
+    for x in ("a1", "a2"): n.lote(n.ins("conexao", nome=x, tipo="modelo", servico=x, sem_limite_ate="2027-01-05T00:00:00.000Z" if x in quais else None))
+    n.aplicar_processo("w"); return n, n.assumir()
+n, e = lim("trocar", ["a1"]); x = n.um("SELECT * FROM execucao"); t("acabou o limite: troca de agente e registra a troca", e["usa"] == "a2" and x["no_lugar_de"] == "a1" and x["motivo_troca"])
+n, e = lim("esperar", ["a1"]); a0 = est2 = n.um("SELECT estado FROM etapa")["estado"]; passa(n, 1); t("esperar: não troca e volta sozinho quando o limite renova", e is None and a0 == "esperando" and n.assumir()["usa"] == "a1")
+n, e = lim("trocar_depois_esperar", ["a1", "a2"]); passa(n, 1); t("troca e, se nenhum pode, espera", e is None and n.assumir()["usa"] == "a1")
+n, e = lim("trocar", ["a1", "a2"]); passa(n, 2); t("só trocar, e nenhum pode: fica com você, com aviso", e is None and n.um("SELECT estado,espera_ate FROM etapa") == {"estado": "esperando", "espera_ate": None})
+n = novo(P1("w", [], [E1("e", {}, [D("s", "texto")])])); n.aplicar_processo("w"); e = n.assumir(); a = n.assumir(); passa(n, 1); t("dois agentes não pegam a mesma etapa; reserva vencida volta para a fila", a is None and n.assumir()["id"] == e["id"])
+t("entrega fora do formato é recusada e nada é gravado", barra(lambda: n.entregar(e["id"], {}), "falta entregar") and n.um("SELECT estado FROM etapa")["estado"] == "em_andamento")
+n.entregar(e["id"], {"s": "1"}); k = n.um("SELECT count(*) k FROM execucao WHERE resultado='entregue'")["k"]; n.entregar(e["id"], {"s": "1"}); t("entregar duas vezes a mesma coisa não duplica", n.um("SELECT count(*) k FROM execucao WHERE resultado='entregue'")["k"] == k == 1)
+# ---------- porteiro
+def serv(ac="alterar", rep=False, efeito="altera", lib=True):
+    n = novo(P1("w", [], [E1("e", {}, [D("s", "texto")], conexoes={"api": [{"conexao": "frete", "acoes": ["alterar", "apagar"]}]})])); c = n.id("c"); n.lote(n.ins("conexao", id=c, nome="frete", tipo="api", servico="Frete", estado="funcionando")); n.lote(n.ins("acao_conexao", conexao_id=c, nome="alterar", efeito=efeito, liberada=int(lib), aceita_repeticao=int(rep)) + n.ins("acao_conexao", conexao_id=c, nome="consultar", efeito="le", liberada=1)); n.aplicar_processo("w"); return n, n.assumir()["id"]
+n, e = serv(); feito = []; r1 = n.chamar(e, "frete", "alterar", lambda k: feito.append(k) or {"ok": 1}); r2 = n.chamar(e, "frete", "alterar", lambda k: feito.append(k)); t("pedido repetido ao serviço de fora não é feito duas vezes", r1 == r2 and len(feito) == 1)
+t("ação que não está no cadastro é barrada e fica registrada", barra(lambda: n.chamar(e, "frete", "apagar", None), "não está no cadastro") and n.um("SELECT estado FROM chamada WHERE pedido='frete.apagar'")["estado"] == "barrada")
+t("ação liberada na empresa mas não na etapa é barrada", barra(lambda: n.chamar(e, "frete", "consultar", None), "não liberou"))
+n, e = serv(lib=False); t("ação nova começa bloqueada", barra(lambda: n.chamar(e, "frete", "alterar", None), "bloqueada"))
+def some(k): feito.append(k); raise TimeoutError()
+n, e = serv(); feito = []; barra(lambda: n.chamar(e, "frete", "alterar", some)); b = barra(lambda: n.chamar(e, "frete", "alterar", some), "confira"); t("o serviço não respondeu e não aceita repetição: não repete sozinho e chama você", b and len(feito) == 1 and n.um("SELECT estado FROM chamada")["estado"] == "incerta")
+n, e = serv(rep=True); feito = []; barra(lambda: n.chamar(e, "frete", "alterar", some)); n.chamar(e, "frete", "alterar", lambda k: feito.append(k) or {}); t("se o serviço aceita repetição, repete com a mesma identificação", len(feito) == 2 and feito[0] == feito[1])
+n, e = serv(efeito="sensivel"); feito = []; b = barra(lambda: n.chamar(e, "frete", "alterar", lambda k: feito.append(k) or {}), "autorização") and not feito; n.autorizar(n.um("SELECT id FROM chamada")["id"]); n.chamar(e, "frete", "alterar", lambda k: feito.append(k) or {}); t("ação sensível espera a sua autorização", b and len(feito) == 1)
+# ---------- esquema e conexão desligados
+n = novo(ENCOMENDA); n.lote(n.ins("esquema_instalado", nome="produto_servico", categoria="essencial", ligado=0)); n.aplicar_processo("anotar_encomenda", {"contato": "a"}); a0 = n.um("SELECT estado,espera_por FROM etapa"); q = n.um("SELECT * FROM esquema_instalado"); n.lote(n.muda("esquema_instalado", q, ligado=1)); n.relogio()
+t("esquema desligado: a etapa espera; ligou, continua", a0 == {"estado": "esperando", "espera_por": "esquema_desligado"} and n.um("SELECT estado FROM etapa")["estado"] == "pronta")
+t("antes de desligar, dá para saber o que para", [x["onde"] for x in n.q("SELECT onde FROM uso_peca WHERE peca='tabela' AND peca_nome='produto_servico'")] == ["anotar"])
+n = novo(); n.instalar_esquema("Contatos", "essencial"); n.instalar_esquema("Contratos", "livre", ["Contatos"]); t("um esquema essencial não pode depender de um livre", barra(lambda: n.instalar_esquema("X", "essencial", ["Contratos"]), "não pode depender") and barra(lambda: n.instalar_esquema("Y", "livre", ["Nada"]), "falta instalar"))
+pf = P1("w", [], [E1("e", {}, [D("s", "texto")], funcoes=[{"funcao": "ultimos"}], conexoes={"tabelas": [{"conexao": "itens", "acoes": ["ler"]}], "rag": [{"conexao": "busca", "acoes": ["buscar"], "opcional": True}]})]); n = novo(); a0 = n.publicar(copy.deepcopy(pf)); fi = n.id("f")
+n.lote(n.ins("funcao", id=fi, nome="ultimos", faz="x")); vf = n.id("v"); n.lote(n.ins("versao_funcao", id=vf, funcao_id=fi, numero=1, definicao=J({"precisa": [{"tipo": "tabelas", "conexao": "itens", "acao": "ler"}]}))); b0 = barra(lambda: n.publicar(copy.deepcopy(pf)), "não foi aprovada"); v0 = n.um("SELECT * FROM versao_funcao"); n.lote(n.muda("versao_funcao", v0, estado="aprovada", testada_em=n.agora(), aprovada_em=n.agora())); c0 = n.publicar(copy.deepcopy(pf)) == []; pf["etapas"][0]["conexoes"].pop("tabelas")
+t("função: avisa se falta instalar, recusa se não foi aprovada ou se a etapa não liberou o que ela usa", a0 and b0 and c0 and barra(lambda: n.publicar(pf), "não liberou"))
+def cone(op): return P1("w", [], [E1("e", {}, [D("s", "texto")], conexoes={"rag": [{"conexao": "busca", "acoes": ["buscar"], "opcional": op}]})])
+def liga(op): n = novo(cone(op)); n.lote(n.ins("conexao", nome="busca", tipo="rag", servico="x", ligada=0)); n.aplicar_processo("w"); return n
+n1, n2 = liga(True), liga(False); e2 = n2.um("SELECT estado FROM etapa")["estado"]; k = n2.um("SELECT * FROM conexao"); n2.lote(n2.muda("conexao", k, ligada=1)); n2.relogio()
+t("conexão opcional desligada não segura a etapa; a obrigatória segura e depois libera", (n1.um("SELECT estado FROM etapa")["estado"], e2, n2.um("SELECT estado FROM etapa")["estado"]) == ("pronta", "esperando", "pronta"))
+n = novo(P1("w", [], [E1("e", {}, [D("arq", "arquivo")])])); n.lote(n.ins("conexao", nome="disco", tipo="arquivos", servico="x")); n.aplicar_processo("w"); e = n.assumir(); n.entregar(e["id"], {"arq": "z1"}, arquivos=[{"conexao": "disco", "id": "z1", "nome": "arte.png", "marca": "aa"}]); k = n.um("SELECT id FROM entrega")["id"]
+t("arquivo trocado depois da aprovação é percebido", n.conferir_arquivos(k, lambda i: "aa") and barra(lambda: n.conferir_arquivos(k, lambda i: "bb"), "mudou depois"))
+f = copy.deepcopy(F_CLIENTE); f["ligacoes"] = f["ligacoes"][:1]; n = novo(POST, AVALIA, ALTERA, PUBLICA); f["nos"] = f["nos"][:2]; f["compartilhado"] = []; n.publicar(f); n.aplicar_fluxo("post_para_cliente", {"tema": "x", "cliente": CLI}); anda(n, {"resposta": lambda r, o: {"resposta": "mudanca_na_arte"}}, {}); t("resultado sem ligação não começa nada", n.um("SELECT count(*) k FROM processo_aplicado")["k"] == 2 and n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido")
+# ---------- pedidos que vieram dos processos reais
+n = novo(P1("w", [], [E1("a", {}, [D("s", "texto")], "pessoa"), E1("b", {"x": "{{a.s}}"}, [D("s", "texto")], depois_de_dias=3)])); n.aplicar_processo("w"); passa(n, 2); e = n.um("SELECT id FROM etapa WHERE apelido='a'"); n.entregar(e["id"], {"s": "1"}, "voce"); q = lambda: n.um("SELECT estado,espera_por FROM etapa WHERE apelido='b'"); a0 = q(); passa(n, 2); a1 = q(); passa(n, 1)
+t("uma etapa pode esperar 3 dias depois da anterior, contados do dia em que ela terminou", a0 == a1 == {"estado": "esperando", "espera_por": "data"} and q()["estado"] == "pronta")
+LI = P1("lista", [], [E1("m", {}, [D("itens", "lista")]), E1("pt", {"itens": "{{m.itens}}"}, [D("aprovar", "lista"), D("recusar", "lista"), D("decisoes", "json")], "pessoa", ponto=True, decide_por_item={"lista": "itens", "opcoes": ["aprovar", "recusar"], "exige_motivo": ["recusar"]})], entrega=[dict(D("aprovados", "lista"), de="pt", chave="aprovar")])
+n = novo(LI, P1("um", [R("i", "texto")], [E1("z", {"i": "{{recebe.i}}"}, [D("s", "texto")])]), FL("cada", [], "l", [NO("l", "lista"), NO("u", "um")], [LG("l", "u", para_cada="{{de.aprovar}}", passa={"i": "{{item}}"})])); n.aplicar_fluxo("cada"); fz = []
+anda(n, {"pt": lambda r, o: None}, {"m": lambda r, e: {"itens": ["A", "B", "C"]}}); o = n.um("SELECT id FROM ponto_ancoragem")["id"]; de_ = lambda *x: {"decisoes": [{"decisao": a, "motivo": b} for a, b in x]}
+b1 = barra(lambda: n.decidir(o, True, de_(("aprovar", None))), "faltam decisões"); b2 = barra(lambda: n.decidir(o, True, de_(("aprovar", None), ("recusar", None), ("aprovar", None))), "falta o motivo"); n.decidir(o, True, de_(("aprovar", None), ("recusar", "fora do tema"), ("aprovar", None))); anda(n, {}, {"z": lambda r, e: fz.append(r["i"]) or {"s": "ok"}})
+t("num ponto com lista, você decide item por item; só os aprovados seguem, e a recusa pede o motivo", b1 and b2 and fz == ["A", "C"] and coerente(n) == [])
+# caminhos diferentes são processos encadeados, e não etapas puladas
+prep=P1("preparar_post",[R("tema","texto")],[E1("texto",{"t":"{{recebe.tema}}"},[D("legenda","texto")],compartilha=["legenda"]),E1("ficha",{"l":"{{texto.legenda}}"},[D("ficha","texto_longo")]),E1("ok",{"ficha":"{{ficha.ficha}}"},[D("foto","opcao"),D("ficha","texto_longo")],"pessoa",ponto=True)],entrega=[dict(D("ficha","texto_longo"),de="ok")],resultados=["foto_gerada","foto_pronta"],resultado_de=["ok","foto"])
+ger=P1("gerar_foto",[R("ficha","texto_longo")],[E1("prompt",{"f":"{{recebe.ficha}}"},[D("prompt","texto_longo")]),E1("gerar",{"p":"{{prompt.prompt}}"},[D("imagens","arquivo")],"pessoa")])
+esc=P1("escolher_foto",[R("ficha","texto_longo")],[E1("escolher",{"f":"{{recebe.ficha}}"},[D("imagens","arquivo")],"pessoa")])
+mon=P1("montar_post",[R("imagens","arquivo"),R("legenda","texto")],[E1("montar",{"i":"{{recebe.imagens}}","l":"{{recebe.legenda}}"},[D("arquivos","arquivo")])])
+fl=FL("post",[R("tema","texto")],"p",[NO("p","preparar_post"),NO("g","gerar_foto"),NO("e","escolher_foto"),NO("m","montar_post")],[LG("p","g",res="foto_gerada",passa={"ficha":"{{de.ficha}}"}),LG("p","e",res="foto_pronta",passa={"ficha":"{{de.ficha}}"}),*[LG(x,"m",passa={"imagens":"{{de.imagens}}","legenda":"{{fluxo.legenda}}"}) for x in "ge"]],compartilhado=[{"chave":"legenda","tipo":"texto","grava":["p"],"le":["m"]}])
+def cam(r): n = novo(prep, ger, esc, mon, fl); n.aplicar_fluxo("post", {"tema": "x"}); anda(n, {"ok": lambda a, o: {"foto": r}}, {}); return [x["lugar"] for x in n.q("select lugar from processo_aplicado order by id")], n.um("select estado from fluxo_aplicado")["estado"]
+t("com ou sem foto gerada: caminhos diferentes por processos encadeados, sem pular etapa", cam("foto_gerada") == (["p", "g", "m"], "concluido") and cam("foto_pronta") == (["p", "e", "m"], "concluido"))
+# ---------- fluxo parado e dispensa
+n = novo(S("ini"), S("foto", q="pessoa"), S("texto"), S("site", "f", "x"), JUNTA); fid = n.aplicar_fluxo("junta"); anda(n, {"e": lambda r, e: None}, {}); p = n.um("SELECT id FROM processo_aplicado WHERE lugar='foto'"); n.dispensar(p["id"], "sem foto"); F = n.um("SELECT * FROM fluxo_aplicado")
+t("se um lado do encontro foi dispensado, o fluxo não trava calado: avisa", F["estado"] == "em_andamento" and F["parado_desde"] and n.um("SELECT count(*) k FROM evento_sistema WHERE tipo='fluxo_parado'")["k"] == 1)
+n.ajustar_fluxo(fid, "seguir_ligacao", "site@0", "vai sem foto"); anda(n, {}, {}); t("e você pode mandar seguir com o que chegou", n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido" and coerente(n) == [])
+# ---------- conferências ao salvar
+n = novo(POST, AVALIA, ALTERA, PUBLICA)
+def ruim(m, base=F_CLIENTE): x = copy.deepcopy(base); m(x); return lambda: n.publicar(x)
+casos = [(lambda x: x["ligacoes"][1].update(resultado="talvez"), "não tem o resultado"), (lambda x: x["ligacoes"][0].update(passa={}), "precisa de peca"), (lambda x: x["ligacoes"][0].update(passa={"peca": "{{recebe.tema}}"}), "não combina"), (lambda x: x["compartilhado"][0].update(le=["criar"]), "não pode ler"), (lambda x: x["compartilhado"][0].update(grava=["alterar"]), "não compartilha"), (lambda x: x["ligacoes"].pop(0), "nada começa"), (lambda x: x["ligacoes"][0].update(folga_dias=-1), "não pode esperar a entrega"), (lambda x: x["nos"][1].pop("avalia"), "ninguém avalia"), (lambda x: x["recebe"].pop(0), "não recebe tema"), (lambda x: x["nos"][2].update(versao_de="nada"), "não existe"), (lambda x: x["ligacoes"].append(dict(x["ligacoes"][0])), "repetida"), (lambda x: x["nos"][1].update(espera="todos"), "qual vale")]
+for m, x in casos:
+    try: ruim(m)(); print("  aceitou:", x)
+    except Erro as e: x in str(e) or print("  esperava", x, "veio", e)
+t(f"{len(casos)} fluxos montados errado são recusados, cada um com o seu motivo", all(barra(ruim(m), x) for m, x in casos))
+def olha(x): x["etapas"][0]["recebe"]["legenda"] = "{{fluxo.legenda}}"
+t("o processo não enxerga o fluxo", barra(ruim(olha, PUBLICA), "não enxerga"))
+n = novo(S("a"), S("b")); t("volta sem decisão de pessoa só avisa", n.publicar(FL("v", [], "a", [NO("a"), NO("b")], [LG("a", "b"), LG("b", "a")])) != [])
+nivel = novo(S("a"), FL("longo", [], "n0", [NO(f"n{i}", "a") for i in range(60)], [LG(f"n{i}", f"n{i+1}") for i in range(59)])); nivel.aplicar_fluxo("longo"); anda(nivel, {}, {}); t("uma corrente de 60 processos vai até o fim: não há limite", nivel.um("SELECT count(*) k FROM processo_aplicado WHERE estado='concluido'")["k"] == 60)
+# ---------- rotina
+n = novo(*TODOS); f = n.um("SELECT id FROM fluxo WHERE nome='post_da_empresa'"); n.lote(n.ins("rotina", fluxo_id=f["id"], recebe=J({"tema": "s"}), recorrencia=J({"tipo": "semanal"}), inicio="2027-01-01")); [n.relogio() for _ in range(3)]; passa(n, 14); t("rotina semanal: uma vez por semana, mesmo com o relógio rodando várias vezes", n.um("SELECT count(*) k FROM fluxo_aplicado")["k"] == 3)
+# ---------- palavras de negócio no motor
+src = open(os.path.join(AQUI, "nucleo.py"), encoding="utf-8").read() + open(os.path.join(AQUI, "modelo_motor.py"), encoding="utf-8").read().split("TABELAS = [")[1]
+t("nenhuma palavra de negócio no motor", not re.findall(r"\b(?:clientes?|contatos?|contratos?|propostas?|parcelas?|leads?|projetos?|posts?|padaria|figma|drive|instagram|encomendas?|legendas?|vendas?|telegram)\b", src, re.I))
+# ---------- caos: o servidor cai em qualquer lote, antes ou depois de gravar
+def limpo(n): # o resultado do trabalho, sem ids nem horas
+    return (sorted((p["lugar"], p["ramo"], p["estado"], p["resultado"], p["recebe"]) for p in n.q("SELECT * FROM processo_aplicado")), sorted((e["ramo"], e["peca"], e["versao"], e["situacao"], e["itens"]) for e in n.q("SELECT * FROM entrega")), n.um("SELECT estado FROM fluxo_aplicado")["estado"], sorted((e["apelido"], e["quem"], e["estado"], e["entregue"] or "") for e in n.q("SELECT * FROM etapa")))
+def corre(semente, queda):
+    rnd = random.Random(semente); ordem = "".join(rnd.sample("ABCDEFG", rnd.randint(1, 6))); nega = "".join(x for x in ordem if rnd.random() < .4)
+    n, av, A, aber, pub, rel = mes(None, ordem, nega); aber |= set(ordem); vezes = {}
+    def av2(r, o): x = r["q"]; return {"r": "nao" if x[-1] in nega and x.startswith("arte") else "sim", "c": "mudar " + x[-1]} # depende só do que recebeu
+    caiu = [0]; rq = random.Random(semente * 7 + 1)
+    def q(quando):
+        if rq.random() < queda: caiu[0] += 1; return True
+        return False
+    n.queda = q if queda else None
+    def firme(f):
+        while True:
+            try: return f()
+            except (Queda, Conflito): n.queda, z = None, n.queda; n.relogio() if n.um("SELECT 1 FROM fluxo_aplicado") else None; n.queda = z
+    while not n.um("SELECT 1 FROM fluxo_aplicado"):
+        try: n.aplicar_fluxo("mes")
+        except Queda: pass
+    for _ in range(60):
+        firme(lambda: anda(n, {"av": av2}, A))
+        r = n.um("SELECT * FROM etapa WHERE estado='em_andamento'")
+        if r: n.hoje += dt.timedelta(days=1); firme(n.relogio); continue
+        if n.um("SELECT estado FROM fluxo_aplicado")["estado"] == "concluido": break
+        firme(n.relogio)
+    return n, caiu[0]
+# ---------- fluxos sorteados: qualquer desenho termina ou avisa que parou
+def sorteia(i):
+    r = random.Random(i); m = r.randint(3, 9); ps = []; nos = []; ligs = []
+    for k in range(m):
+        multi = r.random() < .4; pes = r.random() < .3
+        ps.append(P1(f"p{k}", [R(f"x{j}", "json", False) for j in range(m)], [E1("e", {f"x{j}": "{{recebe.x%d}}" % j for j in range(m)}, [D("s", "opcao"), D("arq", "arquivo")], "pessoa" if pes else "agente", duracao_dias=r.randint(0, 3))], resultados=["r1", "r2"] if multi else ["r1"], **({"resultado_de": ["e", "s"]} if multi else {})))
+        nos.append(NO(f"p{k}", **({"espera": "todos"} if k > 1 and r.random() < .35 else {})))
+    for k in range(1, m):
+        for a in set(r.choices(range(k), k=r.randint(1, 3))):
+            res = r.choice(ps[a]["resultados"]); tp = r.choices(["termino_inicio", "inicio_inicio"], [5, 1])[0]
+            ligs.append(LG(f"p{a}", f"p{k}", tp, r.choice([0, 0, 1, 3]), res, passa={} if tp[0] == "i" else {f"x{a}": "{{de.s}}"}))
+        if r.random() < .15: ligs.append(LG(f"p{r.randrange(k)}", f"p{k}", r.choice(["termino_termino", "inicio_termino"]), r.randint(0, 2)))
+    vis = {}; ligs = [vis.setdefault((l["de"], l["resultado"], l["para"]), l) for l in ligs if (l["de"], l["resultado"], l["para"]) not in vis]
+    return ps, FL("s", [], "p0", nos, ligs)
+def roda(i, queda):
+    ps, f = sorteia(i); n = novo(*ps); 
+    try: n.publicar(f)
+    except Erro: return None, 0
+    esc = lambda r, e: {"s": random.Random(f"{i}{n.um('SELECT lugar FROM processo_aplicado WHERE id=?', e['processo_id'])['lugar']}{r}").choice(["r1", "r2"]), "arq": "z"}
+    rq = random.Random(i + 5); c = [0]
+    def q(w): x = rq.random() < queda; c[0] += x; return x
+    while not n.um("SELECT 1 FROM fluxo_aplicado"):
+        n.queda = q if queda else None
+        try: n.aplicar_fluxo("s")
+        except Queda: pass
+    for _ in range(80):
+        try: anda(n, {"e": esc}, {"e": esc}); n.hoje += dt.timedelta(days=1); n.relogio()
+        except (Queda, Conflito): pass
+        F = n.um("SELECT * FROM fluxo_aplicado")
+        if F["estado"] == "concluido" or F["parado_desde"]: break
+    return n, c[0]
+tam = 4 * (int(sys.argv[1]) if len(sys.argv) > 1 else 150); us = pa = cq = cor = 0; mal = []
+for i in range(tam):
+    a, _ = roda(i, 0)
+    if a is None: continue
+    b, c = roda(i, .05); us += 1; cq += c; F = b.um("SELECT * FROM fluxo_aplicado"); pa += bool(F["parado_desde"])
+    li = lambda n: (sorted((p["lugar"], p["estado"], p["resultado"] or "") for p in n.q("SELECT * FROM processo_aplicado")), bool(n.um("SELECT parado_desde p FROM fluxo_aplicado")["p"]))
+    # quando um lado de um encontro roda mais de uma vez ao mesmo tempo, vale quem termina primeiro: aí só a coerência se compara
+    _, fl = sorteia(i); enc = {x["id"] for x in fl["nos"] if x.get("espera")}; rep = {r["lugar"] for r in a.q("SELECT lugar FROM processo_aplicado GROUP BY lugar HAVING count(*)>1")}; corrida = any(l["para"] in enc and l["de"] in rep for l in fl["ligacoes"]); cor += corrida
+    if not (F["estado"] == "concluido" or F["parado_desde"]) or coerente(b) or (not corrida and li(a) != li(b)): mal.append(i)
+t(f"{us} fluxos de desenho sorteado, com {cq} quedas: todos terminam ou avisam que pararam ({pa}), sem diferença com o caminho sem quedas", not mal and us > tam / 2)
+if mal: print("mal", mal[:8], [coerente(roda(mal[0], .05)[0])], li(roda(mal[0],0)[0]), li(roda(mal[0],.05)[0]))
+n = novo(P1("w", [], [E1("e", {}, [D("s", "texto")], "pessoa")])); n.aplicar_processo("w"); velho = n.um("SELECT * FROM etapa"); n.lote(n.muda("etapa", velho, prioridade=1))
+try: n.lote(n.muda("etapa", velho, prioridade=9)); deu = False
+except Conflito: deu = True
+t("duas gravações ao mesmo tempo: a segunda não passa por cima da primeira", deu and n.um("SELECT prioridade p FROM etapa")["p"] == 1)
+# duas listas do mesmo processo, que se encontram no mesmo lugar: o texto de um item nunca vai para o outro. E a lista pode ser refeita
+LX = [P1("plano", [], [E1("l", {}, [D("a", "lista"), D("b", "lista")])]), P1("fa", [R("x", "texto")], [E1("w", {"x": "{{recebe.x}}"}, [D("txt", "texto")], compartilha=["txt"])]), P1("fb", [R("x", "texto")], [E1("w", {"x": "{{recebe.x}}"}, [D("txt", "texto")], compartilha=["txt"])]),
+      P1("une", [R("x", "texto"), R("txt", "texto")], [E1("u", {"x": "{{recebe.x}}", "txt": "{{recebe.txt}}"}, [D("arq", "arquivo")])]), P1("de_novo", [R("k", "texto", False)], [E1("pt", {}, [D("r", "opcao")], "pessoa", ponto=True)], resultados=["refaz", "chega"], resultado_de=["pt", "r"])]
+LX[1]["entrega"] = LX[2]["entrega"] = [dict(D("txt", "texto"), de="w")]
+FX2 = FL("listas", [], "plano", [NO(x) for x in ("plano", "fa", "fb", "une", "de_novo")], [LG("plano", "fa", para_cada="{{de.a}}", passa={"x": "{{item}}"}), LG("plano", "fb", para_cada="{{de.b}}", passa={"x": "{{item}}"}), LG("fa", "une", passa={"x": "{{de.txt}}", "txt": "{{fluxo.txt}}"}), LG("fb", "une", passa={"x": "{{de.txt}}", "txt": "{{fluxo.txt}}"}), LG("plano", "de_novo"), LG("de_novo", "plano", res="refaz")])
+FX2["compartilhado"] = [{"chave": "txt", "tipo": "texto", "grava": ["fa", "fb"], "le": ["une"]}]
+n = novo(*LX, FX2); fid = n.aplicar_fluxo("listas"); vz = [0]
+def repete(r, o): vz[0] += 1; return {"r": "refaz" if vz[0] == 1 else "chega"}
+anda(n, {"pt": repete}, {"l": lambda r, e: {"a": ["a1", "a2"], "b": ["b1", "b2", "b3"]}, "w": lambda r, e: {"txt": r["x"]}})
+rs = [L(x["recebe"]) for x in n.q("SELECT recebe FROM processo_aplicado WHERE lugar='une'")]; vs = n.q("SELECT ramo, max(versao) v FROM entrega WHERE peca='une' GROUP BY ramo")
+t("duas listas no mesmo fluxo, e a mesma lista feita duas vezes, não misturam textos nem versões", len(rs) == 10 and all(x["x"] == x["txt"] for x in rs) and len(vs) == 10 and all(x["v"] == 1 for x in vs))
+rod = int(sys.argv[1]) if len(sys.argv) > 1 else 150; iguais = quedas = 0; ruins = []
+for i in range(rod):
+    a, _ = corre(i, 0); b, c = corre(i, .06); quedas += c; bom = limpo(a) == limpo(b) and not coerente(b); iguais += bom
+    if not bom: ruins.append(i)
+t(f"{rod} meses sorteados com {quedas} quedas do servidor: o resultado é igual ao de quando nada cai, sem duplicar nem perder", not ruins and quedas > rod)
+if ruins: print("ruins", ruins[:10], coerente(corre(ruins[0], .06)[0]))
+print(f"{ok} de {tot}")
+json.dump({"ok": ok, "total": tot, "falhas": falhas, "caos": {"rodadas": rod, "quedas": quedas}}, open(os.path.join(AQUI, "resultado_prova.json"), "w"), ensure_ascii=False, indent=1)

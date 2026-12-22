@@ -1,0 +1,17 @@
+{
+  "name": "mhbos-contratos",
+  "private": true,
+  "type": "module",
+  "description": "Fase 2: os contratos (esquemas Zod) de tudo o que entra e sai do sistema. No monorepo, vira packages/contracts.",
+  "scripts": {
+    "tipos": "tsc --noEmit",
+    "validar": "node validar_prototipo.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

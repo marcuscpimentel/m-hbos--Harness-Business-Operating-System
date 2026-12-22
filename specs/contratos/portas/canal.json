@@ -1,144 +1,27 @@
 {
- "servidor": {
-  "name": "mhbos-canal",
-  "capabilities": {
-   "experimental": {
-    "claude/channel": {}
-   }
-  },
-  "instructions": "Os avisos do mHBOS chegam como <channel source=\"mhbos-canal\" tipo=\"...\" tabela=\"...\" id=\"...\">. São só gatilhos, de mão única: não responda pelo canal. Busque o conteúdo pelas ferramentas do MCP do mHBOS, com o id do aviso.",
-  "version": "1.73"
- },
- "consulta": {
-  "operacao": "listar_eventos",
-  "rota": "GET /api/eventos?desde=<ordem>",
-  "intervalo_segundos": 30,
-  "horario": "9h às 17h (D-023)",
-  "autenticacao": "token do canal (§12)",
-  "cursor": "a ordem do último aviso visto, guardada num arquivo local; só avança depois de avisar a sessão"
- },
- "sem": [
-  "ferramentas (é de mão única)",
-  "repasse de pedidos de permissão (claude/channel/permission)",
-  "--dangerously-skip-permissions (proibido, §8.3)"
- ],
- "avisos": {
-  "tarefa_pronta": {
-   "vai_ao_agente": "depende dos dados",
-   "texto": "Uma tarefa da fila da IA ficou pronta. Chame assumir_tarefa com o id e siga obter_contexto_da_tarefa."
-  },
-  "ponto_aguardando_validacao": {
-   "vai_ao_agente": true,
-   "texto": "Um ponto de ancoragem espera o usuário. Prepare-o com obter_ponto e preparar_ponto (D-053); não aprove."
-  },
-  "ponto_aprovado": {
-   "vai_ao_agente": true,
-   "texto": "Um ponto foi aprovado. Veja em listar_tarefas_prontas_para_ia se a próxima tarefa do processo é sua."
-  },
-  "tarefa_falhou": {
-   "vai_ao_agente": "depende dos dados",
-   "texto": "Uma tarefa sua falhou e voltou para a fila da IA. Veja o motivo em obter_contexto_da_tarefa e tente de novo."
-  },
-  "proposta_aceita": {
-   "vai_ao_agente": false,
-   "texto": "Uma proposta foi aceita."
-  },
-  "pagamento_confirmado": {
-   "vai_ao_agente": false,
-   "texto": "Uma parcela foi marcada como paga."
-  },
-  "entregavel_ganhou_data": {
-   "vai_ao_agente": false,
-   "texto": "Um entregável ganhou data."
-  },
-  "contrato_perto_do_fim": {
-   "vai_ao_agente": false,
-   "texto": "Um contrato está perto do fim."
-  },
-  "medicao_pronta_para_fechar": {
-   "vai_ao_agente": false,
-   "texto": "Uma medição pode ser fechada."
-  },
-  "testes_esgotados": {
-   "vai_ao_agente": false,
-   "texto": "Um teste de ponto falhou em todas as tentativas."
-  },
-  "processo_iniciado": {
-   "vai_ao_agente": false,
-   "texto": "Um processo começou."
-  },
-  "processo_concluido": {
-   "vai_ao_agente": false,
-   "texto": "Um processo terminou."
-  },
-  "registro_criado": {
-   "vai_ao_agente": false,
-   "texto": "Um registro foi criado."
-  },
-  "registro_alterado": {
-   "vai_ao_agente": false,
-   "texto": "Um registro foi alterado."
-  }
- },
- "exemplos_do_prototipo": [
-  {
-   "method": "notifications/claude/channel",
-   "params": {
-    "content": "Uma tarefa da fila da IA ficou pronta. Chame assumir_tarefa com o id e siga obter_contexto_da_tarefa.",
-    "meta": {
-     "tipo": "tarefa_pronta",
-     "tabela": "tarefa",
-     "id": "pa_agenda_y_fev_t1",
-     "ordem": "3",
-     "modo": "ia",
-     "processo_id": "pa_agenda_y_fev"
+ "canal": {
+  "servidor": {
+   "name": "mhbos-canal",
+   "capabilities": {
+    "experimental": {
+     "claude/channel": {}
     }
-   }
+   },
+   "instructions": "Os avisos do mHBOS chegam como <channel source=\"mhbos-canal\" tipo=\"...\" tabela=\"...\" id=\"...\">. São só gatilhos, de mão única: não responda pelo canal. Busque o conteúdo pelas ferramentas do MCP do mHBOS, com o id do aviso."
   },
-  {
-   "method": "notifications/claude/channel",
-   "params": {
-    "content": "Um ponto foi aprovado. Veja em listar_tarefas_prontas_para_ia se a próxima tarefa do processo é sua.",
-    "meta": {
-     "tipo": "ponto_aprovado",
-     "tabela": "ponto_ancoragem",
-     "id": "pa_x_iv_pA",
-     "ordem": "4",
-     "processo_id": "pa_x_iv",
-     "liberado_por": "pessoa"
-    }
-   }
+  "consulta": {
+   "operacao": "listar_eventos",
+   "rota": "GET /api/eventos?desde=<ordem>",
+   "intervalo_segundos": 30,
+   "horario": "9h às 17h (D-023)",
+   "autenticacao": "token do canal (§12)",
+   "cursor": "a ordem do último aviso visto, guardada num arquivo local; só avança depois de avisar a sessão"
   },
-  {
-   "method": "notifications/claude/channel",
-   "params": {
-    "content": "Uma tarefa da fila da IA ficou pronta. Chame assumir_tarefa com o id e siga obter_contexto_da_tarefa.",
-    "meta": {
-     "tipo": "tarefa_pronta",
-     "tabela": "tarefa",
-     "id": "pa_post_agencia_0121_t2",
-     "ordem": "5",
-     "modo": "ia",
-     "processo_id": "pa_post_agencia_0121"
-    }
-   }
-  }
- ],
- "acordar_o_agente": {
-  "botao": {
-   "grupo": "agente",
-   "chave": "ferramenta_preferida",
-   "lista": "ferramentas_ia",
-   "padrao": "claude_code"
-  },
-  "mapa": {
-   "grupo": "agente",
-   "chave": "conector_por_ferramenta"
-  },
-  "conectores": {
-   "canal": "o canal (mhbos-canal), um servidor MCP de mão única que o Claude Code inicia; avisa a sessão aberta",
-   "iniciador": "o iniciador (mhbos-iniciador), um programa no mesmo computador e no mesmo horário; abre o Codex pelo Codex App Server (codex app-server) e começa uma conversa com o pedido do aviso; o Codex usa o mesmo servidor MCP do mHBOS"
-  }
+  "sem": [
+   "ferramentas (é de mão única)",
+   "repasse de pedidos de permissão (claude/channel/permission)",
+   "--dangerously-skip-permissions (proibido, §8.3)"
+  ]
  },
  "iniciador": {
   "programa": "mhbos-iniciador",
@@ -157,5 +40,78 @@
   },
   "antes_de_construir": "conferir nas regras da OpenAI o uso do Codex com a assinatura por outro programa (Q-090)"
  },
- "exemplo_de_pedido_ao_codex": "Aviso do mHBOS (tipo=tarefa_pronta, tabela=tarefa, id=pa_agenda_y_fev_t1, ordem=3, modo=ia, processo_id=pa_agenda_y_fev). Uma tarefa da fila da IA ficou pronta. Chame assumir_tarefa com o id e siga obter_contexto_da_tarefa."
+ "avisos": {
+  "etapa_pronta": {
+   "vai_ao_agente": "depende dos dados",
+   "texto": "Uma etapa da sua fila ficou pronta. Chame assumir_etapa com o id e siga obter_contexto_da_etapa."
+  },
+  "ponto_aguardando_validacao": {
+   "vai_ao_agente": true,
+   "texto": "Um ponto de ancoragem espera o usuário. Prepare-o com obter_ponto e preparar_ponto; não aprove."
+  },
+  "ponto_aprovado": {
+   "vai_ao_agente": true,
+   "texto": "Um ponto foi aprovado. Veja em listar_etapas_prontas se a próxima etapa é sua."
+  },
+  "etapa_falhou": {
+   "vai_ao_agente": "depende dos dados",
+   "texto": "Uma etapa sua falhou e voltou para a fila. Veja o motivo em obter_contexto_da_etapa e tente de novo."
+  },
+  "testes_esgotados": {
+   "vai_ao_agente": false,
+   "texto": "Um teste de ponto falhou em todas as tentativas."
+  },
+  "processo_iniciado": {
+   "vai_ao_agente": false,
+   "texto": "Um processo começou."
+  },
+  "processo_concluido": {
+   "vai_ao_agente": false,
+   "texto": "Um processo terminou."
+  },
+  "fluxo_iniciado": {
+   "vai_ao_agente": false,
+   "texto": "Um fluxo começou."
+  },
+  "fluxo_concluido": {
+   "vai_ao_agente": false,
+   "texto": "Um fluxo terminou."
+  },
+  "fluxo_parado": {
+   "vai_ao_agente": false,
+   "texto": "Um fluxo parou e precisa do usuário."
+  },
+  "conexao_com_problema": {
+   "vai_ao_agente": false,
+   "texto": "Uma conexão está com problema."
+  },
+  "chamada_espera_voce": {
+   "vai_ao_agente": false,
+   "texto": "Uma ação espera a autorização do usuário."
+  },
+  "registro_criado": {
+   "vai_ao_agente": false,
+   "texto": "Um registro foi criado."
+  },
+  "registro_alterado": {
+   "vai_ao_agente": false,
+   "texto": "Um registro foi alterado."
+  }
+ },
+ "acordar_o_agente": {
+  "botao": {
+   "grupo": "agente",
+   "chave": "ferramenta_preferida",
+   "lista": "ferramentas_ia",
+   "padrao": "claude_code"
+  },
+  "mapa": {
+   "grupo": "agente",
+   "chave": "conector_por_ferramenta"
+  },
+  "conectores": {
+   "canal": "o canal (mhbos-canal), um servidor MCP de mão única que o Claude Code inicia; avisa a sessão aberta",
+   "iniciador": "o iniciador (mhbos-iniciador), um programa no mesmo computador e no mesmo horário; abre o Codex pelo Codex App Server (codex app-server) e começa uma conversa com o pedido do aviso; o Codex usa o mesmo servidor MCP do mHBOS"
+  }
+ }
 }

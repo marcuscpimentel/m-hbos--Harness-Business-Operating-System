@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0 — 22/12/2026, aprovada pelo usuário
+
+Refatoração do que a 1.73 tinha feito: as fases 1 (banco) e 2 (contratos). Nenhuma fase nova começou. O planejamento das outras continua no `METODO_IMPLEMENTACAO.md`.
+
+- **Motor geral.** Nenhuma tabela, coluna ou operação fala de um negócio. 45 tabelas (`MOTOR.md`, `BANCO.md`).
+- **Fluxos.** A ligação saiu do processo. O resultado escolhe o caminho, sem limite de níveis (D-067 a D-069).
+- **Esquemas.** 11 essenciais com botão, 18 livres prontos, e a empresa cria os dela, sem mudar o sistema (`ESSENCIAIS.md`, `LIVRES.md`, `INSTALACAO.md`).
+- **Funções, consultas prontas e conexões** liberadas etapa por etapa, com porteiro (`FUNCOES.md`, `CONEXOES.md`).
+- **Pacotes** que instalam e atualizam sem perder o que a empresa mudou.
+- **Modelos gerais** de processo e de etapa, para copiar (`MODELOS.md`).
+- **Contratos refeitos:** 87 operações do motor e 10 ações dos essenciais, no lugar de 185. O contrato de uma tabela da empresa é montado na hora (CT-46 a CT-48).
+- **Decisões D-059 a D-134.** As 58 antigas foram revistas uma a uma.
+- **Comparação com a 1.73:** os mesmos dados, as mesmas perguntas, as mesmas respostas (`conferencia/`). Ela achou e corrigiu: o pacote do mês sem o que veio de outro mês e sem o que falta; o fechamento sem a entrega e a cobrança que nasceram dele; negociação e recebimento sem nome quando a pessoa só tem Instagram; a entrega única de contrato, que não entrava sem dizer se era do pacote; e consultas que mostravam registros excluídos.
+- **Documentos que saíram da raiz** e estão em `historico/v1.73/`: arquitetura do harness, modelos conceitual, lógico e físico, formato de processos e tarefas, módulos, compatibilização, protótipo e páginas.
+
 ## 1.73 — 21/12/2026 — Acoplamento fraco: nada sob medida no núcleo
 
 Decisões do usuário sobre a análise de acoplamento da 1.72: tudo são processos na mesma estrutura, agrupados por categorias, e "as categorias também precisam ser mutáveis [...] cada empresa tem os seus setores que carregam seus conjuntos de processos"; o agente numa coluna só e os avisos "tipo a ideia de aws sns"; rotinas e botões ligados ao agente escolhido; o Drive fica, mas aberto a mudar no futuro.

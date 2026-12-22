@@ -1,5 +1,8 @@
 # Referência de UX
 
+> **Na versão 2.0:** serve à fase 4, que não começou. A parte 1 continua valendo. Na parte 2, o funil é do essencial Negociações, e a agenda, do essencial Compromissos. As telas a desenhar estão na `ESPECIFICACAO_TECNICA.md` §13.
+
+
 Este documento tem duas partes:
 
 | Parte | O que define | Status |

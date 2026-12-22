@@ -1,0 +1,220 @@
+{
+ "testes": [
+  {
+   "grupo": 1,
+   "id": "1.1",
+   "nome": "O pacote refaz tudo numa cópia limpa (npm ci + rodar_tudo.sh)",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 1,
+   "id": "1.2",
+   "nome": "Tudo o que é gerado sai idêntico ao que está no pacote",
+   "ok": true,
+   "detalhe": "27 de 27 arquivos iguais",
+   "achados": []
+  },
+  {
+   "grupo": 2,
+   "id": "2.1",
+   "nome": "Conceitual ↔ lógico: cada coisa, campo e ligação do conceitual está no lógico",
+   "ok": true,
+   "detalhe": "71 tabelas, 939 colunas · 24 campos renomeados ou divididos · 0 colunas novas · 0 avisos",
+   "achados": []
+  },
+  {
+   "grupo": 2,
+   "id": "2.2",
+   "nome": "Toda coisa do conceitual tem tabela no lógico",
+   "ok": true,
+   "detalhe": "65 coisas, 71 tabelas",
+   "achados": []
+  },
+  {
+   "grupo": 2,
+   "id": "2.3",
+   "nome": "Lógico ↔ D1: o banco criado pelas migrações é igual ao modelo lógico",
+   "ok": true,
+   "detalhe": "939 colunas, 255 chaves estrangeiras, 159 índices, 49 únicos, 45 únicos parciais, 199 regras CHECK, 71 tabelas",
+   "achados": []
+  },
+  {
+   "grupo": 2,
+   "id": "2.4",
+   "nome": "Lógico ↔ contratos: os esquemas das entidades saem do modelo lógico, estão em dia e compilam",
+   "ok": true,
+   "detalhe": "tipos.ts e entidades.ts: 71 tabelas, 939 colunas, 7 listas com nome, 46 formatos JSON usados",
+   "achados": []
+  },
+  {
+   "grupo": 2,
+   "id": "2.5",
+   "nome": "Lógico ↔ Postgres: o esquema carrega num Postgres de verdade",
+   "ok": true,
+   "detalhe": "71 tabelas, 255 chaves estrangeiras",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.1",
+   "nome": "Perguntas e regras no banco de teste (SQLite)",
+   "ok": true,
+   "detalhe": "49 de 49",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.2",
+   "nome": "As mesmas perguntas e regras no D1, com as mesmas respostas",
+   "ok": true,
+   "detalhe": "49 de 49",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.3",
+   "nome": "Mudança que recria tabela, com dados: falha sem o ajuste, passa com ele, e a proteção continua",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.4",
+   "nome": "Com três anos de histórico, cada consulta-chave fica no teto de linhas (F-11)",
+   "ok": true,
+   "detalhe": "28 de 28",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.5",
+   "nome": "Nenhuma consulta lê mais com o histórico para dar a mesma resposta",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.6",
+   "nome": "Um dia de uso fica abaixo de 10% do plano gratuito (leitura e escrita)",
+   "ok": true,
+   "detalhe": "lidas 2.4%, escritas 2.46%",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.7",
+   "nome": "As regras continuam valendo com três anos de dados",
+   "ok": true,
+   "detalhe": "21 de 21",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.8",
+   "nome": "O protótipo passa nos contratos, com as ligações dos processos; os exemplos errados são barrados e os certos, aceitos",
+   "ok": true,
+   "detalhe": "1414 registros, 1123 valores JSON, 25 versões de tarefa, 10 de processo, 38 processos aplicados, 80 errados, 39 certos, 118 esquemas em JSON Schema",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.9",
+   "nome": "O catálogo de operações: cada operação que o protótipo usa tem contrato, as erradas são barradas pelo motivo certo e os erros do banco viram mensagens claras",
+   "ok": true,
+   "detalhe": "185 operações (67 com nome, 118 de cadastro), 248 regras do banco com frase, 5 erros do banco traduzidos, 36 chamadas erradas, 14 certas",
+   "achados": []
+  },
+  {
+   "grupo": 3,
+   "id": "3.10",
+   "nome": "As portas (API, MCP e canal) saem do catálogo, são documentos válidos e aceitam o que o protótipo manda",
+   "ok": true,
+   "detalhe": "173 rotas, 39 ferramentas, 5 de 11 avisos ao agente; OpenAPI 3.1 válido; 5 operações do protótipo conferidas",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.1",
+   "nome": "Toda decisão (D, L, F) e pergunta (Q) citada existe",
+   "ok": true,
+   "detalhe": "58 decisões, 91 perguntas",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.2",
+   "nome": "O status de cada decisão é o mesmo no índice, na seção e nas perguntas respondidas",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.3",
+   "nome": "Todo arquivo citado nos documentos existe no pacote",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.4",
+   "nome": "A versão do 00_LEIA_PRIMEIRO é a última do CHANGELOG",
+   "ok": true,
+   "detalhe": "1.73 × 1.73",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.5",
+   "nome": "Os documentos do estado atual não têm números nem situações velhas",
+   "ok": true,
+   "detalhe": "hoje: 71 tabelas, 65 coisas, 28 perguntas, 21 regras, 2,4% de leitura por dia",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.6",
+   "nome": "Nenhum nome antigo sobrou onde não é nota histórica (inclui InovaClínicas, o nome até a 1.63)",
+   "ok": true,
+   "detalhe": "",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.7",
+   "nome": "Os estados da especificação (§6) são os mesmos das listas do banco",
+   "ok": true,
+   "detalhe": "tarefa, ponto, processo, sugestão",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.8",
+   "nome": "As consultas-chave apontam para perguntas e índices que existem, e toda pergunta tem teto e uso por dia",
+   "ok": true,
+   "detalhe": "16 consultas-chave, 28 perguntas",
+   "achados": []
+  },
+  {
+   "grupo": 4,
+   "id": "4.9",
+   "nome": "O núcleo do sistema não depende de nenhum tipo de negócio: agência, clínicas e social media aparecem só como exemplo ou como módulo opcional",
+   "ok": true,
+   "detalhe": "26 tabelas das partes específicas (4 do social media), nenhuma apontada pelo núcleo",
+   "achados": []
+  },
+  {
+   "grupo": 5,
+   "id": "5.1",
+   "nome": "As páginas abrem sem erro, no computador e no celular",
+   "ok": null,
+   "detalhe": "Playwright não instalado aqui",
+   "achados": []
+  }
+ ]
+}

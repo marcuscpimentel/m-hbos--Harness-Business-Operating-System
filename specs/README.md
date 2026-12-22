@@ -1,23 +1,21 @@
-# mHBOS — Harness Business Operating System
+# mHBOS
 
-Sistema para empresas (comercial, marketing, administrativo e operação) com um **harness** que organiza os processos, as tarefas e o trabalho dos agentes de IA. Você decide nos pontos de ancoragem; os agentes executam.
+Um molde de sistema para empresas de qualquer tipo. A empresa instala, cria os seus processos, liga uns aos outros e escolhe que dados guarda. Em cada etapa trabalha uma pessoa, um agente de IA ou uma função. As decisões são sempre de uma pessoa.
 
-Serve para qualquer tipo de empresa. Os exemplos usam uma agência fictícia, a **Agência Exemplo**.
-
-> **Situação:** em especificação. Este repositório guarda o pacote de especificações (a memória oficial do projeto), os modelos de dados, os contratos, o protótipo de validação e a bateria de testes. O código do sistema vem nas próximas fases.
+> **Situação:** em especificação, versão 2.0. O banco e os contratos estão desenhados e provados. O código do sistema vem nas próximas fases.
 
 ## Por onde começar
 
 1. [`00_LEIA_PRIMEIRO.md`](00_LEIA_PRIMEIRO.md): o que é o pacote, a ordem de leitura e as regras de trabalho.
-2. [`ONDE_PARAMOS.md`](ONDE_PARAMOS.md): onde o trabalho parou e qual é o próximo passo.
-3. [`CHANGELOG.md`](CHANGELOG.md): o histórico de versões.
+2. [`REVISAO_2.0.md`](REVISAO_2.0.md): a versão 2 em uma página.
+3. [`ONDE_PARAMOS.md`](ONDE_PARAMOS.md): onde o trabalho está e o próximo passo.
 
 ## Conferir o pacote
 
-Pré-requisitos: Python 3.11+ e Node 22.18+.
+Precisa de Python 3.11, com `jsonschema`, e de Node 22.18.
 
 ```bash
-(cd modelo_fisico/projeto && npm ci) && (cd contratos && npm ci)
-python3 testes/bateria.py            # completo (refaz tudo do zero, uns 10 minutos)
-python3 testes/bateria.py --rapido   # sem refazer do zero
+(cd contratos && npm ci) && (cd motor/d1 && npm ci)
+python3 testes/bateria.py            # tudo, uns 6 minutos
+python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1
 ```

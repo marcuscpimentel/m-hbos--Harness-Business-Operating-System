@@ -5,7 +5,7 @@ Escreve:
   src/tipos.ts      os tipos lógicos (MODELO_LOGICO.md §2) e as listas fechadas com nome, como esquemas Zod;
   src/entidades.ts  um esquema Zod por tabela: o registro como o núcleo o lê (booleano já como true/false,
                     JSON já como objeto, cada coluna JSON validada pelo seu formato em src/json.ts).
-Não editar os dois à mão: mude o modelo lógico e gere de novo (CONTRATOS.md, CT-01).
+Não editar os dois à mão: mude o modelo do motor e gere de novo (CONTRATOS.md, CT-01).
 
 O pacote de contratos não depende do Drizzle nem de nenhum banco (D-036): por isso os esquemas saem do
 modelo lógico, e não do esquema Drizzle.
@@ -18,12 +18,12 @@ import re
 import sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(AQUI, "..", "modelo_logico"))
-import gerar_modelo_logico as G  # noqa: E402
-from modelo_logico import ENUMS, JSONS, TIPOS  # noqa: E402
+sys.path.insert(0, os.path.join(AQUI, "..", "motor"))
+import gerar_motor as G  # noqa: E402
+from modelo_motor import ENUMS, JSONS, TIPOS  # noqa: E402
 
-CAB = ["// Gerado por specs/contratos/gerar_entidades.py a partir do modelo lógico (modelo_logico/modelo_logico.py).",
-       "// NÃO EDITAR À MÃO: mude o modelo lógico e gere de novo (CONTRATOS.md, CT-01).", ""]
+CAB = ["// Gerado por contratos/gerar_entidades.py a partir do modelo do motor (motor/modelo_motor.py).",
+       "// NÃO EDITAR À MÃO: mude o modelo do motor e gere de novo (CONTRATOS.md, CT-01).", ""]
 
 # Tipo lógico -> esquema Zod (CONTRATOS.md §2). Os comentários explicam o que o banco guarda e o que o contrato confere.
 BASE = {
@@ -43,7 +43,7 @@ BASE = {
     "lista": ("z.string().min(1)", "Valor de uma lista aberta das Configurações; o núcleo confere se está na lista"),
     "url": ("z.url()", "Endereço web"),
     "hash": ("z.string().regex(/^[0-9a-f]{64}$/)", "Resumo SHA-256 em hexadecimal; o segredo nunca é guardado (L-18)"),
-    "entidade": ("NomeTabela", "Nome de uma tabela deste modelo (L-14)"),
+    "entidade": (r"z.string().regex(/^[a-z][a-z0-9_]*$/)", "Nome de uma tabela, do motor ou de um esquema instalado (CT-47)"),
 }
 NOME_BASE = {"id": "Id", "ref": "Ref", "texto": "Texto", "texto_longo": "TextoLongo", "inteiro": "Inteiro", "decimal": "Decimal",
              "dinheiro": "Dinheiro", "percentual": "Percentual", "booleano": "Booleano", "data": "Data", "data_hora": "DataHora",
@@ -64,7 +64,7 @@ def gerar_tipos(tabs):
                "z.config(z.locales.ptBR());", "",
                "// ---------------------------------------------------------------- Tipos lógicos (MODELO_LOGICO.md §2)"]
     o.append(f"export const Id = {BASE['id'][0]}.describe({s(BASE['id'][1])});")
-    o.append(f"export const NomeTabela = z.enum([{', '.join(s(n) for n in tabs)}]).describe({s('Nome de uma tabela do modelo')});")
+    o.append(f"export const NomeTabela = z.enum([{', '.join(s(n) for n in tabs)}]).describe({s('Nome de uma tabela do motor')});")
     for k, nome in NOME_BASE.items():
         if k == "id":
             continue

@@ -1,0 +1,1622 @@
+{
+ "processo": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "recebe",
+   "etapas"
+  ],
+  "properties": {
+   "peca": {
+    "const": "processo"
+   },
+   "versao": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "descricao": {
+    "type": "string",
+    "minLength": 1
+   },
+   "setor": {
+    "type": "string",
+    "minLength": 1
+   },
+   "agendamento": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "ancora": {
+      "enum": [
+       "inicio",
+       "entrega",
+       "nenhuma"
+      ]
+     },
+     "direcao": {
+      "enum": [
+       "para_frente",
+       "para_tras"
+      ]
+     },
+     "tipo_prazo": {
+      "enum": [
+       "rigido",
+       "flexivel"
+      ]
+     }
+    }
+   },
+   "recebe": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo",
+      "obrigatoria"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "obrigatoria": {
+       "type": "boolean"
+      },
+      "assunto": {
+       "type": "boolean"
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "etapas": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "apelido",
+      "nome",
+      "quem",
+      "entrega"
+     ],
+     "properties": {
+      "apelido": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "nome": {
+       "type": "string",
+       "minLength": 1
+      },
+      "quem": {
+       "enum": [
+        "pessoa",
+        "agente",
+        "funcao"
+       ]
+      },
+      "responsavel": {
+       "type": "string",
+       "minLength": 1
+      },
+      "ponto": {
+       "type": "boolean"
+      },
+      "itens_validacao": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "testes": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       },
+       "minItems": 0
+      },
+      "prazo_dias": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "recebe": {
+       "type": "object"
+      },
+      "instrucoes": {
+       "type": "string",
+       "minLength": 1
+      },
+      "skill": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "contexto": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "tipo"
+       ],
+       "properties": {
+        "tipo": {
+         "enum": [
+          "novo",
+          "continua"
+         ]
+        },
+        "incluir": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 0
+        }
+       }
+      },
+      "objetivo": {
+       "type": "string",
+       "minLength": 1
+      },
+      "passos": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       },
+       "minItems": 0
+      },
+      "criterios": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "minLength": 1
+       },
+       "minItems": 0
+      },
+      "duracao_dias": {
+       "type": "integer",
+       "minimum": 0
+      },
+      "depois_de_dias": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "decide_por_item": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "lista",
+        "opcoes"
+       ],
+       "properties": {
+        "lista": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "opcoes": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 2
+        },
+        "exige_motivo": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 0
+        }
+       }
+      },
+      "foco": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       },
+       "minItems": 0
+      },
+      "tentativas": {
+       "type": "integer",
+       "minimum": 1
+      },
+      "modelo": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "lista",
+        "se_acabar"
+       ],
+       "properties": {
+        "lista": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "minLength": 1
+         },
+         "minItems": 1
+        },
+        "se_acabar": {
+         "enum": [
+          "esperar",
+          "trocar",
+          "trocar_depois_esperar"
+         ]
+        }
+       }
+      },
+      "conexoes": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "tabelas": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "conexao",
+           "acoes"
+          ],
+          "properties": {
+           "conexao": {
+            "type": "string",
+            "minLength": 1
+           },
+           "acoes": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1
+            },
+            "minItems": 1
+           },
+           "opcional": {
+            "type": "boolean"
+           },
+           "filtros": {
+            "type": "object"
+           }
+          }
+         },
+         "minItems": 0
+        },
+        "arquivos": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "conexao",
+           "acoes"
+          ],
+          "properties": {
+           "conexao": {
+            "type": "string",
+            "minLength": 1
+           },
+           "acoes": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1
+            },
+            "minItems": 1
+           },
+           "opcional": {
+            "type": "boolean"
+           },
+           "filtros": {
+            "type": "object"
+           }
+          }
+         },
+         "minItems": 0
+        },
+        "rag": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "conexao",
+           "acoes"
+          ],
+          "properties": {
+           "conexao": {
+            "type": "string",
+            "minLength": 1
+           },
+           "acoes": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1
+            },
+            "minItems": 1
+           },
+           "opcional": {
+            "type": "boolean"
+           },
+           "filtros": {
+            "type": "object"
+           }
+          }
+         },
+         "minItems": 0
+        },
+        "mcp": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "conexao",
+           "acoes"
+          ],
+          "properties": {
+           "conexao": {
+            "type": "string",
+            "minLength": 1
+           },
+           "acoes": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1
+            },
+            "minItems": 1
+           },
+           "opcional": {
+            "type": "boolean"
+           },
+           "filtros": {
+            "type": "object"
+           }
+          }
+         },
+         "minItems": 0
+        },
+        "api": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "conexao",
+           "acoes"
+          ],
+          "properties": {
+           "conexao": {
+            "type": "string",
+            "minLength": 1
+           },
+           "acoes": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "minLength": 1
+            },
+            "minItems": 1
+           },
+           "opcional": {
+            "type": "boolean"
+           },
+           "filtros": {
+            "type": "object"
+           }
+          }
+         },
+         "minItems": 0
+        }
+       }
+      },
+      "funcao": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "funcoes": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "funcao"
+        ],
+        "properties": {
+         "funcao": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "momento": {
+          "enum": [
+           "antes",
+           "durante",
+           "conferencia"
+          ]
+         },
+         "parametros": {
+          "type": "object",
+          "additionalProperties": {
+           "type": "object",
+           "additionalProperties": false,
+           "minProperties": 1,
+           "maxProperties": 1,
+           "properties": {
+            "fixo": {},
+            "do_processo": {
+             "type": "string",
+             "minLength": 1
+            },
+            "do_agente": {}
+           }
+          }
+         },
+         "obrigatoria": {
+          "type": "boolean"
+         },
+         "maximo": {
+          "type": "integer",
+          "minimum": 1
+         },
+         "se_vazio": {
+          "enum": [
+           "seguir",
+           "avisar",
+           "esperar"
+          ]
+         },
+         "quem_produz": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         }
+        }
+       },
+       "minItems": 0
+      },
+      "entrega": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "chave",
+         "tipo"
+        ],
+        "properties": {
+         "chave": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "tipo": {
+          "enum": [
+           "texto",
+           "texto_longo",
+           "link",
+           "arquivo",
+           "data",
+           "numero",
+           "lista",
+           "json",
+           "referencia",
+           "opcao",
+           "sim_nao"
+          ]
+         },
+         "de": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         }
+        }
+       },
+       "minItems": 1
+      },
+      "compartilha": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       },
+       "minItems": 0
+      },
+      "efeitos": {
+       "type": "array",
+       "items": {
+        "type": "object"
+       },
+       "minItems": 0
+      }
+     },
+     "allOf": [
+      {
+       "if": {
+        "properties": {
+         "quem": {
+          "const": "funcao"
+         }
+        }
+       },
+       "then": {
+        "required": [
+         "funcao"
+        ]
+       }
+      },
+      {
+       "if": {
+        "required": [
+         "modelo"
+        ]
+       },
+       "then": {
+        "properties": {
+         "quem": {
+          "const": "agente"
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "required": [
+         "ponto"
+        ],
+        "properties": {
+         "ponto": {
+          "const": true
+         }
+        }
+       },
+       "then": {
+        "properties": {
+         "quem": {
+          "const": "pessoa"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "minItems": 1
+   },
+   "entrega": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "resultados": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "minItems": 1
+   },
+   "resultado_de": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "minItems": 2
+   },
+   "avalia": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "aprova_quando"
+    ],
+    "properties": {
+     "aprova_quando": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "minItems": 1
+     }
+    }
+   }
+  }
+ },
+ "fluxo": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "recebe",
+   "comeca_com",
+   "comeca_em",
+   "nos",
+   "ligacoes"
+  ],
+  "properties": {
+   "peca": {
+    "const": "fluxo"
+   },
+   "versao": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "recebe": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo",
+      "obrigatoria"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "obrigatoria": {
+       "type": "boolean"
+      },
+      "assunto": {
+       "type": "boolean"
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "comeca_em": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "comeca_com": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "tipo"
+     ],
+     "properties": {
+      "tipo": {
+       "enum": [
+        "manual",
+        "horario",
+        "evento"
+       ]
+      },
+      "regra": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "minItems": 1
+   },
+   "nos": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "processo"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "processo": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "espera": {
+       "enum": [
+        "qualquer",
+        "todos",
+        "todos_os_itens"
+       ]
+      },
+      "versao_de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "avalia": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      }
+     }
+    },
+    "minItems": 1
+   },
+   "ligacoes": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "de",
+      "resultado",
+      "para",
+      "tipo",
+      "folga_dias"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "resultado": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "para": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "termino_inicio",
+        "inicio_inicio",
+        "termino_termino",
+        "inicio_termino"
+       ]
+      },
+      "folga_dias": {
+       "type": "integer"
+      },
+      "passa": {
+       "type": "object"
+      },
+      "para_cada": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "compartilhado": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo",
+      "grava",
+      "le"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "grava": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       },
+       "minItems": 1
+      },
+      "le": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       },
+       "minItems": 1
+      }
+     }
+    },
+    "minItems": 0
+   }
+  }
+ },
+ "funcao": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "faz",
+   "recebe",
+   "entrega",
+   "por_dentro",
+   "onde_roda"
+  ],
+  "properties": {
+   "peca": {
+    "const": "funcao"
+   },
+   "versao": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "faz": {
+    "type": "string",
+    "minLength": 1
+   },
+   "recebe": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo",
+      "obrigatoria"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "obrigatoria": {
+       "type": "boolean"
+      },
+      "assunto": {
+       "type": "boolean"
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "entrega": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "chave",
+      "tipo"
+     ],
+     "properties": {
+      "chave": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "tipo": {
+       "enum": [
+        "texto",
+        "texto_longo",
+        "link",
+        "arquivo",
+        "data",
+        "numero",
+        "lista",
+        "json",
+        "referencia",
+        "opcao",
+        "sim_nao"
+       ]
+      },
+      "de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      }
+     }
+    },
+    "minItems": 1
+   },
+   "precisa": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "tipo",
+      "conexao",
+      "acao"
+     ],
+     "properties": {
+      "tipo": {
+       "enum": [
+        "tabelas",
+        "arquivos",
+        "rag",
+        "mcp",
+        "api"
+       ]
+      },
+      "conexao": {
+       "type": "string",
+       "minLength": 1
+      },
+      "acao": {
+       "type": "string",
+       "minLength": 1
+      }
+     }
+    },
+    "minItems": 0
+   },
+   "por_dentro": {
+    "enum": [
+     "consulta",
+     "codigo",
+     "servico",
+     "ia"
+    ]
+   },
+   "consulta": {
+    "type": "string",
+    "minLength": 1
+   },
+   "limite": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "age_fora": {
+    "type": "boolean"
+   },
+   "onde_roda": {
+    "enum": [
+     "servidor",
+     "servico",
+     "computador"
+    ]
+   },
+   "custo": {
+    "type": "string",
+    "minLength": 1
+   },
+   "se_vazio": {
+    "enum": [
+     "seguir",
+     "avisar",
+     "esperar"
+    ]
+   }
+  },
+  "allOf": [
+   {
+    "if": {
+     "properties": {
+      "por_dentro": {
+       "const": "consulta"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "consulta",
+      "limite",
+      "precisa"
+     ]
+    }
+   }
+  ]
+ },
+ "conexao": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "tipo",
+   "servico",
+   "acoes"
+  ],
+  "properties": {
+   "peca": {
+    "const": "conexao"
+   },
+   "versao": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "tipo": {
+    "enum": [
+     "tabelas",
+     "arquivos",
+     "rag",
+     "mcp",
+     "api",
+     "modelo",
+     "aviso"
+    ]
+   },
+   "servico": {
+    "type": "string",
+    "minLength": 1
+   },
+   "segredo": {
+    "type": "string",
+    "pattern": "^[A-Z][A-Z0-9_]*$",
+    "description": "so o nome do segredo"
+   },
+   "acoes": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "nome",
+      "efeito"
+     ],
+     "properties": {
+      "nome": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "efeito": {
+       "enum": [
+        "le",
+        "altera",
+        "sensivel"
+       ]
+      },
+      "bloqueada": {
+       "type": "boolean"
+      },
+      "endereco": {
+       "type": "string",
+       "minLength": 1
+      },
+      "envia": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "chave",
+         "tipo",
+         "obrigatoria"
+        ],
+        "properties": {
+         "chave": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "tipo": {
+          "enum": [
+           "texto",
+           "texto_longo",
+           "link",
+           "arquivo",
+           "data",
+           "numero",
+           "lista",
+           "json",
+           "referencia",
+           "opcao",
+           "sim_nao"
+          ]
+         },
+         "obrigatoria": {
+          "type": "boolean"
+         },
+         "assunto": {
+          "type": "boolean"
+         }
+        }
+       },
+       "minItems": 0
+      },
+      "volta": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "chave",
+         "tipo"
+        ],
+        "properties": {
+         "chave": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "tipo": {
+          "enum": [
+           "texto",
+           "texto_longo",
+           "link",
+           "arquivo",
+           "data",
+           "numero",
+           "lista",
+           "json",
+           "referencia",
+           "opcao",
+           "sim_nao"
+          ]
+         },
+         "de": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         }
+        }
+       },
+       "minItems": 0
+      },
+      "aceita_repeticao": {
+       "type": "boolean"
+      }
+     }
+    },
+    "minItems": 1
+   },
+   "se_cair": {
+    "enum": [
+     "trocar",
+     "esperar",
+     "passar_para_pessoa"
+    ]
+   }
+  }
+ },
+ "esquema": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "categoria",
+   "tabelas"
+  ],
+  "properties": {
+   "peca": {
+    "const": "esquema"
+   },
+   "versao": {
+    "type": "integer",
+    "minimum": 1
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "categoria": {
+    "enum": [
+     "essencial",
+     "livre"
+    ]
+   },
+   "depende": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "minItems": 0
+   },
+   "tabelas": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "nome",
+      "campos"
+     ],
+     "properties": {
+      "nome": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "rotulo": {
+       "type": "string",
+       "minLength": 1
+      },
+      "campos": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "nome",
+         "tipo"
+        ],
+        "properties": {
+         "nome": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "tipo": {
+          "enum": [
+           "texto",
+           "texto_longo",
+           "inteiro",
+           "decimal",
+           "dinheiro",
+           "sim_nao",
+           "data",
+           "data_hora",
+           "opcao",
+           "lista",
+           "link",
+           "arquivo",
+           "referencia",
+           "registro",
+           "json"
+          ]
+         },
+         "rotulo": {
+          "type": "string",
+          "minLength": 1
+         },
+         "ajuda": {
+          "type": "string",
+          "minLength": 1
+         },
+         "obrigatorio": {
+          "type": "boolean"
+         },
+         "opcoes": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "minLength": 1
+          },
+          "minItems": 0
+         },
+         "lista": {
+          "type": "string",
+          "minLength": 1
+         },
+         "aponta": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "sigiloso": {
+          "type": "boolean"
+         },
+         "escondido": {
+          "type": "boolean"
+         },
+         "so_se_existir": {
+          "type": "boolean"
+         }
+        }
+       },
+       "minItems": 1
+      },
+      "regras": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "regra"
+        ],
+        "properties": {
+         "regra": {
+          "enum": [
+           "um_destes",
+           "minimo",
+           "maior_que",
+           "entre",
+           "exige",
+           "so_quando",
+           "nao_antes",
+           "nao_aponta_para_si",
+           "juntos",
+           "nunca_juntos",
+           "conta",
+           "mes"
+          ]
+         },
+         "travada": {
+          "type": "boolean"
+         },
+         "texto": {
+          "type": "string",
+          "minLength": 1
+         }
+        }
+       },
+       "minItems": 0
+      },
+      "aberto_quando": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 1
+       }
+      },
+      "parte_de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "quem_muda": {
+       "type": "object",
+       "additionalProperties": false,
+       "properties": {
+        "agente_direto": {
+         "anyOf": [
+          {
+           "const": true
+          },
+          {
+           "type": "array",
+           "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+           },
+           "minItems": 1
+          }
+         ]
+        },
+        "so_pessoa": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 1
+        },
+        "so_acao": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 1
+        },
+        "sensivel": {
+         "type": "boolean"
+        }
+       }
+      },
+      "nao_repete": {
+       "type": "array",
+       "items": {
+        "anyOf": [
+         {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "minItems": 1
+         },
+         {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "campos"
+          ],
+          "properties": {
+           "campos": {
+            "type": "array",
+            "items": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "minItems": 1
+           },
+           "quando": {
+            "type": "object"
+           }
+          }
+         }
+        ]
+       },
+       "minItems": 0
+      }
+     }
+    },
+    "minItems": 1
+   },
+   "consultas": {
+    "type": "array",
+    "items": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "minItems": 0
+   },
+   "visoes": {
+    "type": "array",
+    "items": {
+     "enum": [
+      "lista",
+      "ficha",
+      "quadro",
+      "calendario",
+      "galeria"
+     ]
+    },
+    "minItems": 0
+   }
+  }
+ },
+ "pacote": {
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+   "peca",
+   "nome",
+   "versao",
+   "core_minimo",
+   "pecas",
+   "marca"
+  ],
+  "properties": {
+   "peca": {
+    "const": "pacote"
+   },
+   "nome": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9_]*$"
+   },
+   "versao": {
+    "type": "string",
+    "pattern": "^\\d+\\.\\d+\\.\\d+$"
+   },
+   "core_minimo": {
+    "type": "string",
+    "minLength": 1
+   },
+   "marca": {
+    "type": "string",
+    "minLength": 1
+   },
+   "precisa": {
+    "type": "object",
+    "additionalProperties": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "pecas": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "required": [
+      "peca",
+      "nome"
+     ],
+     "properties": {
+      "peca": {
+       "enum": [
+        "processo",
+        "fluxo",
+        "funcao",
+        "conexao",
+        "esquema"
+       ]
+      },
+      "nome": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      }
+     }
+    },
+    "minItems": 1
+   }
+  }
+ }
+}

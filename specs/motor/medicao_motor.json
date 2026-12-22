@@ -1,0 +1,84 @@
+{
+ "tres_anos": {
+  "fluxo_aplicado": 3240,
+  "processo_aplicado": 12024,
+  "ligacao_aplicada": 8784,
+  "etapa": 18504,
+  "ponto_ancoragem": 7632,
+  "execucao": 18504,
+  "entrega": 4392,
+  "informacao_compartilhada": 3240,
+  "evento_sistema": 64296,
+  "evento_historico": 191232
+ },
+ "medidas": {
+  "começar um fluxo": [
+   70,
+   146
+  ],
+  "agente pega a próxima etapa": [
+   13,
+   28
+  ],
+  "agente entrega a etapa": [
+   31,
+   41
+  ],
+  "você aprova, o processo termina e o próximo começa": [
+   95,
+   175
+  ],
+  "agente olha a fila vazia": [
+   1,
+   0
+  ],
+  "relógio (a cada 15 min)": [
+   22,
+   0
+  ],
+  "avisos novos (a cada 30 s)": [
+   3,
+   0
+  ],
+  "o que tenho para hoje": [
+   3,
+   0
+  ],
+  "pontos que esperam você": [
+   2,
+   0
+  ],
+  "linha do tempo de um processo": [
+   5,
+   0
+  ],
+  "trabalho aberto de um cliente": [
+   2,
+   0
+  ],
+  "últimos 20 trabalhos de um cliente": [
+   20,
+   0
+  ],
+  "atrasados": [
+   1,
+   0
+  ],
+  "o que mudou hoje": [
+   51,
+   0
+  ],
+  "o que para se eu desligar um esquema": [
+   1,
+   0
+  ]
+ },
+ "dia": {
+  "lidas": 18827,
+  "escritas": 12230,
+  "pct_lidas": 0.38,
+  "pct_escritas": 12.23
+ },
+ "guarda_no_d1": true,
+ "fluxo_no_d1": "concluido"
+}

@@ -1,0 +1,114 @@
+ESPECIFICAÇÃO PARA CRIAÇÃO DE SKILLS — mHBOS
+Anotação de referência · 18/12/2026
+Inspirado no gstack (github.com/garrytan/gstack)
+
+------------------------------------------------------------
+1. PRINCÍPIO
+------------------------------------------------------------
+
+Cada etapa de um processo é executada por um PAPEL.
+Cada papel é uma SKILL (um arquivo de instruções).
+Trocar de etapa = trocar de skill. O agente é o mesmo;
+o que muda são as instruções que ele segue naquele momento.
+
+A passagem de uma etapa para a outra acontece pelo BANCO DE
+DADOS, não pela conversa: cada skill lê o que precisa do banco
+e grava lá o seu resultado para a próxima.
+
+Este padrão é uma regra de conteúdo. Não altera a arquitetura
+do sistema e vale para qualquer processo (de qualquer empresa).
+
+------------------------------------------------------------
+2. CAMPOS OBRIGATÓRIOS DE TODA SKILL
+------------------------------------------------------------
+
+PAPEL
+  Quem o agente é nesta etapa e qual o objetivo dela.
+
+LÊ DO BANCO
+  O que precisa receber das etapas anteriores para começar.
+  Se faltar algo, a skill para e avisa — não inventa.
+
+PODE
+  O que está autorizado a fazer, e com quais ferramentas.
+
+NÃO PODE
+  O que é proibido nesta etapa. Ser explícito.
+  Ex.: "o planejador não escreve o texto final";
+       "o revisor não corrige decisão criativa sozinho".
+
+ROTEIRO
+  Os passos, em ordem.
+
+PARA QUANDO
+  Em que momento a skill interrompe e espera aprovação humana.
+  Decisões de gosto, de escopo ou irreversíveis sempre param.
+
+PRONTO SE (contrato)
+  Lista dos resultados obrigatórios para a etapa ser concluída.
+  Sem eles, a tarefa não avança de etapa.
+
+GRAVA NO BANCO
+  O que deixa registrado, e em que formato, para a próxima
+  etapa conseguir continuar (inclusive em outra sessão).
+
+CONTEXTO
+  "Continua" = herda a sessão anterior (mais barato; para
+  etapas de criação).
+  "Novo" = começa sessão limpa, lendo só o banco (para
+  revisão e verificação).
+
+------------------------------------------------------------
+3. REGRAS GERAIS
+------------------------------------------------------------
+
+- Revisão sempre roda com CONTEXTO NOVO: lê só o briefing e o
+  resultado final, sem herdar a intenção de quem produziu.
+- Revisor classifica cada problema como GRAVE (bloqueia a
+  entrega) ou SUGESTÃO (não bloqueia). Problema grave precisa
+  vir com evidência: onde está e por que é problema.
+- Ações irreversíveis (apagar, enviar ao cliente, publicar)
+  exigem aprovação humana, sempre.
+- Uma skill faz uma coisa. Se o roteiro começa a cobrir duas
+  etapas, dividir em duas skills.
+- Skill curta e objetiva: instruções demais consomem cota e
+  confundem o agente.
+- Medir antes de manter: se uma skill não melhora o resultado
+  em relação a pedir a mesma coisa de forma simples, ela sai.
+
+------------------------------------------------------------
+4. MODELO EM BRANCO
+------------------------------------------------------------
+
+SKILL: [nome-da-skill]
+PROCESSO: [processo ao qual pertence]
+ETAPA: [nº e nome da etapa]
+
+PAPEL:
+LÊ DO BANCO:
+PODE:
+NÃO PODE:
+ROTEIRO:
+  1.
+  2.
+  3.
+PARA QUANDO:
+PRONTO SE:
+  [ ]
+  [ ]
+GRAVA NO BANCO:
+CONTEXTO: continua | novo
+
+------------------------------------------------------------
+5. ONDE ISTO ESTÁ NAS SPECS (atualização de 18/12/2026)
+------------------------------------------------------------
+
+- CONTEXTO virou campo do Modelo de Tarefa (contexto_padrao:
+  novo ou continua), que cada tarefa do processo pode mudar,
+  inclusive para incluir o resultado de outras tarefas (D-051).
+- PARA QUANDO: decisão sua no meio de uma tarefa vira duas
+  tarefas com um ponto de ancoragem entre elas (D-048).
+- Mudança em skill sempre passa por você: a retrospectiva
+  propõe, e o ponto "Aprovar melhorias" decide (D-050).
+- Formato: MODELO_PROCESSOS_E_TAREFAS.md; visão geral:
+  ARQUITETURA_HARNESS.md.

@@ -1,0 +1,578 @@
+{
+ "tornar_cliente": {
+  "esquema": "clientes",
+  "faz": "O contato vira cliente, e o lead aberto fica como convertido. Repetir não duplica; ex-cliente volta a ativo",
+  "agente": "sugestao",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "contato_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    }
+   },
+   "required": [
+    "contato_id"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "cliente_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    }
+   },
+   "required": [
+    "cliente_id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "criar_proposta": {
+  "esquema": "propostas",
+  "faz": "Cria a primeira versão de uma proposta, em rascunho; com um modelo de condições, já vem com itens e parcelas",
+  "agente": "direto",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "contato_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "negociacao_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "titulo": {
+     "type": "string",
+     "minLength": 1
+    },
+    "escopo": {
+     "type": "string"
+    },
+    "prazo_entrega": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+     "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+    },
+    "condicoes_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "validade": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+     "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+    }
+   },
+   "required": [
+    "contato_id",
+    "titulo"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "grupo": {
+     "type": "string",
+     "minLength": 1
+    },
+    "versao": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Número inteiro"
+    }
+   },
+   "required": [
+    "proposta_id",
+    "grupo",
+    "versao"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "nova_versao_proposta": {
+  "esquema": "propostas",
+  "faz": "Abre a versão seguinte; a anterior fica como substituída",
+  "agente": "sugestao",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    }
+   },
+   "required": [
+    "proposta_id"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "versao": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "Número inteiro"
+    }
+   },
+   "required": [
+    "proposta_id",
+    "versao"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "enviar_proposta": {
+  "esquema": "propostas",
+  "faz": "Marca a proposta como enviada. Mandar para a pessoa continua com você",
+  "agente": "sugestao",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "versao_registro": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "A versão que você leu (L-06)"
+    }
+   },
+   "required": [
+    "proposta_id",
+    "versao_registro"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "enviada_em": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+     "description": "Instante em UTC, ISO 8601 com Z: AAAA-MM-DDThh:mm:ss(.sss)Z (L-04)"
+    }
+   },
+   "required": [
+    "enviada_em"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "aceitar_proposta": {
+  "esquema": "propostas",
+  "faz": "A última versão enviada foi aceita. Se estiver ligado: o contato vira cliente e a negociação fica ganha. Devolve as parcelas para você conferir",
+  "agente": "nunca",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "aceita_em": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+     "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+    },
+    "aceita_como": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "proposta_id"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "estado": {
+     "type": "string",
+     "const": "aceita"
+    },
+    "cliente_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+       "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    },
+    "negociacao_ganha": {
+     "type": "boolean"
+    },
+    "parcelas_para_conferir": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "descricao": {
+        "type": "string",
+        "minLength": 1
+       },
+       "valor": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Valor em centavos (R$ 2.200,00 = 220000), L-03"
+       },
+       "vence_em": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "descricao",
+       "valor",
+       "vence_em"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "estado",
+    "cliente_id",
+    "negociacao_ganha",
+    "parcelas_para_conferir"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "recusar_proposta": {
+  "esquema": "propostas",
+  "faz": "A proposta foi recusada",
+  "agente": "nunca",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "motivo": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    }
+   },
+   "required": [
+    "proposta_id"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "estado": {
+     "type": "string",
+     "const": "recusada"
+    }
+   },
+   "required": [
+    "estado"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "confirmar_parcelas": {
+  "esquema": "propostas",
+  "faz": "Você conferiu as parcelas da proposta aceita; elas entram em a receber, uma vez só",
+  "agente": "nunca",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "proposta_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "parcelas": {
+     "minItems": 1,
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "descricao": {
+        "type": "string",
+        "minLength": 1
+       },
+       "valor": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991,
+        "description": "Valor em centavos (R$ 2.200,00 = 220000), L-03"
+       },
+       "vence_em": {
+        "anyOf": [
+         {
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+          "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      },
+      "required": [
+       "descricao",
+       "valor",
+       "vence_em"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "required": [
+    "proposta_id",
+    "parcelas"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "recebimento_ids": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+      "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+     }
+    }
+   },
+   "required": [
+    "recebimento_ids"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "fechar_negociacao": {
+  "esquema": "negociacoes",
+  "faz": "Ganhou ou perdeu; a perdida guarda o motivo",
+  "agente": "sugestao",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "negociacao_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "resultado": {
+     "type": "string",
+     "enum": [
+      "ganha",
+      "perdida"
+     ]
+    },
+    "motivo_perda": {
+     "type": "string",
+     "minLength": 1
+    },
+    "perda_detalhe": {
+     "type": "string",
+     "minLength": 1
+    }
+   },
+   "required": [
+    "negociacao_id",
+    "resultado"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "situacao": {
+     "type": "string",
+     "enum": [
+      "ganha",
+      "perdida"
+     ]
+    },
+    "fechada_em": {
+     "type": "string",
+     "format": "date-time",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$",
+     "description": "Instante em UTC, ISO 8601 com Z: AAAA-MM-DDThh:mm:ss(.sss)Z (L-04)"
+    }
+   },
+   "required": [
+    "situacao",
+    "fechada_em"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "marcar_recebido": {
+  "esquema": "recebimentos",
+  "faz": "Marca que o dinheiro entrou, tudo ou uma parte; a parte que falta vira outra cobrança. Também desfaz",
+  "agente": "nunca",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "recebimento_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "recebido": {
+     "type": "boolean"
+    },
+    "recebido_em": {
+     "type": "string",
+     "format": "date",
+     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+     "description": "Dia do calendário no fuso da empresa: AAAA-MM-DD (L-04)"
+    },
+    "valor": {
+     "description": "Vazio = tudo",
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "forma": {
+     "type": "string",
+     "minLength": 1
+    },
+    "versao_registro": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "A versão que você leu (L-06)"
+    }
+   },
+   "required": [
+    "recebimento_id",
+    "recebido",
+    "versao_registro"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "situacao": {
+     "type": "string",
+     "enum": [
+      "recebido",
+      "aberto"
+     ]
+    },
+    "restante_id": {
+     "anyOf": [
+      {
+       "type": "string",
+       "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+       "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+      },
+      {
+       "type": "null"
+      }
+     ]
+    }
+   },
+   "required": [
+    "situacao",
+    "restante_id"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "cancelar_recebimento": {
+  "esquema": "recebimentos",
+  "faz": "Cancela uma cobrança, com o motivo",
+  "agente": "nunca",
+  "recebe": {
+   "type": "object",
+   "properties": {
+    "recebimento_id": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9_~-]{1,64}$",
+     "description": "Identificador. O núcleo gera UUIDv7 (L-02, BM-06); o contrato aceita qualquer id bem formado, sem espaços, até 64 caracteres (CT-03)"
+    },
+    "motivo": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "versao_registro": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991,
+     "description": "A versão que você leu (L-06)"
+    }
+   },
+   "required": [
+    "recebimento_id",
+    "motivo",
+    "versao_registro"
+   ],
+   "additionalProperties": false
+  },
+  "devolve": {
+   "type": "object",
+   "properties": {
+    "situacao": {
+     "type": "string",
+     "const": "cancelado"
+    }
+   },
+   "required": [
+    "situacao"
+   ],
+   "additionalProperties": false
+  }
+ }
+}

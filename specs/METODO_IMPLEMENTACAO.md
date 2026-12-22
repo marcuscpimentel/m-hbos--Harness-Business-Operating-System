@@ -1,6 +1,7 @@
 # Método de implementação — mHBOS
 
-**Status:** validado · 07/12/2026 · usuário (D-028) · compatibilizado em 16/12/2026 com as decisões até a D-042 (`COMPATIBILIZACAO.md`, rodada 5) · em 21/12/2026, o fluxo de trabalho nas fases de código (§12, D-056)
+
+**Status:** validado · 07/12/2026 · usuário (D-028) · compatibilizado em 16/12/2026 com as decisões até a D-042 (`historico/v1.73/COMPATIBILIZACAO.md`) · em 21/12/2026, o fluxo de trabalho nas fases de código (§12, D-056) · em 22/12/2026, os nomes e a situação das fases 1 e 2 pela versão 2.0. O planejamento é o mesmo da 1.73
 **Diretriz do usuário (D-026):** não sair "criando código"; construir de forma **encadeada**, com **benchmarks e melhores práticas de mercado**. Ordem pedida: modelagem física → telas para validação → pré-MVP → testes com casos reais.
 
 ---
@@ -37,7 +38,7 @@ mhbos/
 │   ├── migrations/           ← migrações SQL versionadas do D1 (0001_..., 0002_...)
 │   └── seeds/                ← dados de exemplo fictícios para desenvolvimento e testes
 ├── packages/
-│   ├── contracts/            ← esquemas (Zod/JSON Schema): entidades, Modelo de Processo, API, ferramentas MCP
+│   ├── contracts/            ← esquemas (Zod/JSON Schema): motor, peças, contrato montado de cada tabela, API, ferramentas MCP
 │   ├── domain/               ← núcleo: casos de uso (uma função por operação) + PORTAS (interfaces). Não importa nada externo (D-036)
 │   └── adapters/             ← implementações das portas: d1 (Drizzle), telegram, google-drive, relogio… (D-036)
 ├── apps/
@@ -46,6 +47,7 @@ mhbos/
 │   ├── web/                  ← React + TS + Tailwind + componentes
 │   ├── channel/              ← canal local do Claude Code (D-023): conector que acorda o Claude Code
 │   ├── iniciador/            ← conector que abre o Codex quando o botão "ferramenta preferida" está nele (D-057)
+│   ├── computador/           ← programa do computador: baixa e envia os arquivos da etapa, e o porteiro (D-111, D-127)
 │   └── portal/               ← Área do cliente: app à parte, fora do MVP do sistema principal (D-034)
 └── .github/workflows/        ← CI: tipos, lint, testes, migrações
 ```
@@ -61,11 +63,19 @@ mhbos/
 | **0. Fundação do projeto** | Repositório, `CLAUDE.md` (gerado a partir da ESPECIFICAÇÃO §2 e §15), CI, conta Cloudflare, ambientes de desenvolvimento e produção | `CLAUDE.md` revisado |
 | **1. Modelagem física** (primeira etapa pedida) | **Diagrama entidade-relacionamento**, dicionário de dados, migrações SQL, índices para as consultas frequentes, dados de exemplo | Diagrama e "consultas-chave" (por exemplo, pendências do dia, fila de IA, funil) validados com dados de exemplo |
 | **2. Contratos** | Esquemas únicos (entidades, JSON de Modelos, API, ferramentas MCP), dos quais saem os tipos para todos os adaptadores | Contratos revisados |
-| **3. Núcleo de domínio** | Estados, motor de execução (liberação, ligações, pontos, prazos), propostas, histórico, configurações, com **testes de cenário em linguagem de negócio** | Cenários lidos e aprovados ("dado… quando… então…") |
+| **3. Núcleo de domínio** | Estados, motor de execução (liberação, ligações, fluxos, pontos, prazos), fábrica de tabelas, ações dos essenciais, histórico, configurações, com **testes de cenário em linguagem de negócio** | Cenários lidos e aprovados ("dado… quando… então…") |
 | **4. Protótipos de tela** (segunda etapa pedida) | Telas navegáveis seguindo a referência de UX, **antes** de implementar | Telas validadas |
 | **5. Fatias verticais** | Cada fatia funciona de ponta a ponta (banco → núcleo → API/MCP → tela). Ver §4 | Demonstração de cada fatia |
 | **6. Pré-MVP** | Todas as fatias integradas e implantadas | Uso pelo usuário |
 | **7. Testes com casos reais** | Processos reais (post, agenda de conteúdos, proposta, os 5 serviços) rodando de verdade | Ajustes registrados como decisões |
+
+**Situação em 22/12/2026:**
+
+| Fase | Situação |
+|---|---|
+| 0 | Não feita. Depende de o usuário criar as contas |
+| 1 e 2 | Refeitas na versão 2.0 e aprovadas em 22/12/2026 (D-134) |
+| 3 a 7 | Não começaram. Uma fase só começa quando o usuário mandar |
 
 **Por que as fases 0 a 3 são horizontais e o resto é vertical:** banco, contratos e núcleo são a base de **tudo**, e errar nessa parte custa caro. Depois disso, construir por **fatias** evita montar telas e integrações em cima de algo que não roda de ponta a ponta.
 
@@ -73,14 +83,18 @@ mhbos/
 
 ## 4. Fatias verticais propostas (ordem)
 
-1. **Biblioteca e Processos:** Modelos de Tarefa e de Processo (editor com pontos de ancoragem), aplicação com ajustes, execução manual e roteiro guiado.
-2. **Fila de IA e canal local:** MCP de execução, reserva, encadeamento, canal próprio, "Aprovar e continuar com Claude".
-3. **Agenda, lembretes e rotinas:** calendário, motor de lembretes, Telegram, recorrências, briefing das 7h e fechamento das 19h.
-4. **Reunião assistida:** briefing, ata, sugestão e tela de revisão, com a **entrada por JSON** que vira sugestão (P14, D-043).
-5. **Comercial I:** clientes e leads, funil configurável, propostas (com versões), follow-ups. Da Área do cliente, só a interface pronta na API (D-034).
-6. **Comercial II:** pagamento manual → processo por evento (onboarding, pasta no Drive, briefing), contratos.
-7. **Entregáveis e pagamentos:** tela única de entregáveis, previsão por pacote, reserva e fechamento do período (D-038); parcelas com a marcação de paga (D-041).
-8. **Configurações e histórico na interface** (linhas do tempo, versões de Modelos).
+São as mesmas oito fatias da 1.73, na mesma ordem. Mudou só onde cada coisa mora na versão 2.
+
+1. **Biblioteca e Processos:** etapas, processos e **fluxos**; aplicação com ajustes, execução manual e roteiro guiado.
+2. **Fila do agente e canal local:** MCP de execução, reserva, canal próprio, "Aprovar e continuar com o agente", e as **conexões** com o programa do computador e o porteiro.
+3. **Agenda, lembretes e rotinas:** calendário, motor de lembretes, canais de aviso, recorrências, preparo das 7h e fechamento das 19h.
+4. **Reunião assistida:** a revisão de sugestão e a **entrada por JSON** (P14, D-043). A reunião em si é um processo, com o livre Reuniões e decisões.
+5. **Comercial I:** os essenciais Contatos, Clientes, Leads, Negociações e Propostas, com versões e follow-ups.
+6. **Comercial II:** Recebimentos, e o fluxo que começa quando algo é pago. Contratos é um livre.
+7. **Entregáveis e pagamentos:** os livres Entregas e Medição.
+8. **Configurações e histórico na interface:** linhas do tempo, versões, e as telas de esquemas, funções e pacotes.
+
+A primeira entrega é o motor com os essenciais (D-090). O que está marcado como livre entra depois, como peça, sem mexer no motor.
 
 A ordem pode ser revista. A fatia 1 vem primeiro porque **todo o resto depende do motor de processos**.
 
@@ -103,12 +117,12 @@ A ordem pode ser revista. A fatia 1 vem primeiro porque **todo o resto depende d
 
 ## 6. Práticas técnicas obrigatórias
 
-- **Migrações versionadas** do D1 (`wrangler d1 migrations`). Nunca alterar o banco manualmente. O esquema do Drizzle é **gerado do modelo lógico** e as migrações passam pelo ajuste do D1 (`npm run migracao:gerar`; `MODELO_FISICO.md`, F-01, F-03 e F-10).
+- **Migrações versionadas** do D1 (`wrangler d1 migrations`). Nunca alterar o banco manualmente. O esquema Drizzle do motor é **gerado do modelo** (`BANCO.md` §2). As tabelas de esquema são criadas pela fábrica, e nunca à mão (`INSTALACAO.md`).
 - **Testes no runtime real dos Workers** (`@cloudflare/vitest-pool-workers`), aplicando as migrações antes dos testes.
 - **Esquemas como fonte única** (pacote `contracts`). Validação nas bordas: API, MCP, importação de JSON.
 - **Portas e adaptadores com injeção de dependências** (D-036): casos de uso recebem as dependências; um ponto único de montagem por app; **testes de contrato** dos repositórios que rodam contra qualquer adaptador de banco.
 - **Histórico gravado na mesma transação** de cada mudança (ESPEC §11).
-- **Índice para toda consulta frequente.** O D1 cobra linhas percorridas (D-003). As consultas seguem as regras do `MODELO_FISICO.md` §6 e cada consulta-chave tem um teto de linhas lidas, testado no CI (F-11).
+- **Índice para toda consulta frequente.** O D1 cobra linhas percorridas (D-003). As consultas seguem o `BANCO.md` §4, e cada consulta-chave tem um teto de linhas lidas, testado no CI (F-11).
 - **Segredos** só nos *secrets* do Cloudflare.
 - **Conventional commits** e versionamento semântico das versões do sistema.
 - **Ambientes separados:** local, *staging* e produção, com bancos distintos.
@@ -193,60 +207,52 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 - **Porta:** `CLAUDE.md` aprovado e um "olá mundo" publicado no Cloudflare pelo CI.
 
 ### Fase 1 — Modelagem física (banco de dados)
-- Benchmarks: histórico e auditoria, máquinas de estado, modelo × instância com versões, funis configuráveis, boas práticas do D1.
-- **Diagrama entidade-relacionamento de todo o MVP:** fundação, operação, processos, fila de IA, reuniões, comercial, contratos e pagamentos, entregáveis e configurações (já feito no modelo conceitual: `MODELO_CONCEITUAL.md`).
-- **Dicionário de dados:** cada tabela e cada coluna com o seu significado (feito no `MODELO_LOGICO.md`, etapa 2).
-- Decisões técnicas: formato dos identificadores, colunas JSON (snapshots, ajustes), exclusão lógica, tabela de histórico e tabela de configurações (feitas no modelo lógico: L-01 a L-22).
-- **Índices** para as consultas-chave: pendências do dia, fila de IA, funil, briefing, "o que mudou desde" (plano no `MODELO_LOGICO.md` §7; medidos no D1 com três anos de histórico no `MODELO_FISICO.md` §5).
-- **Migrações SQL** versionadas (feitas no `MODELO_FISICO.md`, etapa 3: esquema Drizzle gerado do modelo lógico, migração do D1 conferida contra o lógico).
-- **Dados de exemplo fictícios:** uma empresa (a Agência Exemplo), clientes, Modelos de "post para o Instagram" e "proposta", processos em vários estados (`modelo_fisico/dados/exemplo.sql`, e o volume de três anos em `modelo_fisico/volume.py`).
-- Testes que aplicam as migrações e executam as consultas-chave, medindo as linhas lidas (feitos no D1 local: `modelo_fisico/rodar_tudo.sh`; viram testes do CI na fase 3).
-- **Porta:** o usuário valida o diagrama e vê as consultas-chave funcionando com os dados de exemplo.
+*Feita na 1.73 e refeita na 2.0, em 22/12/2026. Aprovada no mesmo dia (D-134).*
+- As 45 tabelas do motor, com dicionário, regras, índices, esquema Drizzle e migração (`BANCO.md`, `motor/`).
+- Os 11 essenciais e a fábrica que cria as tabelas de cada empresa (`ESSENCIAIS.md`, `INSTALACAO.md`).
+- As consultas do dia a dia, com os dados da 1.73 dando as mesmas respostas (`conferencia/`).
+- Medida no D1 local com três anos de histórico.
+- As mesmas provas viram testes do CI na fase 3.
+- **Porta:** o usuário leu a `REVISAO_2.0.md` e aprovou.
 
 ### Fase 2 — Contratos
-*Andamento (21/12/2026): as 4 etapas feitas; a etapa 3 é o catálogo de operações (`CONTRATOS.md` §7, CT-32 a CT-39), e a 4, as portas e a página de revisão (§8, CT-40 a CT-43). Falta a porta: o usuário revisa a página `visualizacao/revisao_fase2.html`. Em 20/12/2026: a arquitetura do harness (D-048 a D-054) entrou nos modelos e nos contratos, com as colunas revisadas e aprovadas pelo usuário item a item (D-055, CT-27 a CT-31). Em 17/12/2026: etapas 1 e 2 de 4 feitas — entidades, formatos JSON, avisos do canal, Processo e Tarefa com a conferência das ligações (`CONTRATOS.md`, D-047). Etapas: 1) entidades e formatos simples; 2) Processo e Tarefa; 3) operações; 4) portas e página de revisão.*
-- Esquemas únicos (pacote `contracts`) para todas as entidades.
-- Esquema do JSON de Modelo de Processo e de Modelo de Tarefa, com validação de estrutura e de ligações.
-- Contrato da **API** (endpoints, entradas e saídas, erros).
-- Definição das **ferramentas MCP** (nome, descrição para a IA, entradas e saídas, permissões).
-- Formato dos eventos do **canal** e dos eventos de histórico.
-- Geração automática de tipos para API, MCP, interface e canal.
-- **Porta:** o usuário revisa os contratos, apresentados em linguagem simples.
+*Feita na 1.73 e refeita na 2.0, em 22/12/2026. Aprovada no mesmo dia (D-134).*
+- O formato de cada peça, com a conferência das ligações.
+- O catálogo de operações, com quem pode chamar, o que o agente faz e os erros.
+- O contrato de cada tabela da empresa, montado da definição dela.
+- A API, as ferramentas do agente, o canal e os avisos (`CONTRATOS.md`).
+- **Porta:** o usuário leu a `REVISAO_2.0.md` e aprovou.
 
 ### Fase 3 — Núcleo de domínio (as regras)
-- Máquinas de estado: Tarefa, Ponto, Processo, Proposta comercial, Sugestão, Entregável, Contrato.
-- **Motor de processos:**
-  - aplicar com snapshot e ajustes;
-  - liberação sequencial e pontos de ancoragem;
-  - resolução de ligações e fontes de dados;
-  - entradas obrigatórias;
+*Não começou. O código em Python do pacote é a referência do que o núcleo tem que fazer, e não o núcleo.*
+- Máquinas de estado: etapa, ponto, processo, fluxo, versão da peça, sugestão e pedido a serviço de fora.
+- **Motor de processos e de fluxos:**
+  - aplicar com cópia da versão e ajustes;
+  - liberação em ordem e pontos de ancoragem;
+  - resolução do que cada etapa recebe, e a espera quando falta algo;
   - refazer escolhidas e liberação forçada;
-  - prazos e recálculo;
-  - **ligações entre processos** (término → início, início → início, término → término, início → término, com folga), camada rasa e falha da tarefa (D-049, D-048, D-054; especificação §7 itens 8 a 11).
-- **Fila de IA:** reserva com expiração, entrega idempotente, encadeamento, limite por execução, saída conferida antes de gravar (D-051).
-- Sugestões (aprovação item a item).
+  - prazos, dias úteis, cálculo de trás para a frente e recálculo;
+  - as **ligações do fluxo** pelo resultado, nos quatro tipos, com folga, um caminho por item e os encontros (`MOTOR.md` §4);
+  - falha da etapa (D-054).
+- **Fila do agente:** reserva com prazo, entrega que não duplica, limite por sessão, saída conferida antes de gravar (D-051), a lista de substitutos (D-089).
+- Sugestões (aprovação item a item), efeitos da etapa e aprendizados.
+- **Fábrica de tabelas, funções, conexões e pacotes** (`INSTALACAO.md`, `FUNCOES.md`, `CONEXOES.md`).
+- As ações dos essenciais (`CONTRATOS.md` §4.2).
 - **Histórico completo** na mesma transação. Leitura e versionamento de **configurações**.
-- **Gatilhos:** manual, recorrente (idempotente), por evento de registro e por ligação com outro processo (D-049).
-- Regras de lembretes, funil com etapas configuráveis e as ações de fechou e não fechou no cartão (Q-062, D-035), varredura dos pontos em aberto, sem modelo (D-053), **fechamento do período** dos pacotes (D-038).
-- **Testes de cenário em português** ("dado… quando… então…") para cada regra.
+- **Gatilhos:** manual, recorrente (sem repetir), por evento e pela ligação do fluxo (D-049).
+- Regras de lembretes e varredura dos pontos em aberto, sem modelo (D-053).
+- **Testes de cenário em português** ("dado… quando… então…") para cada regra. As que ainda não têm teste no motor estão no `TESTES_CONFORMIDADE.md`.
 - **Porta:** o usuário lê e aprova os cenários.
 
 ### Fase 4 — Protótipos de tela
 - Benchmark de UX dos padrões de cada tela.
-- **Inventário de telas** do MVP (operação, processos, validação de ponto, roteiro guiado, revisão da sugestão, reuniões, comercial, contratos e pagamentos, tela única de entregáveis, Rotinas, configurações, linhas do tempo).
+- **Inventário de telas** da primeira entrega. A lista está na `ESPECIFICACAO_TECNICA.md` §13. As telas dos livres (reuniões, contratos, entregáveis) entram com cada peça.
 - **Protótipos navegáveis** seguindo a referência de UX, com dados de exemplo.
-- Fluxos principais clicáveis: aplicar processo, validar ponto, executar roteiro, iniciar reunião, criar e enviar proposta.
+- Caminhos principais clicáveis: aplicar processo, montar um fluxo, validar ponto, executar roteiro, iniciar reunião, criar e enviar proposta.
 - **Porta:** o usuário valida as telas antes de qualquer implementação de interface.
 
 ### Fase 5 — Fatias verticais (cada uma de ponta a ponta: banco → núcleo → API e MCP → tela → testes → *staging* → demonstração)
-1. **Biblioteca e Processos:** editores de Modelos, aplicação com ajustes, execução manual e roteiro guiado, validação de pontos.
-2. **Fila de IA e canal local:** ferramentas MCP de execução, canal próprio, permissões, "Aprovar e continuar com Claude".
-3. **Agenda, lembretes e rotinas:** calendário, motor de lembretes, bot do Telegram, recorrências, briefing das 7h e fechamento das 19h.
-4. **Reunião assistida:** `abrir_reuniao`, ata, sugestão, tela de revisão e entrada por JSON (P14, D-043).
-5. **Comercial I:** clientes e leads, funil configurável, propostas (com versões), follow-ups. Da Área do cliente, só a interface pronta na API (D-034).
-6. **Comercial II:** pagamento manual → processo por evento (onboarding, pastas no Drive, briefing), contratos (pausar, finalizar, aviso de fim de vigência, D-041).
-7. **Entregáveis e pagamentos:** tela única de entregáveis, previsão por pacote, reserva e fechamento do período (D-038); parcelas com a marcação de paga (D-041).
-8. **Configurações e histórico na interface:** linhas do tempo, versões de Modelos.
+As oito fatias do §4, na ordem de lá.
 - **Porta de cada fatia:** demonstração para o usuário.
 
 ### Fase 6 — Pré-MVP (colocar no ar)
@@ -260,9 +266,9 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 - **Porta:** o usuário passa a usar o sistema no dia a dia.
 
 ### Fase 7 — Testes com casos reais
-- Cadastrar os **5 serviços** como Modelos de Processo, e os processos internos (post, agenda de conteúdos, propostas de parceria).
+- Instalar o mHBOS para uma empresa de verdade e cadastrar os processos dela. A primeira é a agência do usuário: os serviços e os processos internos. Os dela ficam na instalação dela, e não neste pacote (D-133).
 - Rodar por algumas semanas e acompanhar pelo histórico: onde trava, onde atrasa, o que é reprovado.
-- Ajustar os contratos das tarefas e decidir **quais passos automatizar**, com base em evidência.
+- Ajustar as etapas e decidir **o que passa para o agente**, com base em evidência.
 - Avaliar a cota (Pro × Max) e o momento de subir para o Workers Paid, com dados.
 - Tudo o que mudar vira decisão registrada.
 
