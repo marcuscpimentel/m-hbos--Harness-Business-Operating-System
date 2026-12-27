@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.zip binary
+*.png binary
+
+# As especificações ficam byte a byte como no pacote
+specs/** -text
