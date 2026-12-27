@@ -1,0 +1,40 @@
+# Confere cada pedido de junção e a própria versão principal: tipos, padrão, testes, banco e contratos.
+# O nome do trabalho, "conferencia", é o que a trava da versão principal exige. Não mude sem mudar a trava.
+name: Conferência
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Só lê o código. Não tem chave nenhuma nem consegue gravar no repositório.
+permissions:
+  contents: read
+
+concurrency:
+  group: conferencia-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  conferencia:
+    name: conferencia
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar o Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Instalar as ferramentas
+        run: npm ci --ignore-scripts
+
+      - name: Conferir tudo
+        run: npm run conferir

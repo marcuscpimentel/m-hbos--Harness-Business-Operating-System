@@ -34,3 +34,23 @@ export function versoesSoltas(pacote: Record<string, unknown>): string[] {
       .map(([nome, versao]) => `${nome}@${versao}`),
   );
 }
+
+/** Automação do GitHub: ação travada pelo código completo, permissão declarada e nada que rode com as chaves (AGENTS.md §7). */
+export function riscosNaAutomacao(texto: string): string[] {
+  const linhas = texto.split("\n").map((linha) => linha.replace(/(^|\s)#.*$/, "").trimEnd());
+  const codigo = linhas.join("\n");
+  const soltas = [...codigo.matchAll(/^\s*(?:-\s+)?["']?uses["']?:\s*["']?([^\s"']+)/gm)]
+    .map((m) => m[1] ?? "")
+    .filter((acao) => !acao.startsWith("./") && !/@[0-9a-f]{40}$/.test(acao))
+    .map((acao) => `versão solta: ${acao}`);
+  const riscos = [
+    [/\bpull_request_target\b/, "usa pull_request_target"],
+    [/\bwrite-all\b/, "pede permissão total"],
+    [/\bcontinue-on-error\b/, "segue em frente mesmo com erro"],
+  ] as const;
+  return [
+    ...soltas,
+    ...riscos.filter(([padrao]) => padrao.test(codigo)).map(([, nome]) => nome),
+    ...(/^permissions:/m.test(codigo) ? [] : ["não declara as permissões"]),
+  ];
+}
