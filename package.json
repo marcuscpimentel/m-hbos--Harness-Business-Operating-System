@@ -13,15 +13,18 @@
     "apps/*"
   ],
   "scripts": {
-    "conferir": "npm run tipos && npm run padrao && npm test",
+    "conferir": "npm run tipos && npm run padrao && npm test && npm run banco:conferir",
     "tipos": "tsc --noEmit",
     "padrao": "biome ci .",
     "formatar": "biome check --write",
-    "test": "vitest run"
+    "test": "vitest run",
+    "banco:conferir": "node ferramentas/banco/conferir.ts",
+    "banco:migracao": "drizzle-kit generate && node ferramentas/banco/ajustar_migracoes.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@types/node": "22.20.8",
+    "drizzle-kit": "0.31.11",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

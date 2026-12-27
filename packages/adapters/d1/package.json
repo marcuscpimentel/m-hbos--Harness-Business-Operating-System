@@ -1,0 +1,13 @@
+{
+  "name": "@mhbos/adapter-d1",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "O banco do motor no Cloudflare D1. Só aqui existe SQL e Drizzle.",
+  "exports": {
+    "./schema": "./src/schema.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.4"
+  }
+}

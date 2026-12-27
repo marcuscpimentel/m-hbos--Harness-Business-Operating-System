@@ -1,0 +1,14 @@
+{
+  "name": "@mhbos/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Os formatos de tudo o que entra e sai do sistema.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./portas": "./src/portas.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
