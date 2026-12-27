@@ -1,0 +1,28 @@
+{
+  "name": "mhbos",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Molde de sistema de processos para empresas de qualquer tipo.",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "packages/adapters/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "conferir": "npm run tipos && npm run padrao && npm test",
+    "tipos": "tsc --noEmit",
+    "padrao": "biome ci .",
+    "formatar": "biome check --write",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}
