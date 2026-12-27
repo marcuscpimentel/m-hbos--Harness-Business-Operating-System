@@ -2,4 +2,4 @@
 
 Os formatos de tudo o que entra e sai do sistema. Quem recebe um dado confere aqui, antes de usar.
 
-**Quando:** Entra na tarefa F0-06. Descrição: `specs/CONTRATOS.md`.
+`src/` é cópia exata de `specs/contratos/src/` e não se edita à mão. Descrição: `specs/CONTRATOS.md`.

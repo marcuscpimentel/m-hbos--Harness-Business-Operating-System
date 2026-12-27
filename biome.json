@@ -6,7 +6,15 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!specs", "!controle", "!**/*.md"]
+    "includes": [
+      "**",
+      "!specs",
+      "!controle",
+      "!**/*.md",
+      "!db/migrations",
+      "!packages/contracts/src",
+      "!packages/adapters/d1/src/schema.ts"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
