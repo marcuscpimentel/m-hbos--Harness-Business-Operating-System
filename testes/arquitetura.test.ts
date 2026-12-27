@@ -1,6 +1,12 @@
 import { existsSync, globSync, readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { importacoesProibidasNoNucleo, palavrasDeNegocio, temSql, versoesSoltas } from "./arquitetura.ts";
+import {
+  importacoesProibidasNoNucleo,
+  palavrasDeNegocio,
+  riscosNaAutomacao,
+  temSql,
+  versoesSoltas,
+} from "./arquitetura.ts";
 
 const raiz = new URL("..", import.meta.url).pathname;
 const ler = (arquivo: string) => readFileSync(raiz + arquivo, "utf8");
@@ -47,6 +53,13 @@ describe("o repositório segue o AGENTS.md", () => {
     const arquivos = achar("{packages,apps}/**/*.{ts,tsx}").filter((a) => !a.startsWith("packages/adapters/"));
     expect(arquivos.filter((a) => temSql(ler(a)))).toEqual([]);
   });
+
+  test("a automação do GitHub é segura e a conferência continua ligada", () => {
+    const arquivos = achar(".github/workflows/*.{yml,yaml}");
+    expect(arquivos).toContain(".github/workflows/conferencia.yml");
+    expect(arquivos.flatMap((a) => riscosNaAutomacao(ler(a)))).toEqual([]);
+    expect(ler(".github/workflows/conferencia.yml")).toMatch(/^ {8}run: npm run conferir$/m);
+  });
 });
 
 describe("a conferência pega o erro", () => {
@@ -72,5 +85,16 @@ describe("a conferência pega o erro", () => {
   test("dada uma versão que muda sozinha, quando confere, então acusa", () => {
     expect(versoesSoltas({ dependencies: { zod: "^4.6.7", hono: "4.0.0" } })).toEqual(["zod@^4.6.7"]);
     expect(versoesSoltas({ dependencies: { "@mhbos/contracts": "*" } })).toEqual([]);
+  });
+
+  test("dada uma automação perigosa, quando confere, então acusa", () => {
+    const travada = `actions/checkout@${"a".repeat(40)}`;
+    expect(riscosNaAutomacao("on: pull_request_target\njobs:\n  - uses: actions/checkout@v7")).toEqual([
+      "versão solta: actions/checkout@v7",
+      "usa pull_request_target",
+      "não declara as permissões",
+    ]);
+    expect(riscosNaAutomacao("permissions: write-all\n    continue-on-error: true")).toHaveLength(2);
+    expect(riscosNaAutomacao(`permissions:\n  contents: read\n  - uses: ${travada} # v7`)).toEqual([]);
   });
 });
