@@ -1,4 +1,5 @@
-# Confere cada pedido de junção e a própria versão principal: tipos, padrão, testes, banco e contratos.
+# Confere cada pedido de junção e a própria versão principal: tipos, padrão, testes, banco, contratos e montagem.
+# Depois de juntar, publica no ambiente de teste da Cloudflare.
 # O nome do trabalho, "conferencia", é o que a trava da versão principal exige. Não mude sem mudar a trava.
 name: Conferência
 
@@ -8,7 +9,7 @@ on:
   push:
     branches: [main]
 
-# Só lê o código. Não tem chave nenhuma nem consegue gravar no repositório.
+# Só lê o código e não grava no repositório. As chaves da Cloudflare aparecem só nos passos que publicam.
 permissions:
   contents: read
 
@@ -38,3 +39,48 @@ jobs:
 
       - name: Conferir tudo
         run: npm run conferir
+
+  # Só depois de juntar, e só com a conferência verde. Se um passo falha, os seguintes não rodam.
+  publicar:
+    name: publicar
+    needs: conferencia
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: teste
+      url: https://mhbos.marcuscpimentel.workers.dev
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Preparar o Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Instalar as ferramentas
+        run: npm ci --ignore-scripts
+
+      - name: Atualizar o banco de teste
+        run: npx wrangler d1 migrations apply DB --remote --config apps/api/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Publicar
+        run: npx wrangler deploy --config apps/api/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Provar que está no ar
+        run: node ferramentas/publicacao/provar.ts https://mhbos.marcuscpimentel.workers.dev
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

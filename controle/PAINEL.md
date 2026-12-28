@@ -1,7 +1,7 @@
 # Painel do mHBOS
 
 **Fase atual:** 0, fundação do projeto.
-**Atualizado em:** 27/12/2026, na tarefa F0-10.
+**Atualizado em:** 27/12/2026, na tarefa F0-11.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -36,7 +36,7 @@ A fase termina quando o usuário aprova a prova final (F0-12): a conferência ba
 | [F0-08](tarefas/F0-08.md) | A trava da versão principal | 🟢 feita |
 | [F0-09](tarefas/F0-09.md) | Cloudflare: banco, endereço e chave | 🟢 feita |
 | [F0-10](tarefas/F0-10.md) | O "mHBOS no ar" | 🟢 feita |
-| [F0-11](tarefas/F0-11.md) | A publicação automática | ⚪ a fazer |
+| [F0-11](tarefas/F0-11.md) | A publicação automática | 🟡 em andamento |
 | [F0-12](tarefas/F0-12.md) | A prova final | ⚪ a fazer |
 | [F0-13](tarefas/F0-13.md) | As especificações 2.1 | ⚪ a fazer |
 
