@@ -1,0 +1,19 @@
+// O ambiente de teste do mHBOS na Cloudflare. O de verdade nasce com cada empresa, na instalação dela.
+// O número do banco não é segredo. A chave de publicar fica no cofre do GitHub e nunca entra aqui.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "mhbos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mhbos-teste",
+      "database_id": "ae82abb2-9ffc-4e5e-8d0f-fc57b5037798",
+      "migrations_dir": "../../db/migrations"
+    }
+  ]
+}
