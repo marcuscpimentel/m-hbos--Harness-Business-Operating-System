@@ -1,7 +1,7 @@
 # Painel do mHBOS
 
 **Fase atual:** 0, fundação do projeto.
-**Atualizado em:** 27/12/2026, na tarefa F0-11.
+**Atualizado em:** 27/12/2026, na correção do endereço da F0-11.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -46,7 +46,7 @@ A fase termina quando o usuário aprova a prova final (F0-12): a conferência ba
 |---|---|
 | Banco na nuvem | Um só, de teste. O de verdade nasce com cada empresa, na instalação dela |
 | Chave da Cloudflare | No cofre do GitHub, copiada direto pelo usuário |
-| Endereço | `mhbos.marcuscpimentel.workers.dev`, só para o teste |
+| Endereço | `mhbos.marcus-cpimentel.workers.dev`, só para o teste |
 | Proteção | A trava do GitHub, porque o modo de aprovação do Antigravity não protege na nuvem |
 
 ## Como o painel é atualizado
