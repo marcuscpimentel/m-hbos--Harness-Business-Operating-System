@@ -35,6 +35,13 @@ export function versoesSoltas(pacote: Record<string, unknown>): string[] {
   );
 }
 
+const SO_NA_PRINCIPAL = "\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n";
+
+/** O texto de cada trabalho de uma automação. O que vem antes do primeiro também conta. */
+function trabalhos(codigo: string): string[] {
+  return codigo.split(/^(?= {2}[\w-]+:$)/m);
+}
+
 /** Automação do GitHub: ação travada pelo código completo, permissão declarada e nada que rode com as chaves (AGENTS.md §7). */
 export function riscosNaAutomacao(texto: string): string[] {
   const linhas = texto.split("\n").map((linha) => linha.replace(/(^|\s)#.*$/, "").trimEnd());
@@ -52,5 +59,8 @@ export function riscosNaAutomacao(texto: string): string[] {
     ...soltas,
     ...riscos.filter(([padrao]) => padrao.test(codigo)).map(([, nome]) => nome),
     ...(/^permissions:/m.test(codigo) ? [] : ["não declara as permissões"]),
+    ...trabalhos(codigo)
+      .filter((t) => /\bsecrets\b/.test(t) && !(/^ {4}needs: conferencia$/m.test(t) && t.includes(SO_NA_PRINCIPAL)))
+      .map(() => "usa chave antes de juntar ou sem a conferência verde"),
   ];
 }

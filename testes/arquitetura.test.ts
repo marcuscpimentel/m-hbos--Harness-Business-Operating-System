@@ -95,6 +95,8 @@ describe("a conferência pega o erro", () => {
       "não declara as permissões",
     ]);
     expect(riscosNaAutomacao("permissions: write-all\n    continue-on-error: true")).toHaveLength(2);
+    const comChave = "permissions:\n  contents: read\njobs:\n  publicar:\n    env:\n      A: secrets.CHAVE\n";
+    expect(riscosNaAutomacao(comChave)).toEqual(["usa chave antes de juntar ou sem a conferência verde"]);
     expect(riscosNaAutomacao(`permissions:\n  contents: read\n  - uses: ${travada} # v7`)).toEqual([]);
   });
 });
