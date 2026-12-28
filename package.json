@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Molde de sistema de processos para empresas de qualquer tipo.",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.19"
   },
   "workspaces": [
     "packages/*",
@@ -13,13 +13,14 @@
     "apps/*"
   ],
   "scripts": {
-    "conferir": "npm run tipos && npm run padrao && npm test && npm run banco:conferir",
+    "conferir": "npm run tipos && npm run padrao && npm test && npm run banco:conferir && npm run api:conferir",
     "tipos": "tsc --noEmit",
     "padrao": "biome ci .",
     "formatar": "biome check --write",
     "test": "vitest run",
     "banco:conferir": "node ferramentas/banco/conferir.ts",
-    "banco:migracao": "drizzle-kit generate && node ferramentas/banco/ajustar_migracoes.ts"
+    "banco:migracao": "drizzle-kit generate && node ferramentas/banco/ajustar_migracoes.ts",
+    "api:conferir": "wrangler deploy --dry-run --config apps/api/wrangler.jsonc"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
