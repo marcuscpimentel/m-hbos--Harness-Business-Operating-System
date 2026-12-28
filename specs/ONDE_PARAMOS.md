@@ -1,6 +1,6 @@
 # Onde paramos
 
-**Atualizado em:** 22/12/2026 · **Pacote:** versão 2.0, aprovada pelo usuário em 22/12/2026
+**Atualizado em:** 27/12/2026 · **Pacote:** versão 2.1, aprovada pelo usuário em 27/12/2026
 
 Leia esta página antes de continuar.
 
@@ -8,8 +8,10 @@ Leia esta página antes de continuar.
 
 ## 1. Onde paramos
 
-- **As fases 1 (banco) e 2 (contratos) foram refeitas na versão 2.** É o mesmo ponto em que a 1.73 estava. Nenhuma fase seguinte começou.
-- **Decisões:** D-001 a D-134 (`DECISOES.md`). As da versão 2 estão no Bloco I.
+- **As fases 1 (banco) e 2 (contratos) foram refeitas na versão 2** e aprovadas em 22/12/2026.
+- **A fase 0 (fundação) foi feita em 27/12/2026** (D-135): conferência automática, versão principal travada, banco de teste e publicação automática. O painel e as fichas estão em `controle/`, na raiz do repositório.
+- **A fase 3 não começou.**
+- **Decisões:** D-001 a D-136 (`DECISOES.md`). As da versão 2 estão no Bloco I.
 - **Fase 1:** o motor (`MOTOR.md`, `BANCO.md`), os essenciais (`ESSENCIAIS.md`), a fábrica de tabelas e os pacotes (`INSTALACAO.md`), as funções e as conexões.
 - **Fase 2:** `CONTRATOS.md`, com as decisões CT-01 a CT-48.
 - **Peças prontas, fora do motor:** 18 esquemas livres (`LIVRES.md`) e os modelos gerais (`MODELOS.md`).
@@ -20,9 +22,9 @@ Leia esta página antes de continuar.
 ## 2. Próximo passo
 
 1. ~~A porta das fases 1 e 2~~ **Aprovada em 22/12/2026, às 15h35** (D-134). Os contratos, CT-01 a CT-48, estão validados.
-2. **Subir a 2.0 para o GitHub.** O pedido para o Antigravity foi entregue ao usuário na aprovação. Depois que subir, conferir se ficou igual ao pacote.
-3. **Fase 0, fundação:** repositório para código, Cloudflare, os três bancos e a conferência automática. Depende de o usuário criar as contas.
-4. **Fase 3, o núcleo.** Depois, as fases 4 a 7 (`METODO_IMPLEMENTACAO.md` §11).
+2. ~~Subir a 2.0 para o GitHub~~ **Feito em 22/12/2026.**
+3. ~~Fase 0, fundação~~ **Feita em 27/12/2026** (D-135).
+4. **Fase 3, o núcleo.** Só quando o usuário mandar. O código crítico passa pela revisão do ChatGPT (D-136). Depois, as fases 4 a 7 (`METODO_IMPLEMENTACAO.md` §11).
 
 **Uma fase só começa quando o usuário mandar.**
 
@@ -42,6 +44,7 @@ Regras dadas pelo usuário ao longo das conversas. Valem sempre.
 - **Antes de registrar algo como validado, pergunte.** O que o usuário aprova com todas as letras pode ser registrado, com a frase dele.
 - **Modo debate não tem ação:** só conversa, até o usuário mandar fazer.
 - **Antes de dizer que algo falta ou não está documentado, leia o pacote inteiro.** Em 18/12 o usuário reclamou de lacunas apontadas que já estavam nas specs: "Então leia as especificações de novo, cara. Sério, lê, entende? Lá é para estar tudo."
+- **O usuário não abre documentos.** Transcreva na conversa o que ele precisa ler, dizendo de onde é, e peça a aprovação ali. Ao pedir uma ação num site, dê o link e os passos.
 - **Só mHBOS.** É um molde para qualquer empresa. O que é da agência do usuário fica na instalação dela.
 - **Tudo documentado no pacote.** Nada importante fica só no chat.
 - **Toda versão nova vem com o pedido para subir, depois da conversa.** Ao entregar uma versão nova do pacote, primeiro converse com o usuário sobre ela; o pedido pronto para o Antigravity subir a versão para o GitHub (modelo no `METODO_IMPLEMENTACAO.md` §12.10) vem só quando ele aprovar. Frase do usuário (21/12/2026): "precisamos conversar e decidir as coisas antes de vc já sair trazendo prompt do antigravity. o prompt do antigravity é só quando a versão tiver pronta."

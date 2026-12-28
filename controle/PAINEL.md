@@ -1,7 +1,7 @@
 # Painel do mHBOS
 
-**Fase atual:** 0, fundação do projeto.
-**Atualizado em:** 27/12/2026, na correção do endereço da F0-11.
+**Fase atual:** a fase 0 terminou. A próxima é a 3, e só começa quando o usuário mandar.
+**Atualizado em:** 27/12/2026, na tarefa F0-13.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -11,7 +11,7 @@ Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o ris
 
 | Fase | O que é | Situação |
 |---|---|---|
-| 0 | Fundação: repositório, conferência automática e publicação | 🟡 em andamento |
+| 0 | Fundação: repositório, conferência automática e publicação | 🟢 feita em 27/12/2026 |
 | 1 | Banco | 🟢 aprovada em 22/12/2026 |
 | 2 | Contratos | 🟢 aprovada em 22/12/2026 |
 | 3 | As regras, em código | ⚪ a fazer |
@@ -36,9 +36,9 @@ A fase termina quando o usuário aprova a prova final (F0-12): a conferência ba
 | [F0-08](tarefas/F0-08.md) | A trava da versão principal | 🟢 feita |
 | [F0-09](tarefas/F0-09.md) | Cloudflare: banco, endereço e chave | 🟢 feita |
 | [F0-10](tarefas/F0-10.md) | O "mHBOS no ar" | 🟢 feita |
-| [F0-11](tarefas/F0-11.md) | A publicação automática | 🟡 em andamento |
-| [F0-12](tarefas/F0-12.md) | A prova final | ⚪ a fazer |
-| [F0-13](tarefas/F0-13.md) | As especificações 2.1 | ⚪ a fazer |
+| [F0-11](tarefas/F0-11.md) | A publicação automática | 🟢 feita |
+| [F0-12](tarefas/F0-12.md) | A prova final | 🟢 feita |
+| [F0-13](tarefas/F0-13.md) | As especificações 2.1 | 🟢 feita |
 
 ## Decisões da fase 0
 
@@ -47,6 +47,7 @@ A fase termina quando o usuário aprova a prova final (F0-12): a conferência ba
 | Banco na nuvem | Um só, de teste. O de verdade nasce com cada empresa, na instalação dela |
 | Chave da Cloudflare | No cofre do GitHub, copiada direto pelo usuário |
 | Endereço | `mhbos.marcus-cpimentel.workers.dev`, só para o teste |
+| Revisão do ChatGPT | Obrigatória no código crítico, a partir da fase 3 |
 | Proteção | A trava do GitHub, porque o modo de aprovação do Antigravity não protege na nuvem |
 
 ## Como o painel é atualizado

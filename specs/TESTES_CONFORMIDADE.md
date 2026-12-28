@@ -50,11 +50,11 @@ python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1
 
 | Teste | Resultado | Detalhe |
 |---|---|---|
-| Toda decisão e pergunta citada existe | ✅ | 134 decisões |
-| Toda decisão está no índice | ✅ | 134 no índice |
-| Todo arquivo citado nos documentos atuais existe | ✅ | 19 documentos |
+| Toda decisão e pergunta citada existe | ✅ | 136 decisões |
+| Toda decisão está no índice | ✅ | 136 no índice |
+| Todo arquivo citado nos documentos atuais existe | ✅ | 21 documentos |
 | O que os registros antigos citam está no pacote ou no histórico | ✅ |  |
-| A versão é a mesma na entrada e no histórico de versões | ✅ | 2.0 × 2.0 |
+| A versão é a mesma na entrada e no histórico de versões | ✅ | 2.1 × 2.1 |
 | Os números citados batem com o que existe | ✅ | 45 tabelas no motor, 647 colunas, 39 ferramentas |
 | Nenhuma tabela ou coluna do motor fala de um negócio | ✅ | 45 tabelas |
 | O nome antigo do projeto não sobrou | ✅ |  |

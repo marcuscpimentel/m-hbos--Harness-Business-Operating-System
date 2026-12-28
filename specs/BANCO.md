@@ -23,7 +23,7 @@ python3 gerar_motor.py        # o banco em SQLite e em Postgres, e o dicionário
 python3 conferir_drizzle.py   # gera o esquema Drizzle, a migração, e confere se o banco é o mesmo
 ```
 
-Depois da primeira empresa no ar, cada mudança é uma migração nova: gerar, ler o SQL, aplicar no banco local, no de teste e no de produção. O core só cria e acrescenta.
+Depois da primeira empresa no ar, cada mudança é uma migração nova: gerar, ler o SQL, aplicar no banco local, no de teste e no de produção de cada empresa. O core só cria e acrescenta.
 
 **Tabela de um esquema.** Não tem migração. Muda-se a definição, o sistema mostra o que vai acontecer e a fábrica aplica (`INSTALACAO.md` §2).
 

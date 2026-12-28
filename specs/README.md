@@ -2,7 +2,7 @@
 
 Um molde de sistema para empresas de qualquer tipo. A empresa instala, cria os seus processos, liga uns aos outros e escolhe que dados guarda. Em cada etapa trabalha uma pessoa, um agente de IA ou uma função. As decisões são sempre de uma pessoa.
 
-> **Situação:** em especificação, versão 2.0. O banco e os contratos estão desenhados e provados. O código do sistema vem nas próximas fases.
+> **Situação:** versão 2.1. O banco e os contratos estão desenhados e provados, e a fundação do repositório está pronta: conferência e publicação automáticas. As regras do sistema, em código, vêm na fase 3.
 
 ## Por onde começar
 

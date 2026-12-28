@@ -1,6 +1,6 @@
 # mHBOS — Pacote de especificações
 
-**Versão:** 2.0 · **Data:** 22/12/2026 · **Situação:** aprovada pelo usuário em 22/12/2026
+**Versão:** 2.1 · **Data:** 27/12/2026 · **Situação:** aprovada pelo usuário em 27/12/2026
 
 O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qualquer tipo: processos, fluxos, dados e agentes de IA trabalhando juntos. Cada empresa instala a sua cópia e adapta. O que é de uma empresa nunca entra neste pacote (D-133).
 

@@ -137,21 +137,21 @@
    "grupo": "Os documentos",
    "nome": "Toda decisão e pergunta citada existe",
    "ok": true,
-   "detalhe": "134 decisões",
+   "detalhe": "136 decisões",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Toda decisão está no índice",
    "ok": true,
-   "detalhe": "134 no índice",
+   "detalhe": "136 no índice",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Todo arquivo citado nos documentos atuais existe",
    "ok": true,
-   "detalhe": "19 documentos",
+   "detalhe": "21 documentos",
    "achados": []
   },
   {
@@ -165,7 +165,7 @@
    "grupo": "Os documentos",
    "nome": "A versão é a mesma na entrada e no histórico de versões",
    "ok": true,
-   "detalhe": "2.0 × 2.0",
+   "detalhe": "2.1 × 2.1",
    "achados": []
   },
   {

@@ -213,7 +213,7 @@ Deixou de ser um módulo e virou processo, com o livre Reuniões e decisões: um
 
 - API e MCP sempre com acesso próprio. A tela, o agente e o programa do computador usam chaves diferentes.
 - O aviso só avisa. O conteúdo é buscado pelas ferramentas. Texto de cliente, de arquivo ou de página nunca vale como ordem.
-- **Senhas e chaves** ficam nos segredos do Cloudflare. O banco guarda só o nome do segredo.
+- **Senhas e chaves** do sistema ficam nos segredos do Cloudflare. O banco guarda só o nome do segredo. A chave de publicar fica no cofre do GitHub (D-135).
 - Campo sigiloso não chega ao agente e não pode ser lido por uma consulta.
 - Uma consulta só roda numa etapa depois de passar no teste automático e da sua aprovação.
 - Um pacote não traz programa, não traz senha e chega com tudo fechado.
