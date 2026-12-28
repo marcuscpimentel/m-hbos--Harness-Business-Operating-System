@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1 — 27/12/2026, aprovada pelo usuário
+
+O que a fase 0 decidiu e mostrou na prática. Nada mudou no motor, no banco, nos contratos nem nas peças.
+
+- **Um banco só na nuvem, de teste** (D-135). Antes eram três. O de produção nasce com cada empresa.
+- **A chave de publicar** fica no cofre do GitHub (D-135).
+- **A proteção é a trava do GitHub** (D-135), porque o Antigravity não pede aprovação na nuvem.
+- **Quem roda os testes** é o Claude, antes de enviar, e o GitHub, a cada pedido (D-135). O ambiente do Antigravity não acessa o registro do npm.
+- **Novo:** a publicação automática, o endereço de teste e a pasta `ferramentas/` (D-135).
+- **A revisão do ChatGPT no nível A continua** e é obrigatória a partir da fase 3 (D-136).
+- **Pesquisa da fase 0** com as versões das ferramentas: `benchmarks/BM-F0_FUNDACAO.md`.
+- **Documentos acertados:** método (§2, §3, §6, §11 e §12), `BANCO.md`, `ESPECIFICACAO_TECNICA.md`, `ONDE_PARAMOS.md`, `README.md` e o comentário do `motor/d1/wrangler.jsonc`.
+
 ## 2.0 — 22/12/2026, aprovada pelo usuário
 
 Refatoração do que a 1.73 tinha feito: as fases 1 (banco) e 2 (contratos). Nenhuma fase nova começou. O planejamento das outras continua no `METODO_IMPLEMENTACAO.md`.

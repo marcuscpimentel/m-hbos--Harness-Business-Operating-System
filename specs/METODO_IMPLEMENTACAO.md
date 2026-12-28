@@ -1,7 +1,7 @@
 # Método de implementação — mHBOS
 
 
-**Status:** validado · 07/12/2026 · usuário (D-028) · compatibilizado em 16/12/2026 com as decisões até a D-042 (`historico/v1.73/COMPATIBILIZACAO.md`) · em 21/12/2026, o fluxo de trabalho nas fases de código (§12, D-056) · em 22/12/2026, os nomes e a situação das fases 1 e 2 pela versão 2.0. O planejamento é o mesmo da 1.73
+**Status:** validado · 07/12/2026 · usuário (D-028) · compatibilizado em 16/12/2026 com as decisões até a D-042 (`historico/v1.73/COMPATIBILIZACAO.md`) · em 21/12/2026, o fluxo de trabalho nas fases de código (§12, D-056) · em 22/12/2026, os nomes e a situação das fases 1 e 2 pela versão 2.0. O planejamento é o mesmo da 1.73 · em 27/12/2026, o que a fase 0 decidiu (D-135, D-136)
 **Diretriz do usuário (D-026):** não sair "criando código"; construir de forma **encadeada**, com **benchmarks e melhores práticas de mercado**. Ordem pedida: modelagem física → telas para validação → pré-MVP → testes com casos reais.
 
 ---
@@ -34,6 +34,7 @@ mhbos/
 ├── controle/                 ← painel e fichas das tarefas de código, para o usuário acompanhar (§12.4, D-056)
 ├── specs/                    ← ESTE PACOTE (fonte de verdade, versionado)
 ├── skills/                   ← Skills das tarefas (SKILL.md + apoio), lidas pelo executor local (D-032)
+├── ferramentas/              ← programas de apoio: conferir o banco e provar a publicação. Não vão para o ar (D-135)
 ├── db/
 │   ├── migrations/           ← migrações SQL versionadas do D1 (0001_..., 0002_...)
 │   └── seeds/                ← dados de exemplo fictícios para desenvolvimento e testes
@@ -49,7 +50,7 @@ mhbos/
 │   ├── iniciador/            ← conector que abre o Codex quando o botão "ferramenta preferida" está nele (D-057)
 │   ├── computador/           ← programa do computador: baixa e envia os arquivos da etapa, e o porteiro (D-111, D-127)
 │   └── portal/               ← Área do cliente: app à parte, fora do MVP do sistema principal (D-034)
-└── .github/workflows/        ← CI: tipos, lint, testes, migrações
+└── .github/workflows/        ← CI: tipos, lint, testes, banco e publicação no ambiente de teste
 ```
 
 **Onde guardar (Q-001, respondida):** um **repositório no GitHub**, com o pacote de especificações na pasta `specs/` (D-028).
@@ -60,7 +61,7 @@ mhbos/
 
 | Fase | Entrega | Porta de qualidade (o usuário valida) |
 |---|---|---|
-| **0. Fundação do projeto** | Repositório, `CLAUDE.md` (gerado a partir da ESPECIFICAÇÃO §2 e §15), CI, conta Cloudflare, ambientes de desenvolvimento e produção | `CLAUDE.md` revisado |
+| **0. Fundação do projeto** | Repositório, `CLAUDE.md` (gerado a partir da ESPECIFICAÇÃO §2 e §15), CI, conta Cloudflare, ambiente de teste com publicação automática (D-135) | `AGENTS.md` revisado e a prova final |
 | **1. Modelagem física** (primeira etapa pedida) | **Diagrama entidade-relacionamento**, dicionário de dados, migrações SQL, índices para as consultas frequentes, dados de exemplo | Diagrama e "consultas-chave" (por exemplo, pendências do dia, fila de IA, funil) validados com dados de exemplo |
 | **2. Contratos** | Esquemas únicos (entidades, JSON de Modelos, API, ferramentas MCP), dos quais saem os tipos para todos os adaptadores | Contratos revisados |
 | **3. Núcleo de domínio** | Estados, motor de execução (liberação, ligações, fluxos, pontos, prazos), fábrica de tabelas, ações dos essenciais, histórico, configurações, com **testes de cenário em linguagem de negócio** | Cenários lidos e aprovados ("dado… quando… então…") |
@@ -69,11 +70,11 @@ mhbos/
 | **6. Pré-MVP** | Todas as fatias integradas e implantadas | Uso pelo usuário |
 | **7. Testes com casos reais** | Processos reais (post, agenda de conteúdos, proposta, os 5 serviços) rodando de verdade | Ajustes registrados como decisões |
 
-**Situação em 22/12/2026:**
+**Situação em 27/12/2026:**
 
 | Fase | Situação |
 |---|---|
-| 0 | Não feita. Depende de o usuário criar as contas |
+| 0 | Feita em 27/12/2026 (D-135). O registro de cada tarefa está em `controle/`, na raiz do repositório |
 | 1 e 2 | Refeitas na versão 2.0 e aprovadas em 22/12/2026 (D-134) |
 | 3 a 7 | Não começaram. Uma fase só começa quando o usuário mandar |
 
@@ -123,9 +124,9 @@ A ordem pode ser revista. A fatia 1 vem primeiro porque **todo o resto depende d
 - **Portas e adaptadores com injeção de dependências** (D-036): casos de uso recebem as dependências; um ponto único de montagem por app; **testes de contrato** dos repositórios que rodam contra qualquer adaptador de banco.
 - **Histórico gravado na mesma transação** de cada mudança (ESPEC §11).
 - **Índice para toda consulta frequente.** O D1 cobra linhas percorridas (D-003). As consultas seguem o `BANCO.md` §4, e cada consulta-chave tem um teto de linhas lidas, testado no CI (F-11).
-- **Segredos** só nos *secrets* do Cloudflare.
+- **Segredos:** os do sistema, nos *secrets* do Cloudflare; a chave de publicar, nos do GitHub (D-135).
 - **Conventional commits** e versionamento semântico das versões do sistema.
-- **Ambientes separados:** local, *staging* e produção, com bancos distintos.
+- **Ambientes separados:** local e teste, com bancos distintos. O de produção é de cada empresa e nasce na instalação dela (D-135).
 
 ---
 
@@ -197,13 +198,14 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 - lacunas de especificação viram perguntas, e não código inventado.
 
 ### Fase 0 — Fundação do projeto
+*Feita em 27/12/2026 (D-135). Pesquisa e versões das ferramentas: `benchmarks/BM-F0_FUNDACAO.md`.*
 - Criar o repositório no GitHub com a estrutura de monorepo (§2) e levar este pacote para `specs/`.
 - Escrever o **`CLAUDE.md`** (a "constituição"): princípios (ESPEC §2), anti-requisitos (§15), comandos, padrão de código, regras do ciclo de tarefas (§5). Com a §12.8, esse conteúdo vai para o `AGENTS.md`, e o `CLAUDE.md` aponta para ele.
 - **Usuário:** criar a conta Cloudflare dedicada.
-- Criar os bancos D1 de desenvolvimento, *staging* e produção, e configurar o Wrangler.
-- CI no GitHub Actions: checagem de tipos, lint, testes e verificação das migrações.
-- Padrões: TypeScript estrito, formatação automática, *conventional commits*, segredos no Cloudflare.
-- Fluxo de trabalho com várias IAs (§12, D-056): `AGENTS.md` com as regras e o `CLAUDE.md` apontando para ele, a pasta `controle/` com o painel, a regra do GitHub que trava a versão principal e o ambiente do Antigravity (instalação das dependências e chaves guardadas nele).
+- Criar o banco D1 de teste e configurar o Wrangler. O de desenvolvimento é local, e o de produção é de cada empresa.
+- CI no GitHub Actions: checagem de tipos, lint, testes, o banco contra a especificação e, depois de juntar, a publicação no ambiente de teste.
+- Padrões: TypeScript estrito, formatação automática, *conventional commits*, segredos nos cofres da Cloudflare e do GitHub.
+- Fluxo de trabalho com várias IAs (§12, D-056): `AGENTS.md` com as regras e o `CLAUDE.md` apontando para ele, a pasta `controle/` com o painel, e a regra do GitHub que trava a versão principal. O Antigravity não recebe chave nenhuma.
 - **Porta:** `CLAUDE.md` aprovado e um "olá mundo" publicado no Cloudflare pelo CI.
 
 ### Fase 1 — Modelagem física (banco de dados)
@@ -251,7 +253,7 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 - Caminhos principais clicáveis: aplicar processo, montar um fluxo, validar ponto, executar roteiro, iniciar reunião, criar e enviar proposta.
 - **Porta:** o usuário valida as telas antes de qualquer implementação de interface.
 
-### Fase 5 — Fatias verticais (cada uma de ponta a ponta: banco → núcleo → API e MCP → tela → testes → *staging* → demonstração)
+### Fase 5 — Fatias verticais (cada uma de ponta a ponta: banco → núcleo → API e MCP → tela → testes → ambiente de teste → demonstração)
 As oito fatias do §4, na ordem de lá.
 - **Porta de cada fatia:** demonstração para o usuário.
 
@@ -288,9 +290,9 @@ As oito fatias do §4, na ordem de lá.
 
 | Quem | O que faz |
 |---|---|
-| **Usuário** | Dono do produto. Faz o trabalho braçal: copia e cola entre as ferramentas, aprova as ações do Antigravity e aperta o botão de *merge* (explicado no 12.3). **Não gerencia a parte técnica.** Frase dele: "eu não quero ter que gerenciar na parte técnica, pensante, de planejamento. o trabalho braçal eu vou fazer". |
-| **Claude** (conversa de especificação) | Arquiteto e desenvolvedor do código importante. Planeja, divide o trabalho em tarefas, escreve o pedido e a ficha de cada tarefa, escreve o código e os testes do nível A, confere cada entrega no repositório e diz "pode juntar". Também mantém este pacote. Lê o repositório porque ele é público, mas não escreve nele. |
-| **Antigravity** (agentes na nuvem do Google) | Executor com acesso ao GitHub. Coloca no lugar o código pronto, desenvolve as tarefas dos níveis B e C, roda os testes na máquina dele, confere as telas com o navegador próprio, faz o *commit* (o registro de uma mudança no repositório), abre o *pull request* (o pedido para juntar uma mudança à versão principal) e atualiza o controle (12.4). Usa os modelos Claude nas tarefas importantes e o Gemini nas simples. |
+| **Usuário** | Dono do produto. Faz o trabalho braçal: copia e cola entre as ferramentas e aperta o botão de *merge* (explicado no 12.3). **Não gerencia a parte técnica.** Frase dele: "eu não quero ter que gerenciar na parte técnica, pensante, de planejamento. o trabalho braçal eu vou fazer". |
+| **Claude** (conversa de especificação) | Arquiteto e desenvolvedor do código importante. Planeja, divide o trabalho em tarefas, escreve o pedido e a ficha de cada tarefa, escreve o código e os testes do nível A, roda os testes antes de enviar, confere cada entrega no repositório e diz "pode juntar". Também mantém este pacote. Lê o repositório porque ele é público, mas não escreve nele. |
+| **Antigravity** (agentes na nuvem do Google) | Executor com acesso ao GitHub. Coloca no lugar o código pronto, desenvolve as tarefas dos níveis B e C, faz o *commit* (o registro de uma mudança no repositório), abre o *pull request* (o pedido para juntar uma mudança à versão principal) e atualiza o controle (12.4). Usa os modelos Claude nas tarefas importantes e o Gemini nas simples. |
 | **ChatGPT Pro** | Segunda opinião. Revisa o código do nível A e, quando a cota do Claude apertar, desenvolve partes menos críticas. Não tem acesso ao GitHub: recebe tudo por colagem. |
 
 **Continua como está (§5, item 6):** quem escreveu um código nunca é quem revisa esse código.
@@ -310,10 +312,10 @@ Cada tarefa de código recebe um nível, e o nível decide quem faz.
 Detalha quem faz cada passo do §5:
 
 1. **Pedido.** O Claude escreve o pedido da tarefa (formato no 12.5) e a ficha (12.4).
-2. **Execução.** O usuário cola o pedido no Antigravity, com o arquivo anexado quando houver código pronto. O Antigravity trabalha numa *branch* (uma cópia separada do código, sem mexer na versão principal), roda os testes, faz o *commit* e abre o *pull request*.
+2. **Execução.** O usuário cola o pedido no Antigravity, com o arquivo anexado quando houver código pronto. O Antigravity trabalha numa *branch* (uma cópia separada do código, sem mexer na versão principal), confere se os arquivos chegaram iguais, faz o *commit* e abre o *pull request*.
 3. **Relatório.** O Antigravity devolve o relatório no formato padrão (12.5). O usuário traz o relatório para o Claude.
 4. **Conferência.** O Claude abre a *branch* no GitHub e confere a entrega contra a especificação e o pedido.
-5. **Revisão extra (só nível A).** O Claude monta o pacote de revisão (o trecho da especificação e a mudança). O usuário cola no ChatGPT e traz o parecer.
+5. **Revisão extra (só nível A, obrigatória a partir da fase 3, D-136).** O Claude monta o pacote de revisão (o trecho da especificação e a mudança). O usuário cola no ChatGPT e traz o parecer.
 6. **Correção, se precisar.** O Claude escreve o pedido de correção, e o ciclo volta ao passo 2.
 7. **Merge.** *Merge* é juntar a *branch* à versão principal. O usuário só aperta o botão de *merge*, no app do GitHub, depois que o Claude disser "pode juntar". Frase dele: "pode ser".
 8. **Registro.** A ficha e o painel ficam atualizados (12.4).
@@ -348,20 +350,19 @@ Frase do usuário: "eu preciso que tudo siga procedimento documental que permita
 - o trecho da especificação ou a decisão de onde ela vem;
 - os arquivos que podem ser mexidos e o que não pode ser tocado;
 - o modo: "aplicar exatamente" (nível A) ou "desenvolver";
-- os testes que precisam passar;
+- os testes que precisam passar, e quem roda (12.6);
 - o que conta como pronto;
 - o que atualizar na ficha e no painel.
 
 **Relatório** (devolvido pelo Antigravity):
 - o que foi feito e em quais arquivos;
-- a saída real dos testes (escrever "funcionou" não vale; §5, item 5);
-- nas telas, o print do navegador;
+- a saída real dos comandos do pedido (escrever "funcionou" não vale; §5, item 5);
 - as dúvidas e o que ficou de fora.
 
 ### 12.6 Testes
 
 Três barreiras, nesta ordem:
-1. **Antes de enviar:** o Antigravity roda os testes na máquina dele e cola o resultado real no relatório. Nas telas, manda também o print do navegador.
+1. **Antes de enviar:** o Claude roda os testes e ensaia a entrega numa cópia limpa. No que o Antigravity escreve (níveis B e C), o Claude roda os testes na *branch*, antes de dizer "pode juntar". O ambiente do Antigravity não acessa o registro do npm, então ele não roda testes (D-135).
 2. **Na hora do envio:** o GitHub roda os testes sozinho a cada *pull request* (§6; é grátis em repositório público). Se der vermelho, a mudança não entra.
 3. **Validação do usuário (continua como está, fase 3):** ele lê os cenários em português ("dado… quando… então…") e aprova.
 
@@ -369,10 +370,10 @@ No nível A, o Claude escreve os testes antes do código, e o código só é ace
 
 ### 12.7 Segurança
 
-- **Aprovação no Antigravity (validado):** o Antigravity trabalha no modo que pede a aprovação do usuário antes de cada ação sensível ("Request Review"). O modo que vem de fábrica nos agentes na nuvem roda tudo sem perguntar e precisa ser trocado. Frase do usuário: "não tem problema eu dar aprovação toda hora".
+- **Aprovação no Antigravity (mudou, D-135):** o modo que pede aprovação antes de cada ação ("Request Review") foi ligado e testado em 22/12/2026, e na nuvem ele roda sem perguntar. Quem protege é a trava da versão principal.
 - **Merge só pelo usuário (validado):** como no 12.3, passo 7.
-- **Versão principal travada:** uma regra do GitHub (gratuita em repositório público) impede mudança direta na versão principal. Tudo passa por *pull request*, com os testes passando.
-- **Chaves e senhas (continua como está, §6):** só nos *secrets* do Cloudflare. No Antigravity, as chaves ficam guardadas nele, que nunca as mostra dentro do ambiente. Nada disso vai para o repositório, que é público. Também nunca entram dados reais.
+- **Versão principal travada:** uma regra do GitHub (gratuita em repositório público) impede mudança direta na versão principal. Tudo passa por *pull request*, com a conferência verde. Vale também para o dono: a lista de exceções fica vazia.
+- **Chaves e senhas (§6, D-135):** as do sistema, nos *secrets* do Cloudflare; a de publicar, nos do GitHub, copiada direto pelo usuário. Nenhuma IA recebe chave. Nada disso vai para o repositório, que é público. Também nunca entram dados reais.
 - **Uma IA por parte do código:** duas IAs nunca mexem no mesmo arquivo ao mesmo tempo.
 - **Especificações:** o Antigravity nunca altera `specs/` por conta própria. A pasta só muda com uma versão nova deste pacote, vinda da conversa de especificação, com a tag `specs-v<versão>`.
 
@@ -410,10 +411,10 @@ Tarefa: atualizar as especificações para a versão X.YY.
 
 4. Não mexa em nada fora da pasta "specs".
 
-5. Faça um único commit com a mensagem:
-   "specs: versão X.YY"
+5. Trabalhe numa branch. Faça um único commit com a mensagem:
+   "docs(specs): versão X.YY"
 
-6. Crie a tag "specs-vX.YY" nesse commit.
+6. Crie a tag "specs-vX.YY" nesse commit, envie a branch e a tag e abra um pull request. Não faça o merge.
 
 7. Ao final, me mostre três listas: arquivos adicionados, alterados e apagados.
 ```
@@ -421,6 +422,6 @@ Tarefa: atualizar as especificações para a versão X.YY.
 ### 12.11 Limites conhecidos (pesquisa de 21/12/2026)
 
 - **Arquivos enviados ao Antigravity:** no máximo 8 MB por arquivo e 50 arquivos por projeto.
-- **Modo de fábrica do Antigravity:** roda tudo sem perguntar (ver 12.7).
+- **Antigravity na nuvem:** roda tudo sem perguntar, mesmo no modo que pede aprovação (ver 12.7), e não acessa o registro do npm (visto em 27/12/2026).
 - **Revisor automático do Gemini no GitHub:** a versão gratuita foi encerrada em 2026. A revisão fica com o Claude e o ChatGPT.
 - **O Jules** (o agente anterior do Google) já não aceita tarefas e sai do ar em 31/12/2026. Não usar.

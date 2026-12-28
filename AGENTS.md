@@ -112,6 +112,7 @@ Mensagem de commit: `tipo(parte): frase curta`, em português. Tipos: `feat`, `f
 | `npm run formatar` | Acerta a formatação, só nos arquivos da tarefa |
 | `npm test` | Roda os testes |
 | `npm run banco:conferir` | Confere se o esquema do banco é o que `specs/` manda e se a migração se aplica |
+| `npm run api:conferir` | Monta a API sem publicar |
 
 Os comandos nascem na tarefa F0-05 e na F0-06. Antes delas, o pedido diz o que rodar.
 
@@ -128,6 +129,7 @@ Os comandos nascem na tarefa F0-05 e na F0-06. Antes delas, o pedido diz o que r
 | `apps/channel` · `apps/iniciador` · `apps/computador` | O que roda no computador do usuário |
 | `apps/portal` | A área do cliente. Fora da primeira entrega |
 | `db/` | Migrações e dados fictícios |
+| `ferramentas/` | Programas de apoio ao desenvolvimento. Não vão para o ar |
 | `skills/` | As skills das etapas |
 
 ## 7. Segurança

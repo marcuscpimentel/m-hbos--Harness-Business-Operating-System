@@ -140,6 +140,8 @@
 | D-132 | Nenhuma etapa é pulada por condição | **Validada** |
 | D-133 | O mHBOS é um molde; o que é de uma empresa fica fora dele | **Validada** |
 | D-134 | A versão 2.0 está aprovada: as fases 1 e 2, refeitas | **Validada** |
+| D-135 | A fundação: um banco de teste, a chave no GitHub, a trava e a publicação automática | **Validada** |
+| D-136 | A revisão do ChatGPT no código crítico vale a partir da fase 3 | **Validada** |
 
 Formato de cada item: **status · data · origem**, seguido de contexto, decisão, alternativas consideradas, consequências e conflitos.
 
@@ -2895,3 +2897,33 @@ Fica registrado para não voltar por engano.
 **Decisão.** O banco e os contratos da versão 2.0 estão aprovados. As decisões CT-01 a CT-48 passam a validadas, e a D-047 sai de proposta. Vale só para as fases 1 e 2: cada fase seguinte começa quando o usuário mandar.
 
 **Tipo:** aprovação. **Toca:** D-044, D-045, D-047.
+
+### D-135 — A fundação: um banco de teste, a chave no GitHub, a trava e a publicação automática
+**Status:** validada · 27/12/2026 · usuário
+
+**Decisão.**
+
+1. **Banco na nuvem:** um só, de teste. Quem desenvolve usa um banco local. O de produção nasce com cada empresa, na instalação dela. Frase do usuário: "velho, é 1 banco só kkkk".
+2. **Chave de publicar:** no cofre do GitHub, copiada direto pelo usuário. Só publica e mexe no banco, só nessa conta, e vale um ano. As chaves do próprio sistema continuam nos segredos da Cloudflare.
+3. **Proteção:** a trava do GitHub. Ninguém muda a versão principal direto, nem o dono, e só se junta com a conferência verde. O modo do Antigravity que pede aprovação não vale na nuvem.
+4. **Testes:** o Claude roda antes de enviar, e o GitHub, a cada pedido de junção. O Antigravity não roda, porque o ambiente dele não acessa o registro do npm.
+5. **Publicação automática:** depois de cada junção, o GitHub confere, atualiza o banco de teste, publica e prova que está no ar. Se um passo falha, os seguintes não rodam.
+6. **Endereço de teste:** `mhbos.marcus-cpimentel.workers.dev`. A Cloudflare põe sempre o nome do sistema na frente do nome da conta.
+7. **Pasta `ferramentas/`** na raiz do repositório, para os programas de apoio ao desenvolvimento.
+
+**Tipo:** alteração (itens 1 a 4) e novo (itens 5 a 7). **Toca:** D-028, D-056.
+
+**Motivo.** Os três bancos serviriam a uma empresa só, e o mHBOS é um molde (D-133). O resto foi o que a prática da fase 0 mostrou.
+
+**Provado em 27/12/2026:** um erro de propósito ficou vermelho e não pôde ser juntado; a mudança direta foi recusada ao dono; as 45 tabelas do motor estão no banco de teste; a página abre na internet.
+
+**Limite.** A trava não impede que uma IA com acesso junte um pedido verde. Isso continua sendo regra escrita: quem junta é o usuário.
+
+### D-136 — A revisão do ChatGPT no código crítico vale a partir da fase 3
+**Status:** validada · 27/12/2026 · usuário ("Sim")
+
+**Decisão.** O código do nível A passa pela revisão do ChatGPT antes de o Claude dizer "pode juntar", como o método já pedia (§12.3). Na fase 0 isso não foi feito. A partir da fase 3, é obrigatório.
+
+**Tipo:** reforço. **Toca:** D-056.
+
+**Motivo.** Na fase 0, quase tudo era cópia do que já estava aprovado. Na fase 3, é código novo, com as regras do sistema.
