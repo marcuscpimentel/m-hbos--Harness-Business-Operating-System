@@ -10,7 +10,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 /** Nomes das tabelas: tipam as colunas `entidade` (L-14), que apontam para qualquer registro. */
-export const NOMES_TABELAS = ["ator", "credencial_acesso", "evento_historico", "evento_sistema", "configuracao", "sugestao", "item_sugestao", "regra_lembrete", "notificacao", "setor", "skill", "modelo_etapa", "versao_modelo_etapa", "modelo_processo", "versao_modelo_processo", "versao_processo_sequencia", "fluxo", "versao_fluxo", "funcao", "versao_funcao", "uso_peca", "conexao", "acao_conexao", "chamada", "esquema_instalado", "definicao_tabela", "definicao_campo", "peca_instalada", "fluxo_aplicado", "processo_aplicado", "ligacao_aplicada", "etapa", "ponto_ancoragem", "item_validacao", "resultado_teste", "sessao_agente", "execucao", "ajuste", "entrega", "arquivo", "informacao_compartilhada", "aprendizado", "gatilho_evento", "rotina", "ocorrencia"] as const;
+export const NOMES_TABELAS = ["ator", "credencial_acesso", "evento_historico", "evento_sistema", "configuracao", "sugestao", "item_sugestao", "regra_lembrete", "notificacao", "setor", "skill", "modelo_etapa", "versao_modelo_etapa", "modelo_processo", "versao_modelo_processo", "versao_processo_sequencia", "bloco", "versao_bloco", "funcao", "versao_funcao", "uso_peca", "conexao", "acao_conexao", "chamada", "esquema_instalado", "definicao_tabela", "definicao_campo", "peca_instalada", "bloco_aplicado", "processo_aplicado", "ligacao_aplicada", "etapa", "ponto_ancoragem", "item_validacao", "resultado_teste", "sessao_agente", "execucao", "ajuste", "entrega", "arquivo", "informacao_compartilhada", "aprendizado", "mh_parte_context", "mh_context", "mh_context_registro", "mh_centralizador", "mh_item", "mh_fato", "mh_receita", "gatilho_evento", "rotina", "ocorrencia"] as const;
 export type NomeTabela = (typeof NOMES_TABELAS)[number];
 
 /**
@@ -43,9 +43,9 @@ export interface EsquemasJson {
   /**  */
   "FiltroGatilho": unknown;
   /**  */
-  "Fluxo": unknown;
+  "Bloco": unknown;
   /**  */
-  "FluxoCongelado": unknown;
+  "BlocoCongelado": unknown;
   /**  */
   "Funcao": unknown;
   /**  */
@@ -64,6 +64,8 @@ export interface EsquemasJson {
   "PecaPacote": unknown;
   /**  */
   "PreenchimentoGatilho": unknown;
+  /** O prazo de um item que se repete: um dia do mês, ou dias depois do começo ou do fim do período */
+  "PrazoDoPeriodo": unknown;
   /**  */
   "PreparoPonto": unknown;
   /**  */
@@ -239,7 +241,7 @@ export const evento_sistema = sqliteTable(
     /** Número crescente, sem buracos: o cursor de quem lê */
     ordem: integer("ordem").notNull(),
     /** Que fato aconteceu */
-    tipo: text("tipo", { enum: ["etapa_pronta", "ponto_aguardando_validacao", "ponto_aprovado", "testes_esgotados", "processo_iniciado", "processo_concluido", "etapa_falhou", "fluxo_iniciado", "fluxo_concluido", "fluxo_parado", "conexao_com_problema", "chamada_espera_voce", "registro_criado", "registro_alterado"] }).notNull(),
+    tipo: text("tipo", { enum: ["etapa_pronta", "ponto_aguardando_validacao", "ponto_aprovado", "testes_esgotados", "processo_iniciado", "processo_concluido", "etapa_falhou", "bloco_iniciado", "bloco_concluido", "bloco_parado", "conexao_com_problema", "chamada_espera_voce", "registro_criado", "registro_alterado", "item_liberado", "item_concluido", "item_prazo_em_risco", "item_com_problema", "assunto_fechado", "context_alterado"] }).notNull(),
     /** Em que tabela */
     entidade: text("entidade").notNull(),
     /** Em que registro */
@@ -668,9 +670,9 @@ export const versao_processo_sequencia = sqliteTable(
   ],
 );
 
-/** fluxo (registro): O mapa que liga processos. O conteúdo fica nas versões. */
-export const fluxo = sqliteTable(
-  "fluxo",
+/** bloco (registro): O mapa que liga processos. O conteúdo fica nas versões. */
+export const bloco = sqliteTable(
+  "bloco",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
@@ -698,24 +700,24 @@ export const fluxo = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_fluxo__situacao_valores", sql`situacao IN ('ativo', 'arquivado')`),
-    uniqueIndex("uq_fluxo__nome").on(t.nome).where(sql`excluido_em IS NULL`),
-    index("ix_fluxo__setor_id").on(t.setor_id),
+    check("ck_bloco__situacao_valores", sql`situacao IN ('ativo', 'arquivado')`),
+    uniqueIndex("uq_bloco__nome").on(t.nome).where(sql`excluido_em IS NULL`),
+    index("ix_bloco__setor_id").on(t.setor_id),
   ],
 );
 
-/** versao_fluxo (inclusao): Uma versão do fluxo, guardada sem mudar. */
-export const versao_fluxo = sqliteTable(
-  "versao_fluxo",
+/** versao_bloco (inclusao): Uma versão do bloco, guardada sem mudar. */
+export const versao_bloco = sqliteTable(
+  "versao_bloco",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
-    /** O fluxo */
-    fluxo_id: text("fluxo_id").notNull().references((): AnySQLiteColumn => fluxo.id),
+    /** O bloco */
+    bloco_id: text("bloco_id").notNull().references((): AnySQLiteColumn => bloco.id),
     /** Número da versão */
     numero: integer("numero").notNull(),
     /** A peça inteira: o que recebe, como começa, processos, ligações e informação compartilhada */
-    definicao: text("definicao", { mode: "json" }).$type<EsquemasJson["Fluxo"]>().notNull(),
+    definicao: text("definicao", { mode: "json" }).$type<EsquemasJson["Bloco"]>().notNull(),
     /** Quando foi publicada */
     publicada_em: text("publicada_em").notNull(),
     /** O que mudou */
@@ -726,8 +728,8 @@ export const versao_fluxo = sqliteTable(
     criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
   },
   (t) => [
-    check("ck_versao_fluxo__definicao_json", sql`json_valid(definicao)`),
-    uniqueIndex("uq_versao_fluxo__fluxo_id_numero").on(t.fluxo_id, t.numero),
+    check("ck_versao_bloco__definicao_json", sql`json_valid(definicao)`),
+    uniqueIndex("uq_versao_bloco__bloco_id_numero").on(t.bloco_id, t.numero),
   ],
 );
 
@@ -812,10 +814,10 @@ export const uso_peca = sqliteTable(
   "uso_peca",
   {
     /** A peça que usa */
-    dona_entidade: text("dona_entidade", { enum: ["versao_modelo_etapa", "versao_modelo_processo", "versao_fluxo", "versao_funcao"] }).notNull(),
+    dona_entidade: text("dona_entidade", { enum: ["versao_modelo_etapa", "versao_modelo_processo", "versao_bloco", "versao_funcao"] }).notNull(),
     /** A versão dela */
     dona_id: text("dona_id").notNull(),
-    /** Em que etapa ou lugar do fluxo */
+    /** Em que etapa ou lugar do bloco */
     onde: text("onde").notNull(),
     /** O que é usado */
     peca: text("peca", { enum: ["etapa", "processo", "funcao", "tabela", "conexao", "skill"] }).notNull(),
@@ -828,7 +830,7 @@ export const uso_peca = sqliteTable(
   },
   (t) => [
     primaryKey({ name: "pk_uso_peca", columns: [t.dona_entidade, t.dona_id, t.onde, t.peca, t.peca_nome, t.acao] }),
-    check("ck_uso_peca__dona_entidade_valores", sql`dona_entidade IN ('versao_modelo_etapa', 'versao_modelo_processo', 'versao_fluxo', 'versao_funcao')`),
+    check("ck_uso_peca__dona_entidade_valores", sql`dona_entidade IN ('versao_modelo_etapa', 'versao_modelo_processo', 'versao_bloco', 'versao_funcao')`),
     check("ck_uso_peca__peca_valores", sql`peca IN ('etapa', 'processo', 'funcao', 'tabela', 'conexao', 'skill')`),
     check("ck_uso_peca__opcional_booleano", sql`opcional IN (0, 1)`),
     index("ix_uso_peca__peca_peca_nome").on(t.peca, t.peca_nome),
@@ -1131,7 +1133,7 @@ export const peca_instalada = sqliteTable(
     /** A versão dele */
     pacote_versao: text("pacote_versao").notNull(),
     /** Tipo da peça */
-    peca: text("peca", { enum: ["etapa", "processo", "fluxo", "funcao", "conexao", "esquema"] }).notNull(),
+    peca: text("peca", { enum: ["etapa", "processo", "bloco", "funcao", "conexao", "esquema"] }).notNull(),
     /** Nome */
     peca_nome: text("peca_nome").notNull(),
     /** Versão instalada */
@@ -1154,7 +1156,7 @@ export const peca_instalada = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_peca_instalada__peca_valores", sql`peca IN ('etapa', 'processo', 'fluxo', 'funcao', 'conexao', 'esquema')`),
+    check("ck_peca_instalada__peca_valores", sql`peca IN ('etapa', 'processo', 'bloco', 'funcao', 'conexao', 'esquema')`),
     check("ck_peca_instalada__original_json", sql`json_valid(original)`),
     check("ck_peca_instalada__pendente_json", sql`json_valid(pendente)`),
     uniqueIndex("uq_peca_instalada__peca_peca_nome").on(t.peca, t.peca_nome).where(sql`excluido_em IS NULL`),
@@ -1165,16 +1167,16 @@ export const peca_instalada = sqliteTable(
 // execucao
 // ====================================================================================================
 
-/** fluxo_aplicado (registro): Um fluxo em uso, com tudo o que recebeu. O mapa e a versão de cada processo ficam congelados. */
-export const fluxo_aplicado = sqliteTable(
-  "fluxo_aplicado",
+/** bloco_aplicado (registro): Um bloco em uso, com tudo o que recebeu. O mapa e a versão de cada processo ficam congelados. */
+export const bloco_aplicado = sqliteTable(
+  "bloco_aplicado",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
     /** A versão exata */
-    versao_fluxo_id: text("versao_fluxo_id").notNull().references((): AnySQLiteColumn => versao_fluxo.id),
+    versao_bloco_id: text("versao_bloco_id").notNull().references((): AnySQLiteColumn => versao_bloco.id),
     /** O mapa e a versão de cada processo na hora em que começou */
-    congelado: text("congelado", { mode: "json" }).$type<EsquemasJson["FluxoCongelado"]>().notNull(),
+    congelado: text("congelado", { mode: "json" }).$type<EsquemasJson["BlocoCongelado"]>().notNull(),
     /** O que recebeu */
     recebe: text("recebe", { mode: "json" }).$type<EsquemasJson["ValoresParametros"]>(),
     /** Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa */
@@ -1187,14 +1189,16 @@ export const fluxo_aplicado = sqliteTable(
     motivo_dispensa: text("motivo_dispensa"),
     /** Nada anda e nada espera uma pessoa: precisa de você */
     parado_desde: text("parado_desde"),
-    /** Como nasceu */
-    origem: text("origem", { enum: ["manual", "rotina", "gatilho", "efeito_de_etapa", "sugestao", "fluxo"] }).notNull().default(sql`'manual'`),
+    /** Como nasceu; centralizador = o centralizador do assunto começou, por um item */
+    origem: text("origem", { enum: ["manual", "rotina", "gatilho", "efeito_de_etapa", "sugestao", "bloco", "centralizador"] }).notNull().default(sql`'manual'`),
     /** O gatilho */
     gatilho_id: text("gatilho_id").references((): AnySQLiteColumn => gatilho_evento.id),
     /** O evento que disparou */
     evento_origem_id: text("evento_origem_id").references((): AnySQLiteColumn => evento_sistema.id),
     /** Quando terminou */
     concluido_em: text("concluido_em"),
+    /** O item do centralizador que o começou */
+    item_id: text("item_id").references((): AnySQLiteColumn => mh_item.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -1209,24 +1213,27 @@ export const fluxo_aplicado = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_fluxo_aplicado__congelado_json", sql`json_valid(congelado)`),
-    check("ck_fluxo_aplicado__recebe_json", sql`json_valid(recebe)`),
-    check("ck_fluxo_aplicado__estado_valores", sql`estado IN ('em_andamento', 'concluido', 'dispensado')`),
-    check("ck_fluxo_aplicado__origem_valores", sql`origem IN ('manual', 'rotina', 'gatilho', 'efeito_de_etapa', 'sugestao', 'fluxo')`),
-    check("ck_fluxo_aplicado__dispensado_tem_motivo", sql`estado <> 'dispensado' OR motivo_dispensa IS NOT NULL`),
-    check("ck_fluxo_aplicado__concluido_tem_data", sql`estado <> 'concluido' OR concluido_em IS NOT NULL`),
-    check("ck_fluxo_aplicado__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
-    check("ck_fluxo_aplicado__gatilho_diz_qual_evento", sql`origem <> 'gatilho' OR (gatilho_id IS NOT NULL AND evento_origem_id IS NOT NULL)`),
-    uniqueIndex("uq_fluxo_aplicado__gatilho_id_evento_origem_id").on(t.gatilho_id, t.evento_origem_id).where(sql`excluido_em IS NULL AND evento_origem_id IS NOT NULL`),
-    index("ix_fluxo_aplicado__estado_parado_desde").on(t.estado, t.parado_desde),
-    index("ix_fluxo_aplicado__assunto_entidade_assunto_id_estado_7414be").on(t.assunto_entidade, t.assunto_id, t.estado, t.criado_em),
-    index("ix_fluxo_aplicado__versao_fluxo_id").on(t.versao_fluxo_id),
-    index("ix_fluxo_aplicado__gatilho_id").on(t.gatilho_id),
-    index("ix_fluxo_aplicado__evento_origem_id").on(t.evento_origem_id),
+    check("ck_bloco_aplicado__congelado_json", sql`json_valid(congelado)`),
+    check("ck_bloco_aplicado__recebe_json", sql`json_valid(recebe)`),
+    check("ck_bloco_aplicado__estado_valores", sql`estado IN ('em_andamento', 'concluido', 'dispensado')`),
+    check("ck_bloco_aplicado__origem_valores", sql`origem IN ('manual', 'rotina', 'gatilho', 'efeito_de_etapa', 'sugestao', 'bloco', 'centralizador')`),
+    check("ck_bloco_aplicado__dispensado_tem_motivo", sql`estado <> 'dispensado' OR motivo_dispensa IS NOT NULL`),
+    check("ck_bloco_aplicado__concluido_tem_data", sql`estado <> 'concluido' OR concluido_em IS NOT NULL`),
+    check("ck_bloco_aplicado__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
+    check("ck_bloco_aplicado__gatilho_diz_qual_evento", sql`origem <> 'gatilho' OR (gatilho_id IS NOT NULL AND evento_origem_id IS NOT NULL)`),
+    check("ck_bloco_aplicado__o_centralizador_diz_o_item", sql`(origem = 'centralizador') = (item_id IS NOT NULL)`),
+    uniqueIndex("uq_bloco_aplicado__gatilho_id_evento_origem_id").on(t.gatilho_id, t.evento_origem_id).where(sql`excluido_em IS NULL AND evento_origem_id IS NOT NULL`),
+    uniqueIndex("uq_bloco_aplicado__item_id").on(t.item_id).where(sql`excluido_em IS NULL AND item_id IS NOT NULL`),
+    index("ix_bloco_aplicado__estado_parado_desde").on(t.estado, t.parado_desde),
+    index("ix_bloco_aplicado__assunto_entidade_assunto_id_estado_b55e38").on(t.assunto_entidade, t.assunto_id, t.estado, t.criado_em),
+    index("ix_bloco_aplicado__versao_bloco_id").on(t.versao_bloco_id),
+    index("ix_bloco_aplicado__gatilho_id").on(t.gatilho_id),
+    index("ix_bloco_aplicado__evento_origem_id").on(t.evento_origem_id),
+    index("ix_bloco_aplicado__item_id").on(t.item_id),
   ],
 );
 
-/** processo_aplicado (registro): A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de um fluxo, e nem sempre é sobre um registro da empresa. */
+/** processo_aplicado (registro): A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de um bloco, e nem sempre é sobre um registro da empresa. */
 export const processo_aplicado = sqliteTable(
   "processo_aplicado",
   {
@@ -1246,8 +1253,8 @@ export const processo_aplicado = sqliteTable(
     motivo_dispensa: text("motivo_dispensa"),
     /** Âncora */
     ancora: text("ancora", { enum: ["inicio", "entrega", "nenhuma"] }).notNull(),
-    /** De onde vem a data; fluxo = de outro processo, mais a folga */
-    origem_ancora: text("origem_ancora", { enum: ["manual", "evento", "recorrencia", "registro", "fluxo"] }),
+    /** De onde vem a data; bloco = de outro processo, mais a folga */
+    origem_ancora: text("origem_ancora", { enum: ["manual", "evento", "recorrencia", "registro", "bloco"] }),
     /** Para a frente ou para trás */
     direcao: text("direcao", { enum: ["para_frente", "para_tras"] }),
     /** Ordena a fila e os atrasos */
@@ -1263,7 +1270,7 @@ export const processo_aplicado = sqliteTable(
     /** Data-meta opcional no backlog */
     data_meta: text("data_meta"),
     /** Como nasceu */
-    origem: text("origem", { enum: ["manual", "rotina", "gatilho", "efeito_de_etapa", "sugestao", "fluxo"] }).notNull().default(sql`'manual'`),
+    origem: text("origem", { enum: ["manual", "rotina", "gatilho", "efeito_de_etapa", "sugestao", "bloco"] }).notNull().default(sql`'manual'`),
     /** O gatilho */
     gatilho_id: text("gatilho_id").references((): AnySQLiteColumn => gatilho_evento.id),
     /** O evento que disparou */
@@ -1278,9 +1285,9 @@ export const processo_aplicado = sqliteTable(
     assunto_entidade: text("assunto_entidade"),
     /** Sobre que registro é o trabalho */
     assunto_id: text("assunto_id"),
-    /** O fluxo, quando faz parte de um */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").references((): AnySQLiteColumn => fluxo_aplicado.id),
-    /** O lugar dele no fluxo */
+    /** O bloco, quando faz parte de um */
+    bloco_aplicado_id: text("bloco_aplicado_id").references((): AnySQLiteColumn => bloco_aplicado.id),
+    /** O lugar dele no bloco */
     lugar: text("lugar"),
     /** Que item da lista ele cuida: 0 é o tronco; 0.3 é o terceiro item */
     ramo: text("ramo"),
@@ -1308,13 +1315,13 @@ export const processo_aplicado = sqliteTable(
     check("ck_processo_aplicado__recebe_json", sql`json_valid(recebe)`),
     check("ck_processo_aplicado__estado_valores", sql`estado IN ('planejado', 'em_andamento', 'concluido', 'dispensado')`),
     check("ck_processo_aplicado__ancora_valores", sql`ancora IN ('inicio', 'entrega', 'nenhuma')`),
-    check("ck_processo_aplicado__origem_ancora_valores", sql`origem_ancora IN ('manual', 'evento', 'recorrencia', 'registro', 'fluxo')`),
+    check("ck_processo_aplicado__origem_ancora_valores", sql`origem_ancora IN ('manual', 'evento', 'recorrencia', 'registro', 'bloco')`),
     check("ck_processo_aplicado__direcao_valores", sql`direcao IN ('para_frente', 'para_tras')`),
     check("ck_processo_aplicado__tipo_prazo_valores", sql`tipo_prazo IN ('rigido', 'flexivel')`),
-    check("ck_processo_aplicado__origem_valores", sql`origem IN ('manual', 'rotina', 'gatilho', 'efeito_de_etapa', 'sugestao', 'fluxo')`),
+    check("ck_processo_aplicado__origem_valores", sql`origem IN ('manual', 'rotina', 'gatilho', 'efeito_de_etapa', 'sugestao', 'bloco')`),
     check("ck_processo_aplicado__dispensado_tem_motivo", sql`estado <> 'dispensado' OR motivo_dispensa IS NOT NULL`),
-    check("ck_processo_aplicado__fluxo_lugar_e_ramo_vem_juntos", sql`(fluxo_aplicado_id IS NULL AND lugar IS NULL AND ramo IS NULL) OR (fluxo_aplicado_id IS NOT NULL AND lugar IS NOT NULL AND ramo IS NOT NULL)`),
-    check("ck_processo_aplicado__origem_fluxo_e_de_quem_esta_num_fluxo", sql`(origem = 'fluxo') = (fluxo_aplicado_id IS NOT NULL)`),
+    check("ck_processo_aplicado__bloco_lugar_e_ramo_vem_juntos", sql`(bloco_aplicado_id IS NULL AND lugar IS NULL AND ramo IS NULL) OR (bloco_aplicado_id IS NOT NULL AND lugar IS NOT NULL AND ramo IS NOT NULL)`),
+    check("ck_processo_aplicado__origem_bloco_e_de_quem_esta_num_bloco", sql`(origem = 'bloco') = (bloco_aplicado_id IS NOT NULL)`),
     check("ck_processo_aplicado__concluido_tem_resultado_e_data", sql`estado <> 'concluido' OR (resultado IS NOT NULL AND concluido_em IS NOT NULL)`),
     check("ck_processo_aplicado__sem_ancora_nao_tem_direcao_com__0d63fb", sql`(ancora = 'nenhuma') = (direcao IS NULL)`),
     check("ck_processo_aplicado__gatilho_diz_qual_evento", sql`origem <> 'gatilho' OR (gatilho_id IS NOT NULL AND evento_origem_id IS NOT NULL)`),
@@ -1324,7 +1331,7 @@ export const processo_aplicado = sqliteTable(
     index("ix_processo_aplicado__assunto_entidade_assunto_id_est_436979").on(t.assunto_entidade, t.assunto_id, t.estado, t.criado_em),
     index("ix_processo_aplicado__estado_tipo_prazo_prazo_final").on(t.estado, t.tipo_prazo, t.prazo_final),
     index("ix_processo_aplicado__ancora_estado_prioridade").on(t.ancora, t.estado, t.prioridade),
-    index("ix_processo_aplicado__fluxo_aplicado_id_ramo_lugar").on(t.fluxo_aplicado_id, t.ramo, t.lugar),
+    index("ix_processo_aplicado__bloco_aplicado_id_ramo_lugar").on(t.bloco_aplicado_id, t.ramo, t.lugar),
     index("ix_processo_aplicado__registro_origem_entidade_regist_815858").on(t.registro_origem_entidade, t.registro_origem_id),
     index("ix_processo_aplicado__versao_modelo_id").on(t.versao_modelo_id),
     index("ix_processo_aplicado__setor_id").on(t.setor_id),
@@ -1334,14 +1341,14 @@ export const processo_aplicado = sqliteTable(
   ],
 );
 
-/** ligacao_aplicada (registro): Cada ligação do fluxo que já foi acionada. É o que garante que um processo nunca começa duas vezes pela mesma ligação. */
+/** ligacao_aplicada (registro): Cada ligação do bloco que já foi acionada. É o que garante que um processo nunca começa duas vezes pela mesma ligação. */
 export const ligacao_aplicada = sqliteTable(
   "ligacao_aplicada",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
-    /** O fluxo */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").notNull().references((): AnySQLiteColumn => fluxo_aplicado.id),
+    /** O bloco */
+    bloco_aplicado_id: text("bloco_aplicado_id").notNull().references((): AnySQLiteColumn => bloco_aplicado.id),
     /** Qual ligação do mapa */
     ligacao: text("ligacao").notNull(),
     /** O processo que acionou */
@@ -1380,9 +1387,9 @@ export const ligacao_aplicada = sqliteTable(
     check("ck_ligacao_aplicada__passa_json", sql`json_valid(passa)`),
     check("ck_ligacao_aplicada__cumprida_ou_descartada_com_motivo", sql`estado <> 'descartada' OR motivo IS NOT NULL`),
     uniqueIndex("uq_ligacao_aplicada__de_processo_id_ligacao_item").on(t.de_processo_id, t.ligacao, t.item).where(sql`excluido_em IS NULL`),
-    uniqueIndex("uq_ligacao_aplicada__fluxo_aplicado_id_ramo").on(t.fluxo_aplicado_id, t.ramo).where(sql`excluido_em IS NULL AND item > 0`),
+    uniqueIndex("uq_ligacao_aplicada__bloco_aplicado_id_ramo").on(t.bloco_aplicado_id, t.ramo).where(sql`excluido_em IS NULL AND item > 0`),
     index("ix_ligacao_aplicada__estado_comeca_em").on(t.estado, t.comeca_em),
-    index("ix_ligacao_aplicada__fluxo_aplicado_id_para_lugar_ram_baa4c2").on(t.fluxo_aplicado_id, t.para_lugar, t.ramo, t.estado),
+    index("ix_ligacao_aplicada__bloco_aplicado_id_para_lugar_ram_3cb051").on(t.bloco_aplicado_id, t.para_lugar, t.ramo, t.estado),
     index("ix_ligacao_aplicada__de_processo_id").on(t.de_processo_id),
     index("ix_ligacao_aplicada__processo_criado_id").on(t.processo_criado_id),
   ],
@@ -1448,8 +1455,8 @@ export const etapa = sqliteTable(
     assunto_id: text("assunto_id"),
     /** Só no agente: a lista de agentes e modelos, e o que fazer quando acaba o limite */
     modelos: text("modelos", { mode: "json" }).$type<EsquemasJson["ModelosEtapa"]>(),
-    /** O que falta para andar; data = a etapa começa dias depois da anterior */
-    espera_por: text("espera_por", { enum: ["entrada", "conexao", "esquema_desligado", "limite_de_uso", "computador", "autorizacao", "fluxo", "data"] }),
+    /** O que falta para andar; data = a etapa começa dias depois da anterior; context = falta uma parte do context do assunto */
+    espera_por: text("espera_por", { enum: ["entrada", "conexao", "esquema_desligado", "limite_de_uso", "computador", "autorizacao", "bloco", "data", "context"] }),
     /** Explicação para você */
     espera_detalhe: text("espera_detalhe"),
     /** Quando tentar de novo sozinho */
@@ -1483,7 +1490,7 @@ export const etapa = sqliteTable(
     check("ck_etapa__contexto_json", sql`json_valid(contexto)`),
     check("ck_etapa__quem_valores", sql`quem IN ('pessoa', 'agente', 'funcao')`),
     check("ck_etapa__modelos_json", sql`json_valid(modelos)`),
-    check("ck_etapa__espera_por_valores", sql`espera_por IN ('entrada', 'conexao', 'esquema_desligado', 'limite_de_uso', 'computador', 'autorizacao', 'fluxo', 'data')`),
+    check("ck_etapa__espera_por_valores", sql`espera_por IN ('entrada', 'conexao', 'esquema_desligado', 'limite_de_uso', 'computador', 'autorizacao', 'bloco', 'data', 'context')`),
     check("ck_etapa__dentro_de_um_processo_tem_apelido_e_posicao", sql`processo_id IS NULL OR (apelido IS NOT NULL AND posicao IS NOT NULL)`),
     check("ck_etapa__avulsa_vem_da_biblioteca", sql`processo_id IS NOT NULL OR versao_modelo_id IS NOT NULL`),
     check("ck_etapa__reserva_tem_quem_e_ate_quando", sql`(reservada_por_id IS NULL) = (reservada_ate IS NULL)`),
@@ -1777,8 +1784,8 @@ export const ajuste = sqliteTable(
     justificativa: text("justificativa").notNull(),
     /** Como entrou */
     por_onde: text("por_onde", { enum: ["editor", "texto", "json", "sugestao"] }).notNull(),
-    /** …ou o fluxo */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").references((): AnySQLiteColumn => fluxo_aplicado.id),
+    /** …ou o bloco */
+    bloco_aplicado_id: text("bloco_aplicado_id").references((): AnySQLiteColumn => bloco_aplicado.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -1788,9 +1795,9 @@ export const ajuste = sqliteTable(
     check("ck_ajuste__operacao_valores", sql`operacao IN ('adicionar', 'remover', 'alterar_prazo', 'alterar_tipo_prazo', 'alterar_quem', 'alterar_modelo', 'desativar_skills', 'liberar_ponto', 'alterar_testes', 'alterar_contexto', 'alterar_tentativas', 'alterar_parametro', 'seguir_ligacao', 'descartar_ligacao')`),
     check("ck_ajuste__valor_json", sql`json_valid(valor)`),
     check("ck_ajuste__por_onde_valores", sql`por_onde IN ('editor', 'texto', 'json', 'sugestao')`),
-    check("ck_ajuste__um_processo_ou_um_fluxo", sql`(processo_id IS NULL) <> (fluxo_aplicado_id IS NULL)`),
+    check("ck_ajuste__um_processo_ou_um_bloco", sql`(processo_id IS NULL) <> (bloco_aplicado_id IS NULL)`),
     index("ix_ajuste__processo_id_criado_em").on(t.processo_id, t.criado_em),
-    index("ix_ajuste__fluxo_aplicado_id_criado_em").on(t.fluxo_aplicado_id, t.criado_em),
+    index("ix_ajuste__bloco_aplicado_id_criado_em").on(t.bloco_aplicado_id, t.criado_em),
   ],
 );
 
@@ -1802,11 +1809,11 @@ export const entrega = sqliteTable(
     id: text("id").primaryKey(),
     /** O processo que a produziu */
     processo_id: text("processo_id").notNull().references((): AnySQLiteColumn => processo_aplicado.id),
-    /** O fluxo */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").references((): AnySQLiteColumn => fluxo_aplicado.id),
-    /** O item do fluxo */
+    /** O bloco */
+    bloco_aplicado_id: text("bloco_aplicado_id").references((): AnySQLiteColumn => bloco_aplicado.id),
+    /** O item do bloco */
     ramo: text("ramo"),
-    /** A peça dentro do fluxo: o lugar onde ela nasceu */
+    /** A peça dentro do bloco: o lugar onde ela nasceu */
     peca: text("peca").notNull(),
     /** 1, 2, 3… */
     versao: integer("versao").notNull(),
@@ -1841,10 +1848,10 @@ export const entrega = sqliteTable(
     check("ck_entrega__decidida_diz_por_qual_processo", sql`situacao NOT IN ('aprovada', 'mudanca_pedida') OR decidida_por_processo_id IS NOT NULL`),
     check("ck_entrega__versao_comeca_em_1", sql`versao >= 1`),
     uniqueIndex("uq_entrega__processo_id").on(t.processo_id).where(sql`excluido_em IS NULL`),
-    uniqueIndex("uq_entrega__fluxo_aplicado_id_ramo_peca_versao").on(t.fluxo_aplicado_id, t.ramo, t.peca, t.versao).where(sql`excluido_em IS NULL AND fluxo_aplicado_id IS NOT NULL`),
+    uniqueIndex("uq_entrega__bloco_aplicado_id_ramo_peca_versao").on(t.bloco_aplicado_id, t.ramo, t.peca, t.versao).where(sql`excluido_em IS NULL AND bloco_aplicado_id IS NOT NULL`),
     index("ix_entrega__situacao_criado_em").on(t.situacao, t.criado_em),
     index("ix_entrega__processo_id").on(t.processo_id),
-    index("ix_entrega__fluxo_aplicado_id").on(t.fluxo_aplicado_id),
+    index("ix_entrega__bloco_aplicado_id").on(t.bloco_aplicado_id),
     index("ix_entrega__anterior_id").on(t.anterior_id),
     index("ix_entrega__decidida_por_processo_id").on(t.decidida_por_processo_id),
   ],
@@ -1892,15 +1899,15 @@ export const arquivo = sqliteTable(
   ],
 );
 
-/** informacao_compartilhada (registro): O que passa de um processo para outro que não é vizinho. Vale só enquanto o fluxo anda. */
+/** informacao_compartilhada (registro): O que passa de um processo para outro que não é vizinho. Vale só enquanto o bloco anda. */
 export const informacao_compartilhada = sqliteTable(
   "informacao_compartilhada",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
-    /** O fluxo */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").notNull().references((): AnySQLiteColumn => fluxo_aplicado.id),
-    /** O item do fluxo: cada um tem o seu valor */
+    /** O bloco */
+    bloco_aplicado_id: text("bloco_aplicado_id").notNull().references((): AnySQLiteColumn => bloco_aplicado.id),
+    /** O item do bloco: cada um tem o seu valor */
     ramo: text("ramo").notNull(),
     /** O nome */
     chave: text("chave").notNull(),
@@ -1923,8 +1930,8 @@ export const informacao_compartilhada = sqliteTable(
   },
   (t) => [
     check("ck_informacao_compartilhada__valor_json", sql`json_valid(valor)`),
-    uniqueIndex("uq_informacao_compartilhada__fluxo_aplicado_id_ramo_chave").on(t.fluxo_aplicado_id, t.ramo, t.chave).where(sql`excluido_em IS NULL`),
-    index("ix_informacao_compartilhada__fluxo_aplicado_id").on(t.fluxo_aplicado_id),
+    uniqueIndex("uq_informacao_compartilhada__bloco_aplicado_id_ramo_chave").on(t.bloco_aplicado_id, t.ramo, t.chave).where(sql`excluido_em IS NULL`),
+    index("ix_informacao_compartilhada__bloco_aplicado_id").on(t.bloco_aplicado_id),
     index("ix_informacao_compartilhada__gravada_por_id").on(t.gravada_por_id),
   ],
 );
@@ -1976,17 +1983,344 @@ export const aprendizado = sqliteTable(
 );
 
 // ====================================================================================================
+// assuntos
+// ====================================================================================================
+
+/** mh_parte_context (registro): Cada parte do context que a empresa define, com o processo dono: só ele grava essa parte, sempre depois de um ponto aprovado. */
+export const mh_parte_context = sqliteTable(
+  "mh_parte_context",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** O nome da parte, como os processos leem: {{context.nome}} */
+    nome: text("nome").notNull(),
+    /** O que essa parte guarda */
+    descricao: text("descricao"),
+    /** O processo dono: o único que grava esta parte */
+    modelo_processo_id: text("modelo_processo_id").notNull().references((): AnySQLiteColumn => modelo_processo.id),
+    /** Desligada, ninguém grava nem lê */
+    ativa: integer("ativa", { mode: "boolean" }).notNull().default(sql`1`),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_parte_context__ativa_booleano", sql`ativa IN (0, 1)`),
+    uniqueIndex("uq_mh_parte_context__nome").on(t.nome).where(sql`excluido_em IS NULL`),
+    index("ix_mh_parte_context__modelo_processo_id").on(t.modelo_processo_id),
+  ],
+);
+
+/** mh_context (registro): O context do assunto, só a versão atual: uma linha por parte. É o que os processos leem. */
+export const mh_context = sqliteTable(
+  "mh_context",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** Assunto e parte juntos: a consulta vai direto à linha, pelo índice */
+    chave: text("chave").notNull(),
+    /** Sobre que registro: a tabela. Vazio = a própria empresa */
+    assunto_entidade: text("assunto_entidade"),
+    /** Sobre que registro */
+    assunto_id: text("assunto_id"),
+    /** A parte */
+    parte_id: text("parte_id").notNull().references((): AnySQLiteColumn => mh_parte_context.id),
+    /** O que se sabe hoje, inteiro */
+    conteudo: text("conteudo", { mode: "json" }).$type<EsquemasJson["ValorQualquer"]>().notNull(),
+    /** Sobe a cada gravação; a mesma versão está no registro de alterações */
+    versao: integer("versao").notNull().default(sql`1`),
+    /** O processo dono que gravou por último */
+    gravado_por_processo_id: text("gravado_por_processo_id").notNull().references((): AnySQLiteColumn => processo_aplicado.id),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_context__conteudo_json", sql`json_valid(conteudo)`),
+    check("ck_mh_context__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
+    check("ck_mh_context__versao_comeca_em_1", sql`versao >= 1`),
+    uniqueIndex("uq_mh_context__chave").on(t.chave).where(sql`excluido_em IS NULL`),
+    index("ix_mh_context__assunto_entidade_assunto_id").on(t.assunto_entidade, t.assunto_id),
+    index("ix_mh_context__parte_id").on(t.parte_id),
+    index("ix_mh_context__gravado_por_processo_id").on(t.gravado_por_processo_id),
+  ],
+);
+
+/** mh_context_registro (inclusao): O registro de alterações do context: só cresce. Cada linha traz o texto novo completo da parte, o porquê, de onde veio e quem aprovou. A versão de uma data sai daqui. */
+export const mh_context_registro = sqliteTable(
+  "mh_context_registro",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** Assunto e parte, como em mh_context */
+    chave: text("chave").notNull(),
+    /** Sobre que registro: a tabela. Vazio = a própria empresa */
+    assunto_entidade: text("assunto_entidade"),
+    /** Sobre que registro */
+    assunto_id: text("assunto_id"),
+    /** A parte */
+    parte_id: text("parte_id").notNull().references((): AnySQLiteColumn => mh_parte_context.id),
+    /** A versão que nasceu aqui */
+    versao: integer("versao").notNull(),
+    /** O texto novo completo, e não só a diferença */
+    conteudo: text("conteudo", { mode: "json" }).$type<EsquemasJson["ValorQualquer"]>().notNull(),
+    /** Por que mudou */
+    motivo: text("motivo").notNull(),
+    /** O processo dono que gravou */
+    processo_id: text("processo_id").notNull().references((): AnySQLiteColumn => processo_aplicado.id),
+    /** O ponto aprovado que liberou a gravação */
+    ponto_id: text("ponto_id").notNull().references((): AnySQLiteColumn => ponto_ancoragem.id),
+    /** Quem aprovou o ponto */
+    aprovado_por_id: text("aprovado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+  },
+  (t) => [
+    check("ck_mh_context_registro__conteudo_json", sql`json_valid(conteudo)`),
+    check("ck_mh_context_registro__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
+    check("ck_mh_context_registro__versao_comeca_em_1", sql`versao >= 1`),
+    uniqueIndex("uq_mh_context_registro__chave_versao").on(t.chave, t.versao),
+    index("ix_mh_context_registro__parte_id").on(t.parte_id),
+    index("ix_mh_context_registro__processo_id").on(t.processo_id),
+    index("ix_mh_context_registro__ponto_id").on(t.ponto_id),
+    index("ix_mh_context_registro__aprovado_por_id").on(t.aprovado_por_id),
+  ],
+);
+
+/** mh_centralizador (registro): O centralizador de um assunto: um por assunto. Junta os itens de trabalho, os fatos gravados e o fechamento. */
+export const mh_centralizador = sqliteTable(
+  "mh_centralizador",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** O assunto: tabela e registro; para a própria empresa, a palavra empresa */
+    chave: text("chave").notNull(),
+    /** Sobre que registro: a tabela. Vazio = a própria empresa */
+    assunto_entidade: text("assunto_entidade"),
+    /** Sobre que registro */
+    assunto_id: text("assunto_id"),
+    /** Como aparece no painel */
+    nome: text("nome").notNull(),
+    /** O trabalho é para alguém de fora da empresa: os itens dele vêm antes dos internos na fila */
+    de_fora: integer("de_fora", { mode: "boolean" }).notNull().default(sql`0`),
+    /** Todos os itens terminaram e a conferência de fechamento passou. Um item novo reabre */
+    fechado_em: text("fechado_em"),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_centralizador__de_fora_booleano", sql`de_fora IN (0, 1)`),
+    check("ck_mh_centralizador__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
+    uniqueIndex("uq_mh_centralizador__chave").on(t.chave).where(sql`excluido_em IS NULL`),
+    index("ix_mh_centralizador__fechado_em").on(t.fechado_em),
+  ],
+);
+
+/** mh_item (registro): Cada item de trabalho de um assunto: que bloco, em que situação, o que recebeu, o que entregou e os prazos. É a tabela de estado do centralizador e o painel. */
+export const mh_item = sqliteTable(
+  "mh_item",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** O centralizador */
+    centralizador_id: text("centralizador_id").notNull().references((): AnySQLiteColumn => mh_centralizador.id),
+    /** O tipo de bloco que faz o trabalho */
+    bloco_id: text("bloco_id").notNull().references((): AnySQLiteColumn => bloco.id),
+    /** Separa itens do mesmo bloco no mesmo assunto, um por item de lista; vazio no item único */
+    chave: text("chave").notNull().default(sql`''`),
+    /** O registro que pediu o trabalho, por exemplo um acordo fechado num esquema da empresa: a tabela. Os itens de um mesmo pedido formam o fluxo dele. Vazio = trabalho do assunto, sem pedido */
+    pedido_entidade: text("pedido_entidade"),
+    /** O registro que pediu o trabalho */
+    pedido_id: text("pedido_id"),
+    /** Num serviço que se repete, o período deste item (2027-02). Vazio = o item é feito uma vez só */
+    periodo: text("periodo"),
+    /** Pedido, bloco, período e chave juntos: o mesmo item nunca entra duas vezes no mesmo pedido e no mesmo período */
+    chave_unica: text("chave_unica").notNull(),
+    /** aguardando = falta um fato ou a data; liberado = pode começar; atrasado e em risco são calculados */
+    situacao: text("situacao", { enum: ["aguardando", "liberado", "em_andamento", "concluido", "dispensado"] }).notNull().default(sql`'aguardando'`),
+    /** Por que foi dispensado */
+    motivo_dispensa: text("motivo_dispensa"),
+    /** Quem pôs o item na lista */
+    origem: text("origem", { enum: ["receita", "bloco", "pessoa", "outro_assunto", "rotina"] }).notNull(),
+    /** A receita, quando veio dela */
+    receita: text("receita"),
+    /** O que o item recebeu ao entrar */
+    recebe: text("recebe", { mode: "json" }).$type<EsquemasJson["ValoresParametros"]>(),
+    /** O que o bloco entregou */
+    entregue: text("entregue", { mode: "json" }).$type<EsquemasJson["ValoresSaidas"]>(),
+    /** O prazo dado a este item */
+    prazo_final: text("prazo_final"),
+    /** O prazo que sai de trás para a frente, pela corrente de fatos e pelo tempo estimado de cada bloco */
+    prazo_calculado: text("prazo_calculado"),
+    /** Desempata a fila, depois da folga */
+    prioridade: integer("prioridade"),
+    /** O item que pediu este, no mesmo assunto ou em outro */
+    item_pai_id: text("item_pai_id").references((): AnySQLiteColumn => mh_item.id),
+    /** O fato que este item grava no item pai quando termina */
+    devolve: text("devolve"),
+    /** O bloco em uso que faz o trabalho */
+    bloco_aplicado_id: text("bloco_aplicado_id").references((): AnySQLiteColumn => bloco_aplicado.id),
+    /** Quando o bloco começou */
+    iniciado_em: text("iniciado_em"),
+    /** Quando o bloco terminou */
+    concluido_em: text("concluido_em"),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_item__situacao_valores", sql`situacao IN ('aguardando', 'liberado', 'em_andamento', 'concluido', 'dispensado')`),
+    check("ck_mh_item__origem_valores", sql`origem IN ('receita', 'bloco', 'pessoa', 'outro_assunto', 'rotina')`),
+    check("ck_mh_item__recebe_json", sql`json_valid(recebe)`),
+    check("ck_mh_item__entregue_json", sql`json_valid(entregue)`),
+    check("ck_mh_item__dispensado_tem_motivo", sql`situacao <> 'dispensado' OR motivo_dispensa IS NOT NULL`),
+    check("ck_mh_item__em_andamento_ou_concluido_tem_o_bloco", sql`situacao NOT IN ('em_andamento', 'concluido') OR (bloco_aplicado_id IS NOT NULL AND iniciado_em IS NOT NULL)`),
+    check("ck_mh_item__concluido_tem_data", sql`situacao <> 'concluido' OR concluido_em IS NOT NULL`),
+    check("ck_mh_item__receita_diz_qual", sql`origem <> 'receita' OR receita IS NOT NULL`),
+    check("ck_mh_item__devolve_so_quem_tem_pai", sql`devolve IS NULL OR item_pai_id IS NOT NULL`),
+    check("ck_mh_item__pedido_com_tabela_e_registro_juntos", sql`(pedido_entidade IS NULL) = (pedido_id IS NULL)`),
+    uniqueIndex("uq_mh_item__chave_unica").on(t.chave_unica).where(sql`excluido_em IS NULL`),
+    index("ix_mh_item__centralizador_id_situacao").on(t.centralizador_id, t.situacao),
+    index("ix_mh_item__situacao_prazo_calculado").on(t.situacao, t.prazo_calculado),
+    index("ix_mh_item__bloco_id_situacao_concluido_em").on(t.bloco_id, t.situacao, t.concluido_em),
+    index("ix_mh_item__item_pai_id").on(t.item_pai_id),
+    index("ix_mh_item__bloco_aplicado_id").on(t.bloco_aplicado_id),
+    index("ix_mh_item__pedido_entidade_pedido_id").on(t.pedido_entidade, t.pedido_id),
+  ],
+);
+
+/** mh_fato (registro): Cada fato do assunto (a marca, nas conversas): o que um bloco gravou ao terminar, como identidade aprovada. As regras precisa de e começa quando leem os fatos. Valem para todos os pedidos do assunto; com item, o fato vale só para aquele item. */
+export const mh_fato = sqliteTable(
+  "mh_fato",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** Assunto, item, período e nome: o mesmo fato uma vez só */
+    chave: text("chave").notNull(),
+    /** O centralizador */
+    centralizador_id: text("centralizador_id").notNull().references((): AnySQLiteColumn => mh_centralizador.id),
+    /** Só para este item; vazio = vale para o assunto inteiro */
+    item_id: text("item_id").references((): AnySQLiteColumn => mh_item.id),
+    /** Gravada por um item de um período: vale só para aquele período. Vazio = vale sempre */
+    periodo: text("periodo"),
+    /** O nome do fato, como os blocos declaram */
+    nome: text("nome").notNull(),
+    /** O que veio junto, como o que o bloco entregou */
+    valor: text("valor", { mode: "json" }).$type<EsquemasJson["ValorQualquer"]>(),
+    /** O item que gravou */
+    gravado_por_item_id: text("gravado_por_item_id").references((): AnySQLiteColumn => mh_item.id),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_fato__valor_json", sql`json_valid(valor)`),
+    uniqueIndex("uq_mh_fato__chave").on(t.chave).where(sql`excluido_em IS NULL`),
+    index("ix_mh_fato__centralizador_id_nome").on(t.centralizador_id, t.nome),
+    index("ix_mh_fato__item_id").on(t.item_id),
+    index("ix_mh_fato__gravado_por_item_id").on(t.gravado_por_item_id),
+  ],
+);
+
+/** mh_receita (registro): A receita de cada serviço: uma linha por bloco. Ao aplicar a receita num pedido, o motor grava os itens que ainda faltam; o bloco cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Num serviço que se repete, os blocos por período nascem de novo a cada período. Serviço novo é receita nova. */
+export const mh_receita = sqliteTable(
+  "mh_receita",
+  {
+    /** Identificador (UUIDv7) */
+    id: text("id").primaryKey(),
+    /** O nome da receita */
+    receita: text("receita").notNull(),
+    /** Um bloco que a receita pede */
+    bloco_id: text("bloco_id").notNull().references((): AnySQLiteColumn => bloco.id),
+    /** Falso: o bloco é feito uma vez no pedido. Verdadeiro: um a cada período, enquanto a rotina do pedido estiver ligada */
+    por_periodo: integer("por_periodo", { mode: "boolean" }).notNull().default(sql`0`),
+    /** Só no bloco por período: o prazo de cada item, contado do período, como o último dia do mês para as métricas */
+    prazo: text("prazo", { mode: "json" }).$type<EsquemasJson["PrazoDoPeriodo"]>(),
+    /** Desligada, a linha não grava item */
+    ativa: integer("ativa", { mode: "boolean" }).notNull().default(sql`1`),
+    /** Quando foi criado */
+    criado_em: text("criado_em").notNull(),
+    /** Quem criou */
+    criado_por_id: text("criado_por_id").notNull().references((): AnySQLiteColumn => ator.id),
+    /** Última alteração */
+    alterado_em: text("alterado_em"),
+    /** Quem alterou por último */
+    alterado_por_id: text("alterado_por_id").references((): AnySQLiteColumn => ator.id),
+    /** Exclusão lógica: preenchido, o registro some das telas e das consultas */
+    excluido_em: text("excluido_em"),
+    /** Sobe 1 a cada alteração. Quem grava confere a versão que leu; se mudou, a gravação não passa por cima (L-06) */
+    versao_registro: integer("versao_registro").notNull().default(sql`1`),
+  },
+  (t) => [
+    check("ck_mh_receita__por_periodo_booleano", sql`por_periodo IN (0, 1)`),
+    check("ck_mh_receita__prazo_json", sql`json_valid(prazo)`),
+    check("ck_mh_receita__ativa_booleano", sql`ativa IN (0, 1)`),
+    uniqueIndex("uq_mh_receita__receita_bloco_id").on(t.receita, t.bloco_id).where(sql`excluido_em IS NULL`),
+    index("ix_mh_receita__receita_ativa").on(t.receita, t.ativa),
+    index("ix_mh_receita__bloco_id").on(t.bloco_id),
+  ],
+);
+
+// ====================================================================================================
 // automacao
 // ====================================================================================================
 
-/** gatilho_evento (registro): A regra: quando acontecer tal coisa, comece tal processo ou fluxo. */
+/** gatilho_evento (registro): A regra: quando acontecer tal coisa, comece tal processo ou bloco. */
 export const gatilho_evento = sqliteTable(
   "gatilho_evento",
   {
     /** Identificador (UUIDv7) */
     id: text("id").primaryKey(),
     /** O evento ouvido */
-    tipo_evento: text("tipo_evento", { enum: ["etapa_pronta", "ponto_aguardando_validacao", "ponto_aprovado", "testes_esgotados", "processo_iniciado", "processo_concluido", "etapa_falhou", "fluxo_iniciado", "fluxo_concluido", "fluxo_parado", "conexao_com_problema", "chamada_espera_voce", "registro_criado", "registro_alterado"] }).notNull(),
+    tipo_evento: text("tipo_evento", { enum: ["etapa_pronta", "ponto_aguardando_validacao", "ponto_aprovado", "testes_esgotados", "processo_iniciado", "processo_concluido", "etapa_falhou", "bloco_iniciado", "bloco_concluido", "bloco_parado", "conexao_com_problema", "chamada_espera_voce", "registro_criado", "registro_alterado", "item_liberado", "item_concluido", "item_prazo_em_risco", "item_com_problema", "assunto_fechado", "context_alterado"] }).notNull(),
     /** Condições */
     filtro: text("filtro", { mode: "json" }).$type<EsquemasJson["FiltroGatilho"]>(),
     /** Começa um processo… */
@@ -1995,8 +2329,8 @@ export const gatilho_evento = sqliteTable(
     preenchimento: text("preenchimento", { mode: "json" }).$type<EsquemasJson["PreenchimentoGatilho"]>().notNull(),
     /** Desligado, não dispara */
     ativo: integer("ativo", { mode: "boolean" }).notNull().default(sql`1`),
-    /** …ou um fluxo */
-    fluxo_id: text("fluxo_id").references((): AnySQLiteColumn => fluxo.id),
+    /** …ou um bloco */
+    bloco_id: text("bloco_id").references((): AnySQLiteColumn => bloco.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -2014,10 +2348,10 @@ export const gatilho_evento = sqliteTable(
     check("ck_gatilho_evento__filtro_json", sql`json_valid(filtro)`),
     check("ck_gatilho_evento__preenchimento_json", sql`json_valid(preenchimento)`),
     check("ck_gatilho_evento__ativo_booleano", sql`ativo IN (0, 1)`),
-    check("ck_gatilho_evento__um_processo_ou_um_fluxo", sql`(modelo_processo_id IS NULL) <> (fluxo_id IS NULL)`),
+    check("ck_gatilho_evento__um_processo_ou_um_bloco", sql`(modelo_processo_id IS NULL) <> (bloco_id IS NULL)`),
     index("ix_gatilho_evento__tipo_evento_ativo").on(t.tipo_evento, t.ativo),
     index("ix_gatilho_evento__modelo_processo_id").on(t.modelo_processo_id),
-    index("ix_gatilho_evento__fluxo_id").on(t.fluxo_id),
+    index("ix_gatilho_evento__bloco_id").on(t.bloco_id),
   ],
 );
 
@@ -2043,12 +2377,20 @@ export const rotina = sqliteTable(
     fim: text("fim"),
     /** Desligada, não gera */
     ativa: integer("ativa", { mode: "boolean" }).notNull().default(sql`1`),
-    /** …ou um fluxo */
-    fluxo_id: text("fluxo_id").references((): AnySQLiteColumn => fluxo.id),
+    /** …ou um bloco */
+    bloco_id: text("bloco_id").references((): AnySQLiteColumn => bloco.id),
     /** Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa */
     assunto_entidade: text("assunto_entidade"),
     /** Sobre que registro é o trabalho */
     assunto_id: text("assunto_id"),
+    /** Em vez de começar o bloco, põe um item no centralizador do assunto, com o prazo do período. Com receita, é sempre assim */
+    pelo_centralizador: integer("pelo_centralizador", { mode: "boolean" }).notNull().default(sql`0`),
+    /** …ou os blocos por período de uma receita, no pedido abaixo: a cada período, antes de ele começar, nascem os itens dele */
+    receita: text("receita"),
+    /** O pedido da receita: a tabela */
+    pedido_entidade: text("pedido_entidade"),
+    /** O pedido da receita */
+    pedido_id: text("pedido_id"),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -2066,13 +2408,17 @@ export const rotina = sqliteTable(
     check("ck_rotina__recebe_json", sql`json_valid(recebe)`),
     check("ck_rotina__recorrencia_json", sql`json_valid(recorrencia)`),
     check("ck_rotina__ativa_booleano", sql`ativa IN (0, 1)`),
-    check("ck_rotina__exatamente_um_processo_etapa_ou_fluxo", sql`(CASE WHEN modelo_processo_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN modelo_etapa_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN fluxo_id IS NOT NULL THEN 1 ELSE 0 END) = 1`),
+    check("ck_rotina__pelo_centralizador_booleano", sql`pelo_centralizador IN (0, 1)`),
+    check("ck_rotina__pelo_centralizador_so_com_bloco_ou_receita", sql`pelo_centralizador = 0 OR bloco_id IS NOT NULL OR receita IS NOT NULL`),
+    check("ck_rotina__receita_vai_pelo_centralizador", sql`receita IS NULL OR pelo_centralizador = 1`),
+    check("ck_rotina__pedido_com_tabela_e_registro_juntos", sql`(pedido_entidade IS NULL) = (pedido_id IS NULL)`),
+    check("ck_rotina__exatamente_um_processo_etapa_bloco_ou_receita", sql`(CASE WHEN modelo_processo_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN modelo_etapa_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN bloco_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN receita IS NOT NULL THEN 1 ELSE 0 END) = 1`),
     check("ck_rotina__assunto_com_tabela_e_registro_juntos", sql`(assunto_entidade IS NULL) = (assunto_id IS NULL)`),
     index("ix_rotina__ativa").on(t.ativa),
     index("ix_rotina__modelo_processo_id").on(t.modelo_processo_id),
     index("ix_rotina__modelo_etapa_id").on(t.modelo_etapa_id),
     index("ix_rotina__setor_id").on(t.setor_id),
-    index("ix_rotina__fluxo_id").on(t.fluxo_id),
+    index("ix_rotina__bloco_id").on(t.bloco_id),
   ],
 );
 
@@ -2090,8 +2436,10 @@ export const ocorrencia = sqliteTable(
     processo_id: text("processo_id").references((): AnySQLiteColumn => processo_aplicado.id),
     /** …a etapa avulsa… */
     etapa_id: text("etapa_id").references((): AnySQLiteColumn => etapa.id),
-    /** …ou o fluxo gerado */
-    fluxo_aplicado_id: text("fluxo_aplicado_id").references((): AnySQLiteColumn => fluxo_aplicado.id),
+    /** …o bloco gerado… */
+    bloco_aplicado_id: text("bloco_aplicado_id").references((): AnySQLiteColumn => bloco_aplicado.id),
+    /** …ou o item posto no centralizador (com receita, o primeiro item do período) */
+    item_id: text("item_id").references((): AnySQLiteColumn => mh_item.id),
     /** Quando foi criado */
     criado_em: text("criado_em").notNull(),
     /** Quem criou */
@@ -2106,14 +2454,16 @@ export const ocorrencia = sqliteTable(
     versao_registro: integer("versao_registro").notNull().default(sql`1`),
   },
   (t) => [
-    check("ck_ocorrencia__exatamente_um_processo_etapa_ou_fluxo", sql`(CASE WHEN processo_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN etapa_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN fluxo_aplicado_id IS NOT NULL THEN 1 ELSE 0 END) = 1`),
+    check("ck_ocorrencia__exatamente_um_processo_etapa_bloco_ou_item", sql`(CASE WHEN processo_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN etapa_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN bloco_aplicado_id IS NOT NULL THEN 1 ELSE 0 END + CASE WHEN item_id IS NOT NULL THEN 1 ELSE 0 END) = 1`),
     uniqueIndex("uq_ocorrencia__rotina_id_periodo").on(t.rotina_id, t.periodo).where(sql`excluido_em IS NULL`),
     uniqueIndex("uq_ocorrencia__processo_id").on(t.processo_id).where(sql`excluido_em IS NULL AND processo_id IS NOT NULL`),
     uniqueIndex("uq_ocorrencia__etapa_id").on(t.etapa_id).where(sql`excluido_em IS NULL AND etapa_id IS NOT NULL`),
-    uniqueIndex("uq_ocorrencia__fluxo_aplicado_id").on(t.fluxo_aplicado_id).where(sql`excluido_em IS NULL AND fluxo_aplicado_id IS NOT NULL`),
+    uniqueIndex("uq_ocorrencia__bloco_aplicado_id").on(t.bloco_aplicado_id).where(sql`excluido_em IS NULL AND bloco_aplicado_id IS NOT NULL`),
+    uniqueIndex("uq_ocorrencia__item_id").on(t.item_id).where(sql`excluido_em IS NULL AND item_id IS NOT NULL`),
     index("ix_ocorrencia__rotina_id").on(t.rotina_id),
     index("ix_ocorrencia__processo_id").on(t.processo_id),
     index("ix_ocorrencia__etapa_id").on(t.etapa_id),
-    index("ix_ocorrencia__fluxo_aplicado_id").on(t.fluxo_aplicado_id),
+    index("ix_ocorrencia__bloco_aplicado_id").on(t.bloco_aplicado_id),
+    index("ix_ocorrencia__item_id").on(t.item_id),
   ],
 );

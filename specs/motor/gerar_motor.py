@@ -247,7 +247,7 @@ def md_tabela(t):
 
 
 
-NOMES_BLOCO = {"fundacao": "Fundação", "biblioteca": "Biblioteca", "conexoes_e_esquemas": "Conexões e esquemas", "execucao": "Execução", "automacao": "Automação"}
+NOMES_PARTE = {"fundacao": "Fundação", "biblioteca": "Biblioteca", "conexoes_e_esquemas": "Conexões e esquemas", "execucao": "Execução", "assuntos": "Assuntos: context e centralizador", "automacao": "Automação"}
 
 
 def main():
@@ -260,10 +260,10 @@ def main():
     n = sum(len(t["cols"]) for t in tabs.values())
     md = ["# Tabelas do motor", "", f"São {len(tabs)} tabelas e {n} colunas. Gerado por `gerar_motor.py` a partir de `modelo_motor.py`; não editar à mão.", "",
           "O motor não tem nenhuma tabela de negócio. Clientes, vendas e o resto são esquemas, instalados no mesmo banco (`definicao_tabela`). Quando o motor precisa apontar para um deles, guarda o nome da tabela e o registro."]
-    for b in NOMES_BLOCO:
-        md += ["", f"## {NOMES_BLOCO[b]}"]
+    for b in NOMES_PARTE:
+        md += ["", f"## {NOMES_PARTE[b]}"]
         for t in tabs.values():
-            if t["bloco"] != b:
+            if t["parte"] != b:
                 continue
             md += ["", f"### `{t['nome']}`", "", t["descricao"] + (f" *Vem de `{t['vem_de']}`.*" if t["vem_de"] and t["vem_de"] != t["nome"] else "" if t["vem_de"] else " *Nova.*"), "", "| Coluna | Tipo | O que é |", "|---|---|---|"]
             for c in t["cols"]:

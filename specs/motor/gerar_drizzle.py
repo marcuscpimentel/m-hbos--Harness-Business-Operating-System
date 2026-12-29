@@ -109,11 +109,11 @@ def gerar(tabs):
          "export interface EsquemasJson {"]
     o += [f"  /** {comentario(d)} */\n  {ts_str(k)}: unknown;" for k, d in JSONS.items()]
     o += ["}", ""]
-    bloco = None
+    parte = None
     for t in tabs.values():
-        if t["bloco"] != bloco:
-            bloco = t["bloco"]
-            o += [f"// {'=' * 100}", f"// {bloco}", f"// {'=' * 100}", ""]
+        if t["parte"] != parte:
+            parte = t["parte"]
+            o += [f"// {'=' * 100}", f"// {parte}", f"// {'=' * 100}", ""]
         rotulo = t.get("conceitual") or t["nome"]
         o.append(f"/** {comentario(rotulo)} ({t['tipo']}): {comentario(t['descricao'])} */")
         o.append(f"export const {t['nome']} = sqliteTable(")

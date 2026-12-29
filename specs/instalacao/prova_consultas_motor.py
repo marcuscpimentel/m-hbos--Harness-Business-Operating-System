@@ -12,7 +12,7 @@ ponto = lambda p: e.um("SELECT id FROM ponto_ancoragem WHERE processo_id=? AND e
 def agente(p, falha=0):
     for i in range(falha): e.falhar(e.assumir()["id"], f"motivo {i + 1}")
     e.entregar(e.assumir()["id"], {"t": "x"})
-a = e.aplicar_processo("relatorio"); agente(a, 2); b = e.aplicar_processo("relatorio"); agente(b); e.decidir(ponto(b), False, refazer=["escrever"], motivo="curto"); agente(b); e.decidir(ponto(b), True, {}); c = e.aplicar_processo("relatorio")
+a = e.aplicar_processo("relatorio"); agente(a, 2); b = e.aplicar_processo("relatorio"); agente(b); e.decidir(ponto(b), False, recomeca_de="escrever", motivo="curto"); agente(b); e.decidir(ponto(b), True, {}); c = e.aplicar_processo("relatorio")
 r = q("resumo_do_dia", **dia(e.hoje)); s = sorted((x["situacao"], x["tipo"], x["nome"], x["processo_id"]) for x in r)
 t("resumo do dia: separa feito, aberto e amanhã, sem repetir nada", s == sorted([("aberto", "decisao", "Aprovar", a), ("aberto", "etapa", "Escrever", c), ("amanha", "etapa", "Mandar", b), ("feito", "decisao", "Aprovar", b), ("feito", "etapa", "Escrever", a), ("feito", "etapa", "Escrever", b)]))
 e.c.execute("UPDATE etapa SET concluida_em='2027-01-05T01:30:00.000Z' WHERE processo_id=? AND apelido='escrever'", (a,)); t("o que foi feito às 22h30 no Brasil conta no dia certo", any(x["situacao"] == "feito" and x["processo_id"] == a for x in q("resumo_do_dia", **dia(datetime.date(2027, 1, 4)))) and not any(x["situacao"] == "feito" and x["processo_id"] == a for x in q("resumo_do_dia", **dia(datetime.date(2027, 1, 5)))))

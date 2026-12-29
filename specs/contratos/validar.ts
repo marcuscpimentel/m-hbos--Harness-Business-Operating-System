@@ -24,14 +24,14 @@ const como = (n: string, q: C.Porta, d: any = {}, x: any = emp) => { const r = C
   }
   t(`${n} registros de ${vistas.size} tabelas, gravados pelo motor, passam nos contratos`, !ruim.length && n > 500, [...new Set(ruim)].slice(0, 8));
   const av = (db.prepare("SELECT * FROM evento_sistema").all() as any[]).map((e) => C.Aviso.safeParse({ ...e, dados: e.dados && JSON.parse(e.dados) })); t(`os ${av.length} avisos do motor têm só ids, datas e palavras do sistema`, av.every((x) => x.success), av.find((x) => !x.success)?.error?.issues);
-  const f = db.prepare("SELECT congelado c FROM fluxo_aplicado").all() as any[]; t("o mapa guardado de cada fluxo em uso passa no contrato", f.length > 0 && f.every((x) => FORMATOS.FluxoCongelado.safeParse(JSON.parse(x.c)).success)); }
+  const f = db.prepare("SELECT congelado c FROM bloco_aplicado").all() as any[]; t("o mapa guardado de cada bloco em uso passa no contrato", f.length > 0 && f.every((x) => FORMATOS.BlocoCongelado.safeParse(JSON.parse(x.c)).success)); }
 // ---------------------------------------------------------------- peças
 { let igual = 0, mais = 0; const dif: any[] = [], frouxo: any[] = [], regra = new Map<string, number>(), funcoes = Object.fromEntries(pecas.funcoes.map((f: any) => [f.nome, { estado: "aprovada", definicao: f }]));
   for (const c of casos) {
-    const s = c.peca.peca === "processo" ? Pe.Processo : c.peca.peca === "fluxo" ? Pe.Fluxo : null, r = s?.safeParse(c.peca);
+    const s = c.peca.peca === "processo" ? Pe.Processo : c.peca.peca === "bloco" ? Pe.Bloco : null, r = s?.safeParse(c.peca);
     if (!c.formato) { if (r?.success) frouxo.push(c.peca.nome); continue; }
     if (!r!.success) { mais++; const m = r!.error!.issues[0].message; regra.set(m, (regra.get(m) ?? 0) + 1); continue; }
-    let resp: any; try { resp = { avisos: c.peca.peca === "processo" ? C.conferirProcesso(c.peca, funcoes as any) : C.conferirFluxo(c.peca, processos) }; } catch (e) { resp = { erro: (e as Error).message }; }
+    let resp: any; try { resp = { avisos: c.peca.peca === "processo" ? C.conferirProcesso(c.peca, funcoes as any) : C.conferirBloco(c.peca, processos) }; } catch (e) { resp = { erro: (e as Error).message }; }
     if (JSON.stringify(resp) === JSON.stringify(c.erro ? { erro: c.erro } : { avisos: c.avisos })) igual++; else dif.push([c.peca.nome, resp, c.erro ?? c.avisos]);
   }
   t(`${igual} peças, certas e estragadas de propósito, recebem do contrato a mesma resposta do motor`, !dif.length && igual > 2000, dif.slice(0, 3));
@@ -39,7 +39,7 @@ const como = (n: string, q: C.Porta, d: any = {}, x: any = emp) => { const r = C
   const e = [...pecas.esquemas.map((x: any) => Pe.Esquema.safeParse(x)), ...pecas.funcoes.map((x: any) => Pe.Funcao.safeParse(x)), ...pecas.pacotes.map((x: any) => Pe.Pacote.safeParse(x)), ...pecas.conexoes.map((x: any) => Pe.Conexao.safeParse(x))]; t(`os ${pecas.esquemas.length} esquemas, as ${pecas.funcoes.length} funções e os ${pecas.pacotes.length} pacotes passam no contrato`, e.every((x) => x.success), e.find((x) => !x.success)?.error?.issues?.slice(0, 3)); }
 // ---------------------------------------------------------------- quem pode o quê
 const agente = Object.entries(C.OPERACOES).filter(([, o]) => o.portas.includes("mcp") && o.agente !== "nunca").map(([n]) => n);
-const DE_VOCE = ["aprovar_ponto", "reprovar_ponto", "liberar_ponto", "decidir_sugestao", "alterar_configuracao", "criar_credencial", "revogar_credencial", "dispensar_etapa", "dispensar_processo", "dispensar_fluxo", "aprovar_funcao", "cadastrar_conexao", "ligar_conexao", "liberar_acao", "autorizar_chamada", "alterar_esquema", "ligar_esquema", "instalar_pacote", "decidir_aprendizado", "copiar_modelo"];
+const DE_VOCE = ["aprovar_ponto", "reprovar_ponto", "liberar_ponto", "decidir_sugestao", "alterar_configuracao", "criar_credencial", "revogar_credencial", "dispensar_etapa", "dispensar_processo", "dispensar_bloco", "dispensar_item", "aprovar_funcao", "cadastrar_conexao", "ligar_conexao", "liberar_acao", "autorizar_chamada", "alterar_esquema", "ligar_esquema", "instalar_pacote", "decidir_aprendizado", "copiar_modelo"];
 t("aprovar, dispensar, dar acesso, liberar ação, mudar esquema e configurar são só seus, mesmo se a autonomia mandar o contrário", DE_VOCE.every((n) => n in C.OPERACOES && como(n, "mcp", {}, { ...emp, autonomia: { [n]: "direto" } }) === "sem_permissao"));
 t("o agente não aceita proposta, não marca dinheiro como recebido e não confirma parcela, nem como sugestão", ["aceitar_proposta", "marcar_recebido", "confirmar_parcelas", "cancelar_recebimento", "recusar_proposta"].every((a) => como("executar_acao", "mcp", { acao: a, dados: {} }) === "sem_permissao"));
 const alt = (tabela: string, dados: any, q: C.Porta = "mcp", x: any = emp, quando?: string) => como("alterar_registro", q, { tabela, id: "x", dados, quando }, x);
@@ -55,7 +55,7 @@ t("os campos sigilosos não chegam ao agente", !("documento" in C.limparParaOAge
 // ---------------------------------------------------------------- excluir, erro, repetição
 { const reg = { cliente: [{ id: "k", contato_id: "a", situacao: "ex_cliente" }], negociacao: [{ id: "n", contato_id: "a", titulo: "Site", situacao: "aberta" }], proposta: [{ id: "p", contato_id: "a", titulo: "V1", estado: "recusada" }], item_proposta: [{ id: "i", proposta_id: "p" }], conversa: [{ id: "c", contato_id: "a" }], processo_aplicado: [{ id: "z", assunto_entidade: "contato", assunto_id: "a", estado: "em_andamento" }] };
   t("excluir mostra só o que ainda está aberto, e as partes saem junto", JSON.stringify(C.pendenciasDaExclusao("contato", "a", TAB, reg).map((x) => x.id)) === '["n","z"]' && JSON.stringify(C.partesDaExclusao("proposta", "p", TAB, reg).map((x) => x.id)) === '["i"]'); }
-t("erro do banco vira frase", C.traduzirErroDoBanco("CHECK constraint failed: ck_processo_aplicado__dispensado_tem_motivo")?.mensagem.includes("dispensado tem motivo") && C.traduzirErroDoBanco("UNIQUE constraint failed: fluxo.nome") !== undefined);
+t("erro do banco vira frase", C.traduzirErroDoBanco("CHECK constraint failed: ck_processo_aplicado__dispensado_tem_motivo")?.mensagem.includes("dispensado tem motivo") && C.traduzirErroDoBanco("UNIQUE constraint failed: bloco.nome") !== undefined);
 t("todo erro com nome traz o que ajuda a resolver", !C.ErroOperacao.safeParse({ codigo: "exclusao_bloqueada", mensagem: "x" }).success && !C.ErroOperacao.safeParse({ codigo: "precisa_confirmar", mensagem: "x" }).success && C.ErroOperacao.safeParse({ codigo: "editado_por_outro", mensagem: "x", versao_atual: 3 }).success);
 t("a etapa refeita usa a mesma chave, e o efeito não se repete", C.chaveDoEfeito({ processo_id: "p", etapa_id: "e1", apelido: "a", posicao: 0 }) === C.chaveDoEfeito({ processo_id: "p", etapa_id: "e2", apelido: "a", posicao: 0 }));
 // ---------------------------------------------------------------- portas

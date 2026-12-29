@@ -13,7 +13,7 @@ def prova(g, nome, cwd, *cmd):
 P = "As peças e o motor"
 prova(P, "Os formatos das peças aceitam o certo e recusam o errado", "formatos", "python3", "prova_pecas.py")
 prova(P, "As funções básicas e o testador de consultas", "formatos", "python3", "prova_funcoes.py")
-prova(P, "O motor: processos, fluxos, quedas no meio da gravação e casos sorteados", "motor", "python3", "prova_motor.py", "40" if RAPIDO else "300")
+prova(P, "O motor: processos, blocos, quedas no meio da gravação e casos sorteados", "motor", "python3", "prova_motor.py", "40" if RAPIDO else "300")
 prova(P, "As conexões, o programa do computador e o porteiro", "conexoes", "python3", "prova_conexoes.py")
 B = "O banco e a instalação"
 prova(B, "A empresa nasce, muda tabelas, instala e atualiza pacotes sem perder nada", "instalacao", "python3", "prova_instalacao.py")
@@ -67,5 +67,5 @@ okn, rod = sum(r["ok"] is True for r in RES), sum(r["ok"] is not None for r in R
 json.dump({"testes": RES}, open(os.path.join(AQUI, "resultado_bateria.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 md = ["# Testes de conformidade do mHBOS", "", f"**Gerado** por `testes/bateria.py`. **{okn} de {rod} passaram**" + (f"; {len(RES) - rod} não rodaram neste modo." if rod < len(RES) else "."), "", "```bash", "python3 testes/bateria.py            # tudo", "python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1", "```"]
 for g in dict.fromkeys(r["grupo"] for r in RES): md += ["", f"## {g}", "", "| Teste | Resultado | Detalhe |", "|---|---|---|"] + [f"| {r['nome']} | {'✅' if r['ok'] else '❌' if r['ok'] is False else '⚪ não rodou'} | {r['detalhe']} |" for r in RES if r["grupo"] == g]
-md += ["", "## O que estes testes não provam", "", "- O sistema em uso: ele ainda não existe. O que roda aqui é a prova do desenho.", "- Drive, Figma, Claude Code, Codex e o D1 na nuvem.", "- Gatilhos por evento, lembretes, sugestões, efeitos da etapa, aprendizados, dias úteis e o cálculo de trás para a frente. A regra está escrita e entra nos cenários da fase 3.", "- A fábrica de tabelas em Postgres.", "", "A releitura à mão da 1.73 está em `historico/v1.73/testes/revisao_manual.md`.", ""]
+md += ["", "## O que estes testes não provam", "", "- O sistema em uso: ele ainda não existe. O que roda aqui é a prova do desenho.", "- Drive, Figma, Claude Code, Codex e o D1 na nuvem.", "- Gatilhos por evento, lembretes, sugestões, efeitos da etapa e aprendizados. A regra está escrita e entra nos cenários da fase 3.", "- O context, o centralizador, as receitas e os prazos da 2.2 rodam só na prova do desenho, em Python. Em TypeScript, entram na fase 3.", "- A fábrica de tabelas em Postgres.", "", "A releitura à mão da 1.73 está em `historico/v1.73/testes/revisao_manual.md`.", ""]
 open(os.path.join(RAIZ, "TESTES_CONFORMIDADE.md"), "w", encoding="utf-8").write("\n".join(md)); print(f"\n{okn} de {rod} passaram"); raise SystemExit(okn != rod)

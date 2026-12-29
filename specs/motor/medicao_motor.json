@@ -1,6 +1,6 @@
 {
  "tres_anos": {
-  "fluxo_aplicado": 3240,
+  "bloco_aplicado": 3240,
   "processo_aplicado": 12024,
   "ligacao_aplicada": 8784,
   "etapa": 18504,
@@ -12,7 +12,7 @@
   "evento_historico": 191232
  },
  "medidas": {
-  "começar um fluxo": [
+  "começar um bloco": [
    70,
    146
   ],
@@ -80,5 +80,5 @@
   "pct_escritas": 12.23
  },
  "guarda_no_d1": true,
- "fluxo_no_d1": "concluido"
+ "bloco_no_d1": "concluido"
 }

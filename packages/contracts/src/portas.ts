@@ -160,7 +160,7 @@ export function documentoOpenApi(versaoPacote: string): JS {
 // ================================================================ MCP (CT-41)
 /** As instruções que o servidor MCP manda ao agente quando ele se conecta. */
 export const INSTRUCOES_MCP = [
-  "Este é o mHBOS: processos com pontos de checagem e revisão, ligados por fluxos. Você executa e prepara; o usuário decide.",
+  "Este é o mHBOS: processos com pontos de checagem e revisão, ligados por blocos. Você executa e prepara; o usuário decide.",
   "Comece pela fila: listar_etapas_prontas, assumir_etapa, obter_contexto_da_etapa, e no fim entregar_resultado ou reportar_falha.",
   "Use só o que a etapa liberou: as funções, as conexões e as ações que vêm no contexto. Uma ação não liberada é barrada.",
   "Tudo o que a etapa promete precisa vir na entrega. Você não aprova pontos e não pula etapas.",
@@ -273,9 +273,12 @@ export const AVISOS_DO_CANAL: Record<TipoAviso, { vai: boolean | ((d: Record<str
   ponto_aprovado: { vai: true, texto: "Um ponto foi aprovado. Veja em listar_etapas_prontas se a próxima etapa é sua." },
   etapa_falhou: { vai: (d) => d.volta_para === "agente", texto: "Uma etapa sua falhou e voltou para a fila. Veja o motivo em obter_contexto_da_etapa e tente de novo." },
   testes_esgotados: { vai: false, texto: "Um teste de ponto falhou em todas as tentativas." }, processo_iniciado: { vai: false, texto: "Um processo começou." }, processo_concluido: { vai: false, texto: "Um processo terminou." },
-  fluxo_iniciado: { vai: false, texto: "Um fluxo começou." }, fluxo_concluido: { vai: false, texto: "Um fluxo terminou." }, fluxo_parado: { vai: false, texto: "Um fluxo parou e precisa do usuário." },
+  bloco_iniciado: { vai: false, texto: "Um bloco começou." }, bloco_concluido: { vai: false, texto: "Um bloco terminou." }, bloco_parado: { vai: false, texto: "Um bloco parou e precisa do usuário." },
   conexao_com_problema: { vai: false, texto: "Uma conexão está com problema." }, chamada_espera_voce: { vai: false, texto: "Uma ação espera a autorização do usuário." },
   registro_criado: { vai: false, texto: "Um registro foi criado." }, registro_alterado: { vai: false, texto: "Um registro foi alterado." },
+  item_liberado: { vai: false, texto: "Um item do centralizador vai começar." }, item_concluido: { vai: false, texto: "Um item do centralizador terminou." },
+  item_prazo_em_risco: { vai: false, texto: "Um item está com o prazo em risco." }, item_com_problema: { vai: false, texto: "A conferência achou um problema num centralizador." },
+  assunto_fechado: { vai: false, texto: "Um assunto terminou todos os itens." }, context_alterado: { vai: false, texto: "Uma parte do context mudou." },
 };
 
 export const META_VALIDA = /^[A-Za-z0-9_]+$/;

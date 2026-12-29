@@ -18,6 +18,8 @@ type Cadastro = {
   sensivel?: boolean;
   /** O agente faz direto (padrão: vira sugestão, P3 e P17). Só o que não mexe em nada de ninguém: notas, links, perguntas. */
   agente_direto?: boolean;
+  /** O nome nas operações, quando não é o da tabela (as tabelas novas do motor começam com mh_). */
+  nome?: string;
   origem: string;
 };
 
@@ -28,6 +30,8 @@ export const CADASTROS: Record<string, Cadastro> = {
   regra_lembrete: { sensivel: true, origem: "D-008, Q-004" },
   rotina: { sensivel: true, origem: "D-017" },
   gatilho_evento: { sensivel: true, origem: "D-024, D-049" },
+  mh_parte_context: { nome: "parte_context", sensivel: true, origem: "2.2, D-137" },
+  mh_receita: { nome: "receita", sensivel: true, origem: "2.2, D-140" },
 };
 
 const ehNulavel = (s: z.ZodType) => (s as any).def?.type === "nullable";
@@ -85,17 +89,18 @@ function montar(): Record<string, Operacao> {
     const efeito = (ao_refazer: "atualiza" | "repete") => ({ ao_refazer, ...(cfg.sensivel ? { so_depois_do_ponto: true } : {}) });
     const nome = (TABELAS[tabela as keyof typeof TABELAS] as z.ZodType).description ?? tabela;
     const regra = meta.exatamente_um.length || ligacao ? ["regra_violada"] : [];
-    if (ops.includes("criar")) out[`criar_${tabela}`] = {
+    const nomeOp = cfg.nome ?? tabela;
+    if (ops.includes("criar")) out[`criar_${nomeOp}`] = {
       grupo: "Cadastros do sistema", descricao: `Cria: ${nome}`, portas: [...portas, "efeito"], agente, efeito: efeito("atualiza"),
       entrada: entradaCriarCadastro(tabela), saida: SaidaCriar, erros: ["formato_invalido", "nao_encontrado", "regra_violada", ...(regra as CodigoErro[])].filter((x, i, a) => a.indexOf(x) === i) as CodigoErro[],
       origem: `P14, ${cfg.origem}`,
     };
-    if (ops.includes("alterar")) out[`alterar_${tabela}`] = {
+    if (ops.includes("alterar")) out[`alterar_${nomeOp}`] = {
       grupo: "Cadastros do sistema", descricao: `Altera: ${nome}`, portas: [...portas, "efeito"], agente, efeito: efeito("repete"),
       entrada: entradaAlterarCadastro(tabela), saida: SaidaAlterar, erros: ["formato_invalido", "nao_encontrado", "editado_por_outro", "estado_nao_permite", "regra_violada"],
       origem: `P14, L-06, ${cfg.origem}`,
     };
-    if (ops.includes("excluir")) out[`excluir_${tabela}`] = {
+    if (ops.includes("excluir")) out[`excluir_${nomeOp}`] = {
       grupo: "Cadastros do sistema", descricao: `Exclui (exclusão lógica): ${nome}`, portas: [...portas], agente: "sugestao", idempotente: true,
       entrada: entradaExcluirCadastro(tabela), saida: SaidaExcluir, erros: ["formato_invalido", "nao_encontrado", "editado_por_outro", "exclusao_bloqueada"],
       origem: `P14, L-07, L-08, ${cfg.origem}`,

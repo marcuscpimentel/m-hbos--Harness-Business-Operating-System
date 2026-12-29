@@ -1,6 +1,6 @@
 # Contratos do mHBOS, versão 2
 
-**Situação:** refeitos em 22/12/2026 (passo 9 da refatoração). Validados pelo usuário no mesmo dia, com a versão 2.0 (D-134).
+**Situação:** refeitos em 22/12/2026 (passo 9 da refatoração). Validados pelo usuário no mesmo dia, com a versão 2.0 (D-134). Na 2.2 (29/12/2026): o fluxo virou bloco, e entraram as operações do context e do centralizador (§7, grupo "Assuntos"), os cadastros de partes do context e de receitas, seis avisos novos e o "recomeça a partir de" no `reprovar_ponto` (CT-49 a CT-51). Depois dos testes de uso: a prioridade do item, o lugar do bloco que troca o processo pelo valor e as regras novas do bloco (CT-52).
 **Código:** pasta `contratos/`. No repositório, vira `packages/contracts`.
 **Antes:** os contratos da 1.73 estão em `historico/v1.73/`.
 
@@ -15,7 +15,7 @@ Um contrato diz o formato exato de tudo o que entra e sai do sistema. A tela, a 
 | Na 1.73 | Na 2.0 |
 |---|---|
 | Um contrato escrito para cada tabela, inclusive as de negócio | Contrato escrito só para o motor. O das tabelas da empresa é montado na hora, da definição do esquema |
-| 185 operações, 118 delas de cadastro | 87 operações, todas do motor, e 10 ações que vêm dos esquemas essenciais |
+| 185 operações, 118 delas de cadastro | 87 operações, todas do motor, e 10 ações que vêm dos esquemas essenciais. Na 2.2, 103 operações |
 | Uma tabela nova pedia operações novas | Uma tabela nova já funciona, sem mudar o sistema |
 | O que o agente podia fazer estava no código, tabela por tabela | Está na definição da tabela, e a empresa pode ler |
 
@@ -25,10 +25,10 @@ Um contrato diz o formato exato de tudo o que entra e sai do sistema. A tela, a 
 
 | Arquivo | O que tem |
 |---|---|
-| `src/tipos.ts`, `src/entidades.ts` | Os tipos e as 45 tabelas do motor. Gerados de `motor/modelo_motor.py`; não se editam |
-| `src/pecas.ts` | O formato de processo, etapa, fluxo, função, conexão, esquema e pacote |
+| `src/tipos.ts`, `src/entidades.ts` | Os tipos e as 52 tabelas do motor. Gerados de `motor/modelo_motor.py`; não se editam |
+| `src/pecas.ts` | O formato de processo, etapa, bloco, função, conexão, esquema e pacote |
 | `src/json.ts` | O formato do que o motor guarda em JSON |
-| `src/conferir.ts` | As ligações: o que uma etapa pede existe? o fluxo fecha? |
+| `src/conferir.ts` | As ligações: o que uma etapa pede existe? o bloco fecha? |
 | `src/dados.ts` | Monta o contrato de uma tabela da empresa, da definição dela |
 | `src/acoes.ts` | As ações dos essenciais |
 | `src/operacoes.ts`, `src/operacoes_cadastro.ts`, `src/catalogo.ts` | O catálogo e quem pode o quê |
@@ -111,16 +111,16 @@ O resto pode passar de "vira sugestão" para "faz na hora" nas configurações, 
 | Grupo | Operação | O que faz | Quem chama | O agente |
 |---|---|---|---|---|
 | Contexto e leitura | `resumo_do_dia` | O dia: o que ficou feito, o que está aberto, as decisões que esperam e o que vem amanhã | você, agente | só lê |
-| Contexto e leitura | `listar_pendencias` | Tudo o que espera alguém: etapas, pontos, sugestões, autorizações e fluxos parados, os prazos rígidos primeiro | você, agente | só lê |
+| Contexto e leitura | `listar_pendencias` | Tudo o que espera alguém: etapas, pontos, sugestões, autorizações, blocos parados e itens do centralizador com problema ou prazo em risco, os prazos rígidos primeiro | você, agente | só lê |
 | Contexto e leitura | `o_que_mudou_desde` | As mudanças do histórico depois de um ponto, para o agente se atualizar | você, agente | só lê |
 | Contexto e leitura | `listar_eventos` | Os avisos depois do último que quem lê já viu, só com ids, datas, números e palavras do sistema (CT-07) | você, agente, sistema, programa | só lê |
 | Contexto e leitura | `obter_registro` | Um registro pelo id. Para o agente, sem os campos sigilosos | você, agente | só lê |
 | Contexto e leitura | `listar_registros` | Os registros de uma tabela, em páginas, sem os excluídos | você, agente | só lê |
 | Contexto e leitura | `obter_processo` | Um processo em uso, com as etapas, os pontos, os ajustes e as versões da peça | você, agente | só lê |
-| Contexto e leitura | `obter_fluxo` | Um fluxo em uso, com os processos, as ligações, as versões e a informação compartilhada | você, agente | só lê |
+| Contexto e leitura | `obter_bloco` | Um bloco em uso, com os processos, as ligações, as versões e a informação compartilhada | você, agente | só lê |
 | Fila do agente | `iniciar_sessao` | Abre a sessão: qual agente e o que o acionou | agente | faz na hora |
 | Fila do agente | `encerrar_sessao` | Fecha a sessão, com o motivo da parada | agente, sistema | faz na hora |
-| Fila do agente | `listar_etapas_prontas` | As etapas prontas para o agente, na ordem da fila: prazo rígido, prioridade, prazo, antiguidade | você, agente | só lê |
+| Fila do agente | `listar_etapas_prontas` | As etapas prontas para o agente, na ordem da fila: o que é para alguém de fora primeiro, prazo rígido, menos folga, prioridade, prazo, antiguidade | você, agente | só lê |
 | Fila do agente | `assumir_etapa` | Reserva uma etapa por um tempo. O sistema diz que modelo usar, pela lista da etapa e pelo que ainda tem limite | agente | faz na hora |
 | Fila do agente | `obter_contexto_da_etapa` | Tudo o que a etapa precisa: o que recebeu, as instruções, o resultado das funções de antes, as conexões liberadas, o que entregar e o motivo, se voltou | você, agente | só lê |
 | Fila do agente | `chamar_funcao` | Roda uma função que a etapa liberou, com os parâmetros que ficaram para o agente | agente, sistema | faz na hora |
@@ -134,20 +134,20 @@ O resto pode passar de "vira sugestão" para "faz na hora" nas configurações, 
 | Pontos | `obter_ponto` | O ponto com o que ele recebeu, os itens para conferir, o foco, o que o trecho entregou e o preparo | você, agente | só lê |
 | Pontos | `preparar_ponto` | O agente grava o preparo: resumo, opções, recomendação e motivo. Não decide nada | agente, você | faz na hora |
 | Pontos | `aprovar_ponto` | Você aprova. Num ponto item por item, diz a resposta de cada um. O agente nunca aprova | você | não faz |
-| Pontos | `reprovar_ponto` | Você manda refazer etapas do trecho, com o motivo. O motivo pode virar aprendizado, se você quiser | você | não faz |
+| Pontos | `reprovar_ponto` | Você manda refazer o trecho a partir de uma etapa, com o motivo: ela e as seguintes voltam. Sem dizer qual, vale a do ponto ou a primeira do trecho. O motivo pode virar aprendizado, se você quiser | você | não faz |
 | Pontos | `liberar_ponto` | Você libera o ponto à força, com justificativa | você | não faz |
-| Processos e fluxos | `aplicar_processo` | Começa um processo: uma cópia da versão de agora, com o que ele recebe | você, agente, JSON, efeito, sistema | vira sugestão |
-| Processos e fluxos | `aplicar_fluxo` | Começa um fluxo: o mapa e a versão de cada processo ficam guardados como estão agora | você, agente, JSON, efeito, sistema | vira sugestão |
-| Processos e fluxos | `ajustar_processo` | Ajusta um processo em uso: prazo, quem faz, modelo, testes, contexto, parâmetro de função, etapa a mais ou a menos | você, JSON | não faz |
-| Processos e fluxos | `ajustar_fluxo` | Segue ou descarta uma ligação de um fluxo que está esperando | você | não faz |
-| Processos e fluxos | `alterar_prazo` | Desloca o prazo de uma etapa ou do processo inteiro, em dias, e refaz as datas seguintes | você, agente, JSON | vira sugestão |
-| Processos e fluxos | `dispensar_processo` | Você dispensa um processo, com o motivo | você | não faz |
-| Processos e fluxos | `dispensar_fluxo` | Você encerra um fluxo, com o motivo. O que já terminou continua guardado | você | não faz |
+| Processos e blocos | `aplicar_processo` | Começa um processo: uma cópia da versão de agora, com o que ele recebe | você, agente, JSON, efeito, sistema | vira sugestão |
+| Processos e blocos | `aplicar_bloco` | Começa um bloco: o mapa e a versão de cada processo ficam guardados como estão agora | você, agente, JSON, efeito, sistema | vira sugestão |
+| Processos e blocos | `ajustar_processo` | Ajusta um processo em uso: prazo, quem faz, modelo, testes, contexto, parâmetro de função, etapa a mais ou a menos | você, JSON | não faz |
+| Processos e blocos | `ajustar_bloco` | Segue ou descarta uma ligação de um bloco que está esperando | você | não faz |
+| Processos e blocos | `alterar_prazo` | Desloca o prazo de uma etapa ou do processo inteiro, em dias, e refaz as datas seguintes | você, agente, JSON | vira sugestão |
+| Processos e blocos | `dispensar_processo` | Você dispensa um processo, com o motivo | você | não faz |
+| Processos e blocos | `dispensar_bloco` | Você encerra um bloco, com o motivo. O que já terminou continua guardado | você | não faz |
 | Biblioteca | `publicar_etapa` | Grava a versão nova de uma etapa da biblioteca; antes, confere os processos que a usam | você, agente, JSON | vira sugestão |
-| Biblioteca | `publicar_processo` | Grava a versão nova de um processo, com a conferência das ligações e dos fluxos que o usam | você, agente, JSON | vira sugestão |
-| Biblioteca | `publicar_fluxo` | Grava a versão nova de um fluxo, com todos os encaixes conferidos | você, agente, JSON | vira sugestão |
+| Biblioteca | `publicar_processo` | Grava a versão nova de um processo, com a conferência das ligações e dos blocos que o usam | você, agente, JSON | vira sugestão |
+| Biblioteca | `publicar_bloco` | Grava a versão nova de um bloco, com todos os encaixes conferidos | você, agente, JSON | vira sugestão |
 | Biblioteca | `copiar_modelo` | Cria um processo da empresa a partir de um modelo geral. A cópia é dela, e mudar o modelo depois não mexe na cópia | você | não faz |
-| Biblioteca | `arquivar_peca` | Tira de uso uma etapa, um processo, um fluxo ou uma função. Mostra antes quem usa | você, agente, JSON | vira sugestão |
+| Biblioteca | `arquivar_peca` | Tira de uso uma etapa, um processo, um bloco ou uma função. Mostra antes quem usa | você, agente, JSON | vira sugestão |
 | Funções | `publicar_funcao` | Grava a versão nova de uma função, como rascunho, e já roda os testes automáticos | você, agente, JSON | vira sugestão |
 | Funções | `testar_funcao` | Roda uma função com valores de exemplo e mostra o resultado, sem gravar nada | você, agente | só lê |
 | Funções | `aprovar_funcao` | Você aprova a função depois de ver o teste. Só função aprovada roda numa etapa | você | não faz |
@@ -177,9 +177,19 @@ O resto pode passar de "vira sugestão" para "faz na hora" nas configurações, 
 | Configurações e acesso | `alterar_configuracao` | Muda uma configuração; fica no histórico. O agente só lê | você, JSON | não faz |
 | Configurações e acesso | `criar_credencial` | Cria uma chave de acesso; o segredo aparece uma vez só | você | não faz |
 | Configurações e acesso | `revogar_credencial` | Revoga uma chave na hora | você | não faz |
-| Rotinas do sistema | `passar_o_tempo` | O relógio: solta reservas vencidas, começa o que esperava uma data e retoma o que esperava o limite de uso | sistema | não faz |
+| Assuntos: context e centralizador | `ler_context` | Uma parte do context de um assunto: a versão atual, ou a de um momento, reconstruída pelo registro. Para o agente, só a do assunto da etapa dele | você, agente | só lê |
+| Assuntos: context e centralizador | `historico_do_context` | As versões de uma parte do context, da mais nova para a mais antiga: o texto inteiro, o porquê, o processo e quem aprovou | você | não vê |
+| Assuntos: context e centralizador | `gravar_context` | Grava a versão nova de uma parte do context. Só como efeito de uma etapa do processo dono, depois de um ponto aprovado nele. O registro guarda o texto inteiro e o porquê | efeito | não faz |
+| Assuntos: context e centralizador | `abrir_centralizador` | Abre o centralizador de um assunto, ou devolve o que já existe. de_fora põe os itens dele antes dos internos na fila | você, agente, JSON, efeito | vira sugestão |
+| Assuntos: context e centralizador | `obter_centralizador` | O painel de um assunto: cada item com o bloco, a situação, o período, o pedido, os prazos e a folga; os fatos gravados; os problemas que a conferência achou. Com pedido, só o fluxo daquele pedido | você, agente | só lê |
+| Assuntos: context e centralizador | `aplicar_receita` | Aplica a receita de um serviço num pedido: grava os itens que faltam, e o centralizador começa o que já pode. O bloco feito uma vez cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Com blocos por período, nascem os do primeiro período, com o prazo que a receita dá ao período, e a rotina do pedido faz nascer os seguintes | você, agente, JSON, efeito | vira sugestão |
+| Assuntos: context e centralizador | `acrescentar_item` | Põe um item na lista de um assunto, a qualquer hora. Com item_pai_id e devolve, é um pedido a outro assunto: o item herda o prazo e, ao terminar (com os itens que ele mesmo pediu), grava o fato no item que pediu. Repetir não duplica; pedir um item que já existe liga o pedido a ele | você, agente, JSON, efeito | vira sugestão |
+| Assuntos: context e centralizador | `dispensar_item` | Você dispensa um item que ainda não começou, com o motivo. O que começou se dispensa pelo bloco | você | não faz |
+| Assuntos: context e centralizador | `alterar_prazo_item` | Muda o prazo final de um item. Os prazos de quem vem antes são recalculados de trás para a frente | você, agente, JSON | vira sugestão |
+| Assuntos: context e centralizador | `alterar_prioridade_item` | Muda a prioridade de um item que ainda não começou. Ela decide a vez quando o bloco tem limite de quantos andam juntos, e desempata a fila | você, agente, JSON | vira sugestão |
+| Rotinas do sistema | `passar_o_tempo` | O relógio, a cada 15 minutos: solta reservas vencidas, começa o que esperava uma data e retoma o que esperava o limite de uso. Na primeira passada de cada hora, confere as regras de data e os problemas de cada centralizador aberto | sistema | não faz |
 | Rotinas do sistema | `gerar_ocorrencias` | Cria o trabalho das rotinas, uma vez por período, sem duplicar | sistema | não faz |
-| Rotinas do sistema | `disparar_gatilhos` | Um aviso começa os processos e fluxos dos gatilhos que combinam com ele, uma vez só | sistema | não faz |
+| Rotinas do sistema | `disparar_gatilhos` | Um aviso começa os processos e blocos dos gatilhos que combinam com ele, uma vez só | sistema | não faz |
 | Rotinas do sistema | `varrer_pontos_em_aberto` | Avisa de todos os pontos em aberto, os vencidos primeiro | sistema | não faz |
 | Rotinas do sistema | `enviar_notificacoes` | Solta cada aviso das regras de lembrete uma vez; cada canal ligado recebe a sua cópia | sistema | não faz |
 | Cadastros do sistema | `criar_setor` | Cria: Os setores da empresa, que ela mesma cria, renomeia e desativa. A instalação nova começa sem nenhum. | você, agente, JSON, efeito | vira sugestão |
@@ -194,9 +204,15 @@ O resto pode passar de "vira sugestão" para "faz na hora" nas configurações, 
 | Cadastros do sistema | `criar_rotina` | Cria: O trabalho que se repete. | você, agente, JSON, efeito | vira sugestão |
 | Cadastros do sistema | `alterar_rotina` | Altera: O trabalho que se repete. | você, agente, JSON, efeito | vira sugestão |
 | Cadastros do sistema | `excluir_rotina` | Exclui (exclusão lógica): O trabalho que se repete. | você, agente, JSON | vira sugestão |
-| Cadastros do sistema | `criar_gatilho_evento` | Cria: A regra: quando acontecer tal coisa, comece tal processo ou fluxo. | você, agente, JSON, efeito | vira sugestão |
-| Cadastros do sistema | `alterar_gatilho_evento` | Altera: A regra: quando acontecer tal coisa, comece tal processo ou fluxo. | você, agente, JSON, efeito | vira sugestão |
-| Cadastros do sistema | `excluir_gatilho_evento` | Exclui (exclusão lógica): A regra: quando acontecer tal coisa, comece tal processo ou fluxo. | você, agente, JSON | vira sugestão |
+| Cadastros do sistema | `criar_gatilho_evento` | Cria: A regra: quando acontecer tal coisa, comece tal processo ou bloco. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `alterar_gatilho_evento` | Altera: A regra: quando acontecer tal coisa, comece tal processo ou bloco. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `excluir_gatilho_evento` | Exclui (exclusão lógica): A regra: quando acontecer tal coisa, comece tal processo ou bloco. | você, agente, JSON | vira sugestão |
+| Cadastros do sistema | `criar_parte_context` | Cria: Cada parte do context que a empresa define, com o processo dono: só ele grava essa parte, sempre depois de um ponto aprovado. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `alterar_parte_context` | Altera: Cada parte do context que a empresa define, com o processo dono: só ele grava essa parte, sempre depois de um ponto aprovado. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `excluir_parte_context` | Exclui (exclusão lógica): Cada parte do context que a empresa define, com o processo dono: só ele grava essa parte, sempre depois de um ponto aprovado. | você, agente, JSON | vira sugestão |
+| Cadastros do sistema | `criar_receita` | Cria: A receita de cada serviço: uma linha por bloco. Ao aplicar a receita num pedido, o motor grava os itens que ainda faltam; o bloco cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Num serviço que se repete, os blocos por período nascem de novo a cada período. Serviço novo é receita nova. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `alterar_receita` | Altera: A receita de cada serviço: uma linha por bloco. Ao aplicar a receita num pedido, o motor grava os itens que ainda faltam; o bloco cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Num serviço que se repete, os blocos por período nascem de novo a cada período. Serviço novo é receita nova. | você, agente, JSON, efeito | vira sugestão |
+| Cadastros do sistema | `excluir_receita` | Exclui (exclusão lógica): A receita de cada serviço: uma linha por bloco. Ao aplicar a receita num pedido, o motor grava os itens que ainda faltam; o bloco cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Num serviço que se repete, os blocos por período nascem de novo a cada período. Serviço novo é receita nova. | você, agente, JSON | vira sugestão |
 <!-- operacoes:fim -->
 
 ## 8. As portas
@@ -206,7 +222,7 @@ A API, as ferramentas do agente e o canal saem do catálogo. Uma operação nova
 **O canal** só avisa: diz ao agente que há trabalho, com uma frase fixa e identificações, sem texto de cliente. O iniciador faz o mesmo para o Codex.
 
 <!-- portas:inicio -->
-**Conferência das portas: PASSOU.** 87 operações, 10 ações, 76 endereços na API, 39 ferramentas do agente (109 mil letras; na 1.73 eram 39 e 214 mil).
+**Conferência das portas: PASSOU.** 103 operações, 10 ações, 91 endereços na API, 46 ferramentas do agente (134 mil letras; na 1.73 eram 39 e 214 mil).
 
 | Aviso | Vai para o agente? | Texto que ele lê |
 |---|---|---|
@@ -217,13 +233,19 @@ A API, as ferramentas do agente e o canal saem do catálogo. Uma operação nova
 | `testes_esgotados` | não | — |
 | `processo_iniciado` | não | — |
 | `processo_concluido` | não | — |
-| `fluxo_iniciado` | não | — |
-| `fluxo_concluido` | não | — |
-| `fluxo_parado` | não | — |
+| `bloco_iniciado` | não | — |
+| `bloco_concluido` | não | — |
+| `bloco_parado` | não | — |
 | `conexao_com_problema` | não | — |
 | `chamada_espera_voce` | não | — |
 | `registro_criado` | não | — |
 | `registro_alterado` | não | — |
+| `item_liberado` | não | — |
+| `item_concluido` | não | — |
+| `item_prazo_em_risco` | não | — |
+| `item_com_problema` | não | — |
+| `assunto_fechado` | não | — |
+| `context_alterado` | não | — |
 
 | Erro | Código HTTP |
 |---|---|
@@ -249,13 +271,13 @@ As 45 da 1.73 foram revistas uma a uma: 36 continuam, 8 mudam e 1 é histórico.
 
 | Nº | Decisão | Na 2.0 | O que muda |
 |---|---|---|---|
-| CT-01 | Os esquemas das tabelas e os tipos básicos são gerados do modelo lógico | **Muda** | Só as 45 tabelas do motor são geradas. As tabelas da empresa saem da definição do esquema, na hora (CT-47) |
+| CT-01 | Os esquemas das tabelas e os tipos básicos são gerados do modelo lógico | **Muda** | Só as tabelas do motor são geradas (52 na 2.2). As tabelas da empresa saem da definição do esquema, na hora (CT-47) |
 | CT-02 | Biblioteca: Zod 4.6.7, versão fixa | **Continua** | Zod 4.6.7 |
 | CT-03 | Id: qualquer id bem formado | **Continua** | — |
 | CT-04 | O contrato descreve o registro como o núcleo o lê | **Continua** | — |
 | CT-05 | Objeto fechado sempre que as chaves são conhecidas | **Continua** | Vale também para os campos de esquema: um campo que não existe é barrado |
 | CT-06 | O esquema da tabela descreve o registro lido | **Continua** | — |
-| CT-07 | Aviso do canal só leva ids, datas, números e sim/não | **Continua** | São 14 tipos de aviso, todos do motor. Os cinco de negócio saíram; quem precisa deles usa `registro_criado` e `registro_alterado` |
+| CT-07 | Aviso do canal só leva ids, datas, números e sim/não | **Continua** | São 20 tipos de aviso, todos do motor (14 na 2.0; 6 do centralizador e do context na 2.2). Os cinco de negócio saíram; quem precisa deles usa `registro_criado` e `registro_alterado` |
 | CT-08 | Os 11 formatos de Processo e Tarefa ficam para a etapa 2 | **Histórico** | Já tinha sido feita na 1.73 |
 | CT-09 | Data e hora sempre em UTC, com `Z` | **Continua** | — |
 | CT-10 | Todo campo e todo formato têm uma frase em português | **Continua** | O que a empresa escreve sobre um campo vira a explicação que o agente lê |
@@ -263,12 +285,12 @@ As 45 da 1.73 foram revistas uma a uma: 36 continuam, 8 mudam e 1 é histórico.
 | CT-12 | Todo esquema tem de virar JSON Schema | **Continua** | Inclui o contrato montado de cada tabela |
 | CT-13 | As mensagens de erro saem em português do Brasil | **Continua** | — |
 | CT-14 | Dentro dos JSON, os nomes são os do modelo lógico | **Continua** | Os nomes são os do `formatos.schema.json` |
-| CT-15 | Cada modelo tem uma versão que vale: a atual | **Continua** | Vale também para fluxo, função e esquema |
-| CT-16 | Referência: `{{origem.caminho}}` | **Muda** | `{{recebe.x}}`, `{{etapa.x}}` e `{{empresa.x}}`. Só o fluxo usa `{{de.x}}`, `{{fluxo.x}}`, `{{entrega.lugar.x}}` e `{{aprovada.lugar.x}}`. Saiu o dono do processo |
+| CT-15 | Cada modelo tem uma versão que vale: a atual | **Continua** | Vale também para bloco, função e esquema |
+| CT-16 | Referência: `{{origem.caminho}}` | **Muda** | `{{recebe.x}}`, `{{etapa.x}}`, `{{empresa.x}}` e, na 2.2, `{{context.parte}}`. As regras do bloco usam `{{assunto}}`, `{{item.x}}`, `{{fato.x}}`, `{{cada.x}}` e `{{de.x}}`. Só o bloco usa `{{de.x}}`, `{{bloco.x}}`, `{{entrega.lugar.x}}` e `{{aprovada.lugar.x}}`. Saiu o dono do processo |
 | CT-17 | Os tipos têm de combinar | **Continua** | Vale também entre processos |
-| CT-18 | Duas camadas de conferência | **Continua** | Ganha a conferência do fluxo: o resultado existe, quem recebe tem tudo, todo lugar tem como começar |
+| CT-18 | Duas camadas de conferência | **Continua** | Ganha a conferência do bloco: o resultado existe, quem recebe tem tudo, todo lugar tem como começar |
 | CT-19 | Um efeito é uma operação do catálogo | **Continua** | Os efeitos gravam em qualquer tabela de esquema |
-| CT-20 | A cópia congelada é a sequência da versão aplicada, mais a versão de cada tarefa que estava atual na aplicação | **Continua** | O fluxo também é congelado |
+| CT-20 | A cópia congelada é a sequência da versão aplicada, mais a versão de cada tarefa que estava atual na aplicação | **Continua** | O bloco também é congelado |
 | CT-21 | Cada efeito diz quando roda | **Continua** | O que mexe em dinheiro ou em dado sensível só roda depois do ponto |
 | CT-22 | Os JSON não levam `schema_version` | **Muda** | O pacote diz a versão do core que ele pede |
 | CT-23 | Catálogo de testes do ponto | **Continua** | — |
@@ -276,10 +298,10 @@ As 45 da 1.73 foram revistas uma a uma: 36 continuam, 8 mudam e 1 é histórico.
 | CT-25 | Um ajuste tem um alvo só | **Continua** | — |
 | CT-26 | O acompanhamento dos testes é uma lista por hook | **Continua** | — |
 | CT-27 | Contexto, modelo e tentativas por tarefa | **Continua** | — |
-| CT-28 | Processos ligados | **Muda** | Os processos ligados saíram do processo e viraram as ligações do fluxo |
+| CT-28 | Processos ligados | **Muda** | Os processos ligados saíram do processo e viraram as ligações do bloco |
 | CT-29 | Preparo do ponto | **Continua** | — |
 | CT-30 | Ferramenta, modelo e consumo da execução | **Continua** | — |
-| CT-31 | Cinco avisos novos do canal | **Continua** | Entraram os avisos de fluxo, de conexão com problema e de pedido que espera você |
+| CT-31 | Cinco avisos novos do canal | **Continua** | Entraram os avisos de bloco, de conexão com problema e de pedido que espera você |
 | CT-32 | Uma operação é uma função do núcleo, e o catálogo é um só | **Continua** | O catálogo só tem operações do motor |
 | CT-33 | Quem chama e o que o agente pode | **Continua** | São sete portas: entraram o programa do computador e quem é de fora; saiu o portal. A etapa também limita o agente |
 | CT-34 | Um efeito não se repete quando a tarefa é refeita | **Continua** | A chave usa o ramo, para um item não se confundir com outro |
@@ -302,6 +324,10 @@ As 45 da 1.73 foram revistas uma a uma: 36 continuam, 8 mudam e 1 é histórico.
 | CT-46 | Quem muda o quê fica escrito na tabela, em `quem_muda` | O motor não sabe o que é dinheiro ou contrato. A tabela sabe |
 | CT-47 | O contrato de uma tabela da empresa é montado na hora, da definição instalada. O mesmo código serve à tela, à API, ao agente e aos efeitos | Um esquema novo não pode pedir código novo |
 | CT-48 | As regras que envolvem mais de um registro são ações do esquema, chamadas por `executar_acao`. Um esquema da empresa não traz ação em código: usa processo e função | Mantém as regras de negócio fora do motor sem abrir caminho para contorná-las |
+| CT-49 | (2.2) As operações do context e do centralizador são do motor e servem a qualquer empresa: ler o context, ver o histórico dele, gravá-lo (só como efeito do processo dono, depois do ponto), abrir e ver o centralizador, aplicar uma receita num pedido, acrescentar e dispensar um item e mudar o prazo de um item | O mecanismo é genérico; as partes, os blocos e as receitas são da empresa (D-137 a D-144) |
+| CT-50 | (2.2) As partes do context e as receitas são cadastros do motor, com o nome sem o começo `mh_` nas operações: `criar_parte_context`, `criar_receita` e as de alterar e excluir | O nome da operação é para quem lê; o `mh_` só protege o nome da tabela (M-07) |
+| CT-51 | (2.2) `reprovar_ponto` recebe `recomeca_de` no lugar da lista `refazer` | A etapa escolhida e as seguintes voltam, porque cada uma lê o que a anterior entregou (D-146) |
+| CT-52 | (2.2) `alterar_prioridade_item`; no bloco, `processo_por`, `precisa_de` com alternativa, `fim_do_fluxo`, `no_maximo_em_andamento` com `por`, e nos itens novos `prioridade` e `quando_todos_terminarem`; a receita ganha o prazo do período | As regras que os testes de uso pediram (D-148). O contrato confere o mesmo que o motor |
 
 ## 10. A prova
 
@@ -315,10 +341,10 @@ node gerar_portas.ts          # refaz a pasta portas/ e as tabelas deste documen
 
 Precisa de Node 22.18 ou mais novo, e de Python com `jsonschema`.
 
-**As 30 conferências passaram.** As principais:
+**As 30 conferências passaram** (de novo na 2.2). As principais:
 
-- 1.907 registros gravados pelo motor passam nos contratos;
-- 5.186 processos e fluxos, certos e estragados de propósito: o contrato nunca aceita o que o motor recusa, e nos que os dois leem a resposta é a mesma, com a mesma frase;
+- 2.186 registros de 33 tabelas, gravados pelo motor, passam nos contratos, inclusive os do context e do centralizador;
+- 8.141 processos e blocos, certos e estragados de propósito, inclusive os da 2.2, com regras, context, `quem_vem_de` e `recomeca_de`: o contrato nunca aceita o que o motor recusa, e nos que os dois leem a resposta é a mesma, com a mesma frase;
 - os 29 esquemas, as 60 funções e os 18 pacotes passam no formato;
 - o agente é barrado em tudo o que é só seu, mesmo com a autonomia configurada ao contrário;
 - com mais 18 esquemas instalados, a lista de ferramentas do agente é a mesma;

@@ -1,6 +1,6 @@
 # Tabelas do motor
 
-São 45 tabelas e 647 colunas. Gerado por `gerar_motor.py` a partir de `modelo_motor.py`; não editar à mão.
+São 52 tabelas e 758 colunas. Gerado por `gerar_motor.py` a partir de `modelo_motor.py`; não editar à mão.
 
 O motor não tem nenhuma tabela de negócio. Clientes, vendas e o resto são esquemas, instalados no mesmo banco (`definicao_tabela`). Quando o motor precisa apontar para um deles, guarda o nome da tabela e o registro.
 
@@ -263,7 +263,7 @@ Cópia de consulta das etapas de cada versão, uma linha por etapa ou ponto. Ser
 - **Não repete:** versao_modelo_processo_id, ordem: chave da ligação.
 - **Não repete:** versao_modelo_processo_id, apelido: apelidos únicos na versão.
 
-### `fluxo`
+### `bloco`
 
 O mapa que liga processos. O conteúdo fica nas versões. *Nova.*
 
@@ -277,19 +277,19 @@ O mapa que liga processos. O conteúdo fica nas versões. *Nova.*
 | `versao_atual` | inteiro | A versão que vale para o que é novo |
 - **Não repete:** nome: nomes únicos.
 
-### `versao_fluxo`
+### `versao_bloco`
 
-Uma versão do fluxo, guardada sem mudar. *Nova.*
+Uma versão do bloco, guardada sem mudar. *Nova.*
 
 | Coluna | Tipo | O que é |
 |---|---|---|
 | `id` | id | Identificador (UUIDv7) |
-| `fluxo_id` | → `fluxo` | O fluxo |
+| `bloco_id` | → `bloco` | O bloco |
 | `numero` | inteiro | Número da versão |
-| `definicao` | json `Fluxo` | A peça inteira: o que recebe, como começa, processos, ligações e informação compartilhada |
+| `definicao` | json `Bloco` | A peça inteira: o que recebe, como começa, processos, ligações e informação compartilhada |
 | `publicada_em` | data_hora | Quando foi publicada |
 | `nota_mudanca` | texto_longo · opcional | O que mudou |
-- **Não repete:** fluxo_id, numero: versões numeradas.
+- **Não repete:** bloco_id, numero: versões numeradas.
 
 ### `funcao`
 
@@ -329,9 +329,9 @@ Que peça usa que peça. É o que responde: se eu desligar este esquema ou esta 
 
 | Coluna | Tipo | O que é |
 |---|---|---|
-| `dona_entidade` | um de: `versao_modelo_etapa`, `versao_modelo_processo`, `versao_fluxo`, `versao_funcao` | A peça que usa |
+| `dona_entidade` | um de: `versao_modelo_etapa`, `versao_modelo_processo`, `versao_bloco`, `versao_funcao` | A peça que usa |
 | `dona_id` | id | A versão dela |
-| `onde` | texto | Em que etapa ou lugar do fluxo |
+| `onde` | texto | Em que etapa ou lugar do bloco |
 | `peca` | um de: `etapa`, `processo`, `funcao`, `tabela`, `conexao`, `skill` | O que é usado |
 | `peca_nome` | texto | O nome do que é usado |
 | `acao` | texto | A ação liberada, na tabela e na conexão |
@@ -418,7 +418,7 @@ Os esquemas que existem nesta empresa e se estão ligados. *Nova.*
 | `visoes` | json `ListaApelidos` · opcional | Lista, ficha, quadro, calendário, galeria |
 - **Não repete:** nome: nomes únicos.
 - **O núcleo confere:** Essencial nunca depende de livre.
-- **O núcleo confere:** Antes de desligar, mostra os processos e fluxos que param, pela tabela uso_peca.
+- **O núcleo confere:** Antes de desligar, mostra os processos e blocos que param, pela tabela uso_peca.
 
 ### `definicao_tabela`
 
@@ -470,7 +470,7 @@ De que pacote veio cada peça e em que versão. *Nova.*
 | `id` | id | Identificador (UUIDv7) |
 | `pacote` | texto | O pacote |
 | `pacote_versao` | texto | A versão dele |
-| `peca` | um de: `etapa`, `processo`, `fluxo`, `funcao`, `conexao`, `esquema` | Tipo da peça |
+| `peca` | um de: `etapa`, `processo`, `bloco`, `funcao`, `conexao`, `esquema` | Tipo da peça |
 | `peca_nome` | texto | Nome |
 | `versao` | inteiro | Versão instalada |
 | `original` | json `PecaPacote` | Como a peça veio. Comparar com a de hoje mostra o que a empresa mudou |
@@ -479,36 +479,39 @@ De que pacote veio cada peça e em que versão. *Nova.*
 
 ## Execução
 
-### `fluxo_aplicado`
+### `bloco_aplicado`
 
-Um fluxo em uso, com tudo o que recebeu. O mapa e a versão de cada processo ficam congelados. *Nova.*
+Um bloco em uso, com tudo o que recebeu. O mapa e a versão de cada processo ficam congelados. *Nova.*
 
 | Coluna | Tipo | O que é |
 |---|---|---|
 | `id` | id | Identificador (UUIDv7) |
-| `versao_fluxo_id` | → `versao_fluxo` | A versão exata |
-| `congelado` | json `FluxoCongelado` | O mapa e a versão de cada processo na hora em que começou |
+| `versao_bloco_id` | → `versao_bloco` | A versão exata |
+| `congelado` | json `BlocoCongelado` | O mapa e a versão de cada processo na hora em que começou |
 | `recebe` | json `ValoresParametros` · opcional | O que recebeu |
 | `assunto_entidade` | entidade · opcional | Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa |
 | `assunto_id` | id · opcional | Sobre que registro é o trabalho |
 | `estado` | um de: `em_andamento`, `concluido`, `dispensado` | Situação |
 | `motivo_dispensa` | texto_longo · opcional | Por que foi dispensado |
 | `parado_desde` | data_hora · opcional | Nada anda e nada espera uma pessoa: precisa de você |
-| `origem` | um de: `manual`, `rotina`, `gatilho`, `efeito_de_etapa`, `sugestao`, `fluxo` | Como nasceu |
+| `origem` | um de: `manual`, `rotina`, `gatilho`, `efeito_de_etapa`, `sugestao`, `bloco`, `centralizador` | Como nasceu; centralizador = o centralizador do assunto começou, por um item |
 | `gatilho_id` | → `gatilho_evento` · opcional | O gatilho |
 | `evento_origem_id` | → `evento_sistema` · opcional | O evento que disparou |
 | `concluido_em` | data_hora · opcional | Quando terminou |
+| `item_id` | → `mh_item` · opcional | O item do centralizador que o começou |
 
 - **Regra:** dispensado tem motivo.
 - **Regra:** concluído tem data.
 - **Regra:** assunto com tabela e registro juntos.
 - **Regra:** gatilho diz qual evento.
+- **Regra:** o centralizador diz o item.
 
-- **Não repete:** gatilho_id, evento_origem_id: o mesmo evento nunca começa o mesmo fluxo duas vezes.
+- **Não repete:** gatilho_id, evento_origem_id: o mesmo evento nunca começa o mesmo bloco duas vezes.
+- **Não repete:** item_id: um item começa um bloco só.
 
 ### `processo_aplicado`
 
-A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de um fluxo, e nem sempre é sobre um registro da empresa.
+A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de um bloco, e nem sempre é sobre um registro da empresa.
 
 | Coluna | Tipo | O que é |
 |---|---|---|
@@ -520,7 +523,7 @@ A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de 
 | `estado` | um de: `planejado`, `em_andamento`, `concluido`, `dispensado` | Situação |
 | `motivo_dispensa` | texto_longo · opcional | Por que foi dispensado |
 | `ancora` | um de: `inicio`, `entrega`, `nenhuma` | Âncora |
-| `origem_ancora` | um de: `manual`, `evento`, `recorrencia`, `registro`, `fluxo` · opcional | De onde vem a data; fluxo = de outro processo, mais a folga |
+| `origem_ancora` | um de: `manual`, `evento`, `recorrencia`, `registro`, `bloco` · opcional | De onde vem a data; bloco = de outro processo, mais a folga |
 | `direcao` | um de: `para_frente`, `para_tras` · opcional | Para a frente ou para trás |
 | `tipo_prazo` | um de: `rigido`, `flexivel` | Ordena a fila e os atrasos |
 | `data_ancora` | data · opcional | A data de referência |
@@ -528,7 +531,7 @@ A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de 
 | `prazo_final` | data · opcional | Prazo final |
 | `prioridade` | inteiro · opcional | Prioridade no backlog |
 | `data_meta` | data · opcional | Data-meta opcional no backlog |
-| `origem` | um de: `manual`, `rotina`, `gatilho`, `efeito_de_etapa`, `sugestao`, `fluxo` | Como nasceu |
+| `origem` | um de: `manual`, `rotina`, `gatilho`, `efeito_de_etapa`, `sugestao`, `bloco` | Como nasceu |
 | `gatilho_id` | → `gatilho_evento` · opcional | O gatilho |
 | `evento_origem_id` | → `evento_sistema` · opcional | O evento que disparou |
 | `etapa_origem_id` | → `etapa` · opcional | A etapa cujo efeito o criou |
@@ -536,16 +539,16 @@ A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de 
 | `registro_origem_id` | id · opcional | O registro que o ancora |
 | `assunto_entidade` | entidade · opcional | Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa |
 | `assunto_id` | id · opcional | Sobre que registro é o trabalho |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` · opcional | O fluxo, quando faz parte de um |
-| `lugar` | texto · opcional | O lugar dele no fluxo |
+| `bloco_aplicado_id` | → `bloco_aplicado` · opcional | O bloco, quando faz parte de um |
+| `lugar` | texto · opcional | O lugar dele no bloco |
 | `ramo` | texto · opcional | Que item da lista ele cuida: 0 é o tronco; 0.3 é o terceiro item |
 | `resultado` | texto · opcional | Como terminou, entre os resultados do processo |
 | `iniciado_em` | data_hora · opcional | Quando começou de verdade |
 | `concluido_em` | data_hora · opcional | Quando terminou de verdade |
 
 - **Regra:** dispensado tem motivo.
-- **Regra:** fluxo, lugar e ramo vêm juntos.
-- **Regra:** origem fluxo é de quem está num fluxo.
+- **Regra:** bloco, lugar e ramo vêm juntos.
+- **Regra:** origem bloco é de quem está num bloco.
 - **Regra:** concluído tem resultado e data.
 - **Regra:** sem âncora não tem direção; com âncora tem.
 - **Regra:** gatilho diz qual evento.
@@ -557,12 +560,12 @@ A cópia de uma versão de um processo, em uso. Pode rodar sozinha ou dentro de 
 
 ### `ligacao_aplicada`
 
-Cada ligação do fluxo que já foi acionada. É o que garante que um processo nunca começa duas vezes pela mesma ligação. *Nova.*
+Cada ligação do bloco que já foi acionada. É o que garante que um processo nunca começa duas vezes pela mesma ligação. *Nova.*
 
 | Coluna | Tipo | O que é |
 |---|---|---|
 | `id` | id | Identificador (UUIDv7) |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` | O fluxo |
+| `bloco_aplicado_id` | → `bloco_aplicado` | O bloco |
 | `ligacao` | texto | Qual ligação do mapa |
 | `de_processo_id` | → `processo_aplicado` | O processo que acionou |
 | `para_lugar` | texto | Para onde vai |
@@ -577,7 +580,7 @@ Cada ligação do fluxo que já foi acionada. É o que garante que um processo n
 - **Regra:** cumprida ou descartada com motivo.
 
 - **Não repete:** de_processo_id, ligacao, item: a mesma ligação nunca aciona duas vezes.
-- **Não repete:** fluxo_aplicado_id, ramo: cada item de cada lista tem um ramo só seu.
+- **Não repete:** bloco_aplicado_id, ramo: cada item de cada lista tem um ramo só seu.
 
 ### `etapa`
 
@@ -613,7 +616,7 @@ Uma etapa em uso, dentro de um processo ou avulsa. *Vem de `tarefa`.*
 | `assunto_entidade` | entidade · opcional | Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa |
 | `assunto_id` | id · opcional | Sobre que registro é o trabalho |
 | `modelos` | json `ModelosEtapa` · opcional | Só no agente: a lista de agentes e modelos, e o que fazer quando acaba o limite |
-| `espera_por` | um de: `entrada`, `conexao`, `esquema_desligado`, `limite_de_uso`, `computador`, `autorizacao`, `fluxo`, `data` · opcional | O que falta para andar; data = a etapa começa dias depois da anterior |
+| `espera_por` | um de: `entrada`, `conexao`, `esquema_desligado`, `limite_de_uso`, `computador`, `autorizacao`, `bloco`, `data`, `context` · opcional | O que falta para andar; data = a etapa começa dias depois da anterior; context = falta uma parte do context do assunto |
 | `espera_detalhe` | texto_longo · opcional | Explicação para você |
 | `espera_ate` | data_hora · opcional | Quando tentar de novo sozinho |
 | `tentativas` | inteiro | Quantas vezes o agente pode tentar |
@@ -763,9 +766,9 @@ Cada desvio em relação ao molde, com justificativa. Nunca muda: um ajuste desf
 | `valor` | json `ValorAjuste` · opcional | O novo valor |
 | `justificativa` | texto_longo | Por quê |
 | `por_onde` | um de: `editor`, `texto`, `json`, `sugestao` | Como entrou |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` · opcional | …ou o fluxo |
+| `bloco_aplicado_id` | → `bloco_aplicado` · opcional | …ou o bloco |
 
-- **Regra:** um processo ou um fluxo.
+- **Regra:** um processo ou um bloco.
 
 
 ### `entrega`
@@ -776,9 +779,9 @@ Cada versão de uma peça. Uma peça com 8 imagens é uma versão só. *Nova.*
 |---|---|---|
 | `id` | id | Identificador (UUIDv7) |
 | `processo_id` | → `processo_aplicado` | O processo que a produziu |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` · opcional | O fluxo |
-| `ramo` | texto · opcional | O item do fluxo |
-| `peca` | texto | A peça dentro do fluxo: o lugar onde ela nasceu |
+| `bloco_aplicado_id` | → `bloco_aplicado` · opcional | O bloco |
+| `ramo` | texto · opcional | O item do bloco |
+| `peca` | texto | A peça dentro do bloco: o lugar onde ela nasceu |
 | `versao` | inteiro | 1, 2, 3… |
 | `itens` | json `ValoresSaidas` | Tudo o que a peça tem. O que não mudou vem da versão anterior |
 | `situacao` | um de: `pronta`, `aprovada`, `mudanca_pedida`, `substituida` | Situação |
@@ -791,7 +794,7 @@ Cada versão de uma peça. Uma peça com 8 imagens é uma versão só. *Nova.*
 - **Regra:** versão começa em 1.
 
 - **Não repete:** processo_id: um processo produz uma versão.
-- **Não repete:** fluxo_aplicado_id, ramo, peca, versao: versões em ordem, sem repetir.
+- **Não repete:** bloco_aplicado_id, ramo, peca, versao: versões em ordem, sem repetir.
 - **O núcleo confere:** Publicar uma peça aprovada confere a marca de cada arquivo antes.
 
 ### `arquivo`
@@ -813,17 +816,17 @@ Um arquivo que mora no serviço de arquivos. O sistema guarda só o endereço e 
 
 ### `informacao_compartilhada`
 
-O que passa de um processo para outro que não é vizinho. Vale só enquanto o fluxo anda. *Nova.*
+O que passa de um processo para outro que não é vizinho. Vale só enquanto o bloco anda. *Nova.*
 
 | Coluna | Tipo | O que é |
 |---|---|---|
 | `id` | id | Identificador (UUIDv7) |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` | O fluxo |
-| `ramo` | texto | O item do fluxo: cada um tem o seu valor |
+| `bloco_aplicado_id` | → `bloco_aplicado` | O bloco |
+| `ramo` | texto | O item do bloco: cada um tem o seu valor |
 | `chave` | texto | O nome |
 | `valor` | json `ValorQualquer` | O valor, ou o endereço dele |
 | `gravada_por_id` | → `processo_aplicado` | O processo que gravou |
-- **Não repete:** fluxo_aplicado_id, ramo, chave: um valor por nome em cada ramo.
+- **Não repete:** bloco_aplicado_id, ramo, chave: um valor por nome em cada ramo.
 
 ### `aprendizado`
 
@@ -846,11 +849,159 @@ Uma correção sua que virou regra, depois que você aprovou. *Nova.*
 - **Regra:** assunto com tabela e registro juntos.
 
 
+## Assuntos: context e centralizador
+
+### `mh_parte_context`
+
+Cada parte do context que a empresa define, com o processo dono: só ele grava essa parte, sempre depois de um ponto aprovado. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `nome` | texto | O nome da parte, como os processos leem: {{context.nome}} |
+| `descricao` | texto_longo · opcional | O que essa parte guarda |
+| `modelo_processo_id` | → `modelo_processo` | O processo dono: o único que grava esta parte |
+| `ativa` | booleano | Desligada, ninguém grava nem lê |
+- **Não repete:** nome: uma parte por nome.
+- **O núcleo confere:** Uma parte só é gravada por uma etapa do processo dono, depois de um ponto aprovado no mesmo processo.
+
+### `mh_context`
+
+O context do assunto, só a versão atual: uma linha por parte. É o que os processos leem. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `chave` | texto | Assunto e parte juntos: a consulta vai direto à linha, pelo índice |
+| `assunto_entidade` | entidade · opcional | Sobre que registro: a tabela. Vazio = a própria empresa |
+| `assunto_id` | id · opcional | Sobre que registro |
+| `parte_id` | → `mh_parte_context` | A parte |
+| `conteudo` | json `ValorQualquer` | O que se sabe hoje, inteiro |
+| `versao` | inteiro | Sobe a cada gravação; a mesma versão está no registro de alterações |
+| `gravado_por_processo_id` | → `processo_aplicado` | O processo dono que gravou por último |
+
+- **Regra:** assunto com tabela e registro juntos.
+- **Regra:** versão começa em 1.
+
+- **Não repete:** chave: uma linha por parte de cada assunto.
+
+### `mh_context_registro`
+
+O registro de alterações do context: só cresce. Cada linha traz o texto novo completo da parte, o porquê, de onde veio e quem aprovou. A versão de uma data sai daqui. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `chave` | texto | Assunto e parte, como em mh_context |
+| `assunto_entidade` | entidade · opcional | Sobre que registro: a tabela. Vazio = a própria empresa |
+| `assunto_id` | id · opcional | Sobre que registro |
+| `parte_id` | → `mh_parte_context` | A parte |
+| `versao` | inteiro | A versão que nasceu aqui |
+| `conteudo` | json `ValorQualquer` | O texto novo completo, e não só a diferença |
+| `motivo` | texto_longo | Por que mudou |
+| `processo_id` | → `processo_aplicado` | O processo dono que gravou |
+| `ponto_id` | → `ponto_ancoragem` | O ponto aprovado que liberou a gravação |
+| `aprovado_por_id` | → `ator` | Quem aprovou o ponto |
+
+- **Regra:** assunto com tabela e registro juntos.
+- **Regra:** versão começa em 1.
+
+- **Não repete:** chave, versao: cada versão de cada parte uma vez só.
+- **O núcleo confere:** Nunca muda e nunca sai. Arquivar fora do banco o que tiver alguns anos fica para quando o tamanho pedir, sem perder a reconstrução.
+
+### `mh_centralizador`
+
+O centralizador de um assunto: um por assunto. Junta os itens de trabalho, os fatos gravados e o fechamento. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `chave` | texto | O assunto: tabela e registro; para a própria empresa, a palavra empresa |
+| `assunto_entidade` | entidade · opcional | Sobre que registro: a tabela. Vazio = a própria empresa |
+| `assunto_id` | id · opcional | Sobre que registro |
+| `nome` | texto | Como aparece no painel |
+| `de_fora` | booleano | O trabalho é para alguém de fora da empresa: os itens dele vêm antes dos internos na fila |
+| `fechado_em` | data_hora · opcional | Todos os itens terminaram e a conferência de fechamento passou. Um item novo reabre |
+
+- **Regra:** assunto com tabela e registro juntos.
+
+- **Não repete:** chave: um centralizador por assunto.
+
+### `mh_item`
+
+Cada item de trabalho de um assunto: que bloco, em que situação, o que recebeu, o que entregou e os prazos. É a tabela de estado do centralizador e o painel. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `centralizador_id` | → `mh_centralizador` | O centralizador |
+| `bloco_id` | → `bloco` | O tipo de bloco que faz o trabalho |
+| `chave` | texto | Separa itens do mesmo bloco no mesmo assunto, um por item de lista; vazio no item único |
+| `pedido_entidade` | entidade · opcional | O registro que pediu o trabalho, por exemplo um acordo fechado num esquema da empresa: a tabela. Os itens de um mesmo pedido formam o fluxo dele. Vazio = trabalho do assunto, sem pedido |
+| `pedido_id` | id · opcional | O registro que pediu o trabalho |
+| `periodo` | periodo · opcional | Num serviço que se repete, o período deste item (2027-02). Vazio = o item é feito uma vez só |
+| `chave_unica` | texto | Pedido, bloco, período e chave juntos: o mesmo item nunca entra duas vezes no mesmo pedido e no mesmo período |
+| `situacao` | um de: `aguardando`, `liberado`, `em_andamento`, `concluido`, `dispensado` | aguardando = falta um fato ou a data; liberado = pode começar; atrasado e em risco são calculados |
+| `motivo_dispensa` | texto_longo · opcional | Por que foi dispensado |
+| `origem` | um de: `receita`, `bloco`, `pessoa`, `outro_assunto`, `rotina` | Quem pôs o item na lista |
+| `receita` | texto · opcional | A receita, quando veio dela |
+| `recebe` | json `ValoresParametros` · opcional | O que o item recebeu ao entrar |
+| `entregue` | json `ValoresSaidas` · opcional | O que o bloco entregou |
+| `prazo_final` | data · opcional | O prazo dado a este item |
+| `prazo_calculado` | data · opcional | O prazo que sai de trás para a frente, pela corrente de fatos e pelo tempo estimado de cada bloco |
+| `prioridade` | inteiro · opcional | Desempata a fila, depois da folga |
+| `item_pai_id` | → `mh_item` · opcional | O item que pediu este, no mesmo assunto ou em outro |
+| `devolve` | texto · opcional | O fato que este item grava no item pai quando termina |
+| `bloco_aplicado_id` | → `bloco_aplicado` · opcional | O bloco em uso que faz o trabalho |
+| `iniciado_em` | data_hora · opcional | Quando o bloco começou |
+| `concluido_em` | data_hora · opcional | Quando o bloco terminou |
+
+- **Regra:** dispensado tem motivo.
+- **Regra:** em andamento ou concluído tem o bloco.
+- **Regra:** concluído tem data.
+- **Regra:** receita diz qual.
+- **Regra:** devolve só quem tem pai.
+- **Regra:** pedido com tabela e registro juntos.
+
+- **Não repete:** chave_unica: o mesmo item nunca entra duas vezes no mesmo pedido e período: a preparação que serve a dois serviços é feita uma vez.
+- **O núcleo confere:** A situação só muda pelo centralizador, por você (acrescentar ou dispensar) ou pelo bloco que termina.
+- **O núcleo confere:** Começa primeiro o que tem menos folga; o que é de fora vem antes do interno.
+
+### `mh_fato`
+
+Cada fato do assunto (a marca, nas conversas): o que um bloco gravou ao terminar, como identidade aprovada. As regras precisa de e começa quando leem os fatos. Valem para todos os pedidos do assunto; com item, o fato vale só para aquele item. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `chave` | texto | Assunto, item, período e nome: o mesmo fato uma vez só |
+| `centralizador_id` | → `mh_centralizador` | O centralizador |
+| `item_id` | → `mh_item` · opcional | Só para este item; vazio = vale para o assunto inteiro |
+| `periodo` | periodo · opcional | Gravada por um item de um período: vale só para aquele período. Vazio = vale sempre |
+| `nome` | texto | O nome do fato, como os blocos declaram |
+| `valor` | json `ValorQualquer` · opcional | O que veio junto, como o que o bloco entregou |
+| `gravado_por_item_id` | → `mh_item` · opcional | O item que gravou |
+- **Não repete:** chave: o mesmo fato uma vez só.
+
+### `mh_receita`
+
+A receita de cada serviço: uma linha por bloco. Ao aplicar a receita num pedido, o motor grava os itens que ainda faltam; o bloco cujo fato o assunto já tem fica como já atendido, a não ser que o pedido peça para refazer. Num serviço que se repete, os blocos por período nascem de novo a cada período. Serviço novo é receita nova. *Nova.*
+
+| Coluna | Tipo | O que é |
+|---|---|---|
+| `id` | id | Identificador (UUIDv7) |
+| `receita` | texto | O nome da receita |
+| `bloco_id` | → `bloco` | Um bloco que a receita pede |
+| `por_periodo` | booleano | Falso: o bloco é feito uma vez no pedido. Verdadeiro: um a cada período, enquanto a rotina do pedido estiver ligada |
+| `prazo` | json `PrazoDoPeriodo` · opcional | Só no bloco por período: o prazo de cada item, contado do período, como o último dia do mês para as métricas |
+| `ativa` | booleano | Desligada, a linha não grava item |
+- **Não repete:** receita, bloco_id: cada bloco uma vez em cada receita.
+
 ## Automação
 
 ### `gatilho_evento`
 
-A regra: quando acontecer tal coisa, comece tal processo ou fluxo.
+A regra: quando acontecer tal coisa, comece tal processo ou bloco.
 
 | Coluna | Tipo | O que é |
 |---|---|---|
@@ -860,9 +1011,9 @@ A regra: quando acontecer tal coisa, comece tal processo ou fluxo.
 | `modelo_processo_id` | → `modelo_processo` · opcional | Começa um processo… |
 | `preenchimento` | json `PreenchimentoGatilho` | De onde vem cada coisa que ele recebe |
 | `ativo` | booleano | Desligado, não dispara |
-| `fluxo_id` | → `fluxo` · opcional | …ou um fluxo |
+| `bloco_id` | → `bloco` · opcional | …ou um bloco |
 
-- **Regra:** um processo ou um fluxo.
+- **Regra:** um processo ou um bloco.
 
 
 ### `rotina`
@@ -880,11 +1031,18 @@ O trabalho que se repete.
 | `inicio` | data | Início |
 | `fim` | data · opcional | Fim |
 | `ativa` | booleano | Desligada, não gera |
-| `fluxo_id` | → `fluxo` · opcional | …ou um fluxo |
+| `bloco_id` | → `bloco` · opcional | …ou um bloco |
 | `assunto_entidade` | entidade · opcional | Sobre que registro é o trabalho: a tabela. Vazio = da própria empresa |
 | `assunto_id` | id · opcional | Sobre que registro é o trabalho |
+| `pelo_centralizador` | booleano | Em vez de começar o bloco, põe um item no centralizador do assunto, com o prazo do período. Com receita, é sempre assim |
+| `receita` | texto · opcional | …ou os blocos por período de uma receita, no pedido abaixo: a cada período, antes de ele começar, nascem os itens dele |
+| `pedido_entidade` | entidade · opcional | O pedido da receita: a tabela |
+| `pedido_id` | id · opcional | O pedido da receita |
 
-- **Regra:** exatamente um: processo, etapa ou fluxo.
+- **Regra:** pelo centralizador só com bloco ou receita.
+- **Regra:** receita vai pelo centralizador.
+- **Regra:** pedido com tabela e registro juntos.
+- **Regra:** exatamente um: processo, etapa, bloco ou receita.
 - **Regra:** assunto com tabela e registro juntos.
 
 
@@ -899,11 +1057,13 @@ Cada vez que a rotina gerou trabalho. Rotina + período é único: nunca duplica
 | `periodo` | periodo | O período |
 | `processo_id` | → `processo_aplicado` · opcional | O processo gerado… |
 | `etapa_id` | → `etapa` · opcional | …a etapa avulsa… |
-| `fluxo_aplicado_id` | → `fluxo_aplicado` · opcional | …ou o fluxo gerado |
+| `bloco_aplicado_id` | → `bloco_aplicado` · opcional | …o bloco gerado… |
+| `item_id` | → `mh_item` · opcional | …ou o item posto no centralizador (com receita, o primeiro item do período) |
 
-- **Regra:** exatamente um: processo, etapa ou fluxo.
+- **Regra:** exatamente um: processo, etapa, bloco ou item.
 
 - **Não repete:** rotina_id, periodo: nunca duplica.
 - **Não repete:** processo_id: um processo nasce de uma ocorrência.
 - **Não repete:** etapa_id: uma etapa nasce de uma ocorrência.
-- **Não repete:** fluxo_aplicado_id: um fluxo nasce de uma ocorrência.
+- **Não repete:** bloco_aplicado_id: um bloco nasce de uma ocorrência.
+- **Não repete:** item_id: um item nasce de uma ocorrência.

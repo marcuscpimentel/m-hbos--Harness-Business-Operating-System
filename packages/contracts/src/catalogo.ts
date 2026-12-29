@@ -128,7 +128,7 @@ export function pendenciasDaExclusao(tabela: string, id: string, tabelas: Record
       }
     }
   }
-  for (const t of ["fluxo_aplicado", "processo_aplicado"]) for (const r of registros[t] ?? []) if (r.assunto_entidade === tabela && r.assunto_id === id && !["concluido", "dispensado"].includes(r.estado)) mostra(t, r);
+  for (const t of ["bloco_aplicado", "processo_aplicado"]) for (const r of registros[t] ?? []) if (r.assunto_entidade === tabela && r.assunto_id === id && !["concluido", "dispensado"].includes(r.estado)) mostra(t, r);
   return out;
 }
 /** O que sai junto na exclusão: as partes, e as partes das partes. */

@@ -6,7 +6,7 @@
 
 | Parte | Tabelas | Quem cria | Onde está descrita |
 |---|---|---|---|
-| Motor | 45, com 647 colunas | A migração do sistema | `motor/MODELO_MOTOR.md` |
+| Motor | 52, com 758 colunas | A migração do sistema | `motor/MODELO_MOTOR.md` |
 | Essenciais | 20 | A fábrica, quando a empresa nasce | `ESSENCIAIS.md` |
 | Livres prontos | 40, em 18 esquemas | A fábrica, quando a empresa instala | `LIVRES.md` |
 | Da empresa | As que ela criar | A fábrica | A definição, no próprio banco |
@@ -62,7 +62,7 @@ Depois da primeira empresa no ar, cada mudança é uma migração nova: gerar, l
 | L-08 | Excluir algo com coisas ligadas | Continua, genérica: o aviso sai da definição do esquema, e não de contrato ou cliente |
 | L-09 | "Um ou outro" | Continua. Não há mais dono do processo: o assunto é opcional |
 | L-10 | Agendamento em colunas | Continua |
-| L-11 | "De onde veio" em colunas | Continua; ganha o fluxo como origem |
+| L-11 | "De onde veio" em colunas | Continua; ganha o bloco como origem |
 | L-12 | Ocorrência | Continua |
 | L-13 | JSON ou tabela | Continua; saem da lista as tabelas de negócio |
 | L-14 | Registros que apontam para qualquer tabela | Continua; vira o jeito padrão de o motor apontar para um registro de esquema |
@@ -74,7 +74,7 @@ Depois da primeira empresa no ar, cada mudança é uma migração nova: gerar, l
 | L-20 | Recorrência de compromisso | Vai para o essencial Compromissos |
 | L-21 | Momento dos eventos | Continua no motor; a parte das propostas vai para Propostas |
 | L-22 | Valor do item comercial | Vai para o essencial Propostas |
-| L-23 | Ligação entre processos | Sai: a ligação passa a ser do fluxo. Os quatro tipos e a folga continuam (V2-09, P-05) |
+| L-23 | Ligação entre processos | Sai: a ligação passa a ser do bloco. Os quatro tipos e a folga continuam (V2-09, P-05) |
 | L-24 | Camada rasa | Sai, com a coluna `nivel` e a configuração (V2-11) |
 | L-25 | Contexto, modelo e tentativas por tarefa | Continua; o modelo ganha a lista de substitutos (V2-31) |
 | L-26 | Ferramenta, modelo e consumo da execução | Continua; a execução registra também a troca de agente e o motivo |

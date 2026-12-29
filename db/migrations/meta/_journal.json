@@ -8,6 +8,13 @@
       "when": 1798414569863,
       "tag": "0000_motor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798586869423,
+      "tag": "0001_blocos_context_centralizador",
+      "breakpoints": true
     }
   ]
 }

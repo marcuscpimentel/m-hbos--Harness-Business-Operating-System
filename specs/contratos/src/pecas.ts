@@ -1,4 +1,4 @@
-// Os formatos das peças: processo, etapa, fluxo, função, conexão, esquema e pacote (formatos.md). Escrito à mão: cada formato é
+// Os formatos das peças: processo, etapa, bloco, função, conexão, esquema e pacote (formatos.md). Escrito à mão: cada formato é
 // uma decisão. Aqui fica o que se confere olhando só a própria peça. O que depende de outras peças fica em conferir.ts.
 import * as z from "zod";
 import { Data, Dinheiro, Id, NomeTabela } from "./tipos.ts";
@@ -81,18 +81,20 @@ export const Etapa = z.strictObject({
   instrucoes: Texto1.optional(), skill: z.array(Texto1).optional(), contexto: ContextoTarefa.optional(), objetivo: Texto1.optional(), passos: z.array(z.record(z.string(), z.unknown())).optional(), criterios: z.array(Texto1).optional(),
   duracao_dias: z.int().min(0).optional(), depois_de_dias: z.int().min(1).optional().describe("Começa tantos dias depois da anterior"), decide_por_item: ItemPorItem.optional(), foco: z.array(Chave).optional(), tentativas: z.int().min(1).optional(),
   modelo: ModelosEtapa.optional(), conexoes: z.strictObject(Object.fromEntries(TIPOS_CONEXAO_ETAPA.map((k) => [k, z.array(Uso).optional()])) as Record<(typeof TIPOS_CONEXAO_ETAPA)[number], z.ZodOptional<z.ZodArray<typeof Uso>>>).optional(),
-  funcao: Chave.optional().describe("Quando quem faz é uma função: qual"), funcoes: z.array(UsoFuncao).optional(), entrega: ListaEntrega.min(1), compartilha: z.array(Chave).optional().describe("O que passa para o fluxo inteiro"), efeitos: z.array(Efeito).optional(),
+  funcao: Chave.optional().describe("Quando quem faz é uma função: qual"), funcoes: z.array(UsoFuncao).optional(), entrega: ListaEntrega.min(1), compartilha: z.array(Chave).optional().describe("O que passa para o bloco inteiro"), efeitos: z.array(Efeito).optional(),
+  quem_vem_de: Texto1.optional().describe("{{recebe.x}}: o valor recebido (pessoa ou agente) diz quem faz; sem ele, vale quem. O mesmo bloco serve quando quem responde muda pelo assunto"),
+  recomeca_de: Chave.optional().describe("Só no ponto: se você reprovar, o trecho recomeça desta etapa; dá para trocar na hora. Vazio = a primeira do trecho"),
 }).superRefine((e, ctx) => {
   const erro = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
   if (e.quem === "funcao" && !e.funcao) erro("funcao", "Quando quem faz é uma função, diga qual");
-  if (e.modelo && e.quem !== "agente") erro("modelo", "Só o agente tem modelo de IA");
+  if (e.modelo && e.quem !== "agente" && !e.quem_vem_de) erro("modelo", "Só o agente tem modelo de IA (ou a etapa em que quem faz vem do que o processo recebe)");
   if (e.ponto && e.quem !== "pessoa") erro("quem", "Um ponto de ancoragem é decidido por uma pessoa");
-  if (!e.ponto && (e.testes || e.itens_validacao || e.decide_por_item)) erro("ponto", "Testes, itens para conferir e decisão item por item só existem num ponto");
+  if (!e.ponto && (e.testes || e.itens_validacao || e.decide_por_item || e.recomeca_de)) erro("ponto", "Testes, itens para conferir, decisão item por item e recomeça a partir de só existem num ponto");
   for (const c of e.compartilha ?? []) if (!e.entrega.some((x) => x.chave === c)) erro("compartilha", `compartilha ${c}, que a etapa não entrega`);
 }).describe("Uma etapa de um processo");
 export type Etapa = z.infer<typeof Etapa>;
 
-// ---------------------------------------------------------------- Processo e fluxo
+// ---------------------------------------------------------------- Processo e bloco
 export const Agendamento = z.strictObject({ ancora: z.enum(["inicio", "entrega", "nenhuma"]).optional(), direcao: z.enum(["para_frente", "para_tras"]).optional(), tipo_prazo: z.enum(["rigido", "flexivel"]).optional() }).describe("Como contar os prazos (D-033)");
 const versao = z.int().min(1).optional();
 export const Processo = z.strictObject({
@@ -101,13 +103,23 @@ export const Processo = z.strictObject({
 }).describe("Um processo: o que recebe, as etapas, o que entrega e como pode terminar");
 export type Processo = z.infer<typeof Processo>;
 export const TipoLigacao = z.enum(["termino_inicio", "inicio_inicio", "termino_termino", "inicio_termino"]).describe("Como no MS Project (D-049)");
-const No = z.strictObject({ id: Chave, processo: Chave, espera: z.enum(["qualquer", "todos", "todos_os_itens"]).optional(), versao_de: Chave.optional().describe("Produz uma versão nova da peça deste lugar"), avalia: Chave.optional().describe("Decide a peça deste lugar") }).describe("Um lugar do fluxo, com o processo que roda nele");
+const No = z.strictObject({ id: Chave, processo: Chave.optional(), processo_por: z.strictObject({ valor: Texto1.describe("{{recebe.x}}: o valor que o bloco recebe"), opcoes: z.record(z.string(), Chave) }).optional().describe("O processo do lugar vem do valor que o bloco recebe: o mesmo bloco, com o miolo trocado (2.2)"), espera: z.enum(["qualquer", "todos", "todos_os_itens"]).optional(), versao_de: Chave.optional().describe("Produz uma versão nova da peça deste lugar"), avalia: Chave.optional().describe("Decide a peça deste lugar") }).refine((n) => !n.processo !== !n.processo_por, "Diga o processo ou de onde ele vem, e só um dos dois").describe("Um lugar do bloco, com o processo que roda nele");
 const Ligacao = z.strictObject({ id: Chave.optional(), de: Chave, resultado: Chave, para: Chave, tipo: TipoLigacao, folga_dias: z.int(), passa: z.record(z.string(), ValorComReferencia).optional(), para_cada: Texto1.optional() }).describe("O que começa depois, e o que é passado");
-const Compartilhado = z.strictObject({ chave: Chave, tipo: TipoValor, grava: z.array(Chave).min(1), le: z.array(Chave).min(1) }).describe("Uma informação que vale para o fluxo inteiro");
-export const Fluxo = z.strictObject({
-  peca: z.literal("fluxo"), nome: Chave, versao, recebe: ListaRecebe, comeca_em: Chave, comeca_com: z.array(z.strictObject({ tipo: z.enum(["manual", "horario", "evento"]), regra: Texto1.optional() })).min(1), nos: z.array(No).min(1), ligacoes: z.array(Ligacao), compartilhado: z.array(Compartilhado).optional(),
-}).describe("Um fluxo: que processos existem, o que liga um ao outro e o que é compartilhado");
-export type Fluxo = z.infer<typeof Fluxo>;
+const Compartilhado = z.strictObject({ chave: Chave, tipo: TipoValor, grava: z.array(Chave).min(1), le: z.array(Chave).min(1) }).describe("Uma informação que vale para o bloco inteiro");
+const ItemNovo = z.strictObject({ bloco: Chave, para_cada: Chave.optional().describe("Uma lista que o bloco entrega: um item para cada elemento"), passa: z.record(z.string(), z.json()).optional().describe("{{cada}}, {{cada.x}} ou {{de.x}}"), prazo_final: Texto1.optional(), prioridade: Texto1.optional().describe("{{cada.x}} ou {{de.x}}: desempata a vez"), quando_todos_terminarem: Chave.optional().describe("O fato gravado quando todos os itens desta linha terminarem; lista vazia grava na hora") }).describe("Um item que o bloco põe na lista ao terminar");
+export const RegrasBloco = z.strictObject({
+  precisa_de: z.array(z.union([Chave, z.array(Chave).min(2)])).optional().describe("Os fatos (as marcas) do assunto, do período ou do item que precisam existir; uma lista dentro = qualquer um deles"),
+  chega_de_outro_assunto: z.array(Chave).optional().describe("Fatos que chegam pelo pedido a outro assunto"),
+  comeca_quando: z.strictObject({ dias_antes_do_prazo: z.int().min(0).optional(), fim_do_fluxo: z.boolean().optional().describe("Só depois de todos os outros itens do mesmo pedido"), no_maximo_em_andamento: z.int().min(1).optional().describe("Quantos itens deste bloco andam juntos no assunto"), por: Chave.optional().describe("O limite vale por grupo: o valor que o bloco recebe com este nome") }).optional().describe("Vazio = começa assim que tiver o que precisa"),
+  recebe: z.record(z.string(), z.json()).optional().describe("De onde vem o que o bloco recebe: {{assunto}}, {{item.x}} ou {{fato.x}}"),
+  ao_terminar_grava: z.strictObject({ fatos: z.array(Chave).optional(), itens: z.array(ItemNovo).optional() }).optional(),
+  tempo_estimado_dias: z.int().min(0).describe("O palpite do desenho, em dias úteis; depois, vale o histórico real"),
+}).describe("O lado de fora do bloco, que o centralizador lê (2.2)");
+export const Bloco = z.strictObject({
+  peca: z.literal("bloco"), nome: Chave, versao, recebe: ListaRecebe, comeca_em: Chave, comeca_com: z.array(z.strictObject({ tipo: z.enum(["manual", "horario", "evento"]), regra: Texto1.optional() })).min(1), nos: z.array(No).min(1), ligacoes: z.array(Ligacao), compartilhado: z.array(Compartilhado).optional(),
+  regras: RegrasBloco.optional(),
+}).describe("Um bloco: que processos existem, o que liga um ao outro e o que é compartilhado");
+export type Bloco = z.infer<typeof Bloco>;
 
 // ---------------------------------------------------------------- Função, conexão, esquema e pacote
 export const Funcao = z.strictObject({
@@ -139,7 +151,7 @@ export const TabelaEsquema = z.strictObject({ nome: Chave, rotulo: Texto1.option
 }).describe("Uma tabela de um esquema");
 export type TabelaEsquema = z.infer<typeof TabelaEsquema>;
 export const Esquema = z.strictObject({ peca: z.literal("esquema"), nome: Chave, versao, categoria: z.enum(["essencial", "livre"]), depende: z.array(Chave).optional(), tabelas: z.array(TabelaEsquema).min(1), consultas: z.array(Chave).optional(), visoes: z.array(z.enum(["lista", "ficha", "quadro", "calendario", "galeria"])).optional() }).describe("Um esquema: as tabelas de um assunto da empresa");
-export const Peca = z.union([Processo, Fluxo, Funcao, Conexao, Esquema]).describe("Uma peça inteira");
+export const Peca = z.union([Processo, Bloco, Funcao, Conexao, Esquema]).describe("Uma peça inteira");
 const Versao = z.string().regex(/^\d+\.\d+\.\d+$/);
 export const Pacote = z.strictObject({ peca: z.literal("pacote"), nome: Chave, versao: Versao, core_minimo: Versao, precisa: z.record(z.string(), Versao).optional().describe("Outros pacotes que precisam estar instalados"), pecas: z.array(Peca).min(1), marca: Texto1.describe("Mostra se o pacote foi alterado depois de fechado") }).describe("Peças prontas para instalar numa empresa. Nunca leva dados nem senhas");
 
@@ -148,7 +160,7 @@ export const PreparoPonto = z.strictObject({
   resumo: Texto1.describe("O contexto, em poucas linhas"), opcoes: z.array(z.strictObject({ rotulo: TextoCurto, efeito: Texto1 })).min(1).refine((o) => new Set(o.map((x) => x.rotulo)).size === o.length, "Duas opções com o mesmo rótulo"), recomendacao: TextoCurto, motivo: Texto1,
 }).refine((p) => p.opcoes.some((o) => o.rotulo === p.recomendacao), "A recomendação precisa ser uma das opções").describe("O preparo do ponto: resumo, opções, recomendação e motivo (D-053). Não decide nada");
 export const AcompanhamentoTestes = z.array(z.strictObject({ hook: TextoCurto, tentativas_usadas: z.int().min(0), passou: z.boolean().nullable(), ultima_falha: z.string().nullable().optional() })).refine((l) => new Set(l.map((x) => x.hook)).size === l.length, "O mesmo teste duas vezes").describe("Por teste: tentativas usadas, se passou e a última falha");
-/** O valor de cada tipo de ajuste. Os dois últimos são do fluxo. */
+/** O valor de cada tipo de ajuste. Os dois últimos são do bloco. */
 export const VALOR_POR_OPERACAO = {
   adicionar: z.strictObject({ item: Etapa, depois_de: Chave.nullable().describe("Vazio = no começo") }),
   remover: z.null(), alterar_prazo: z.union([z.strictObject({ duracao_dias: z.int().min(0) }), z.strictObject({ prazo: Data }), z.strictObject({ prazo_validacao_dias: z.int().min(0).nullable() })]),
@@ -157,5 +169,5 @@ export const VALOR_POR_OPERACAO = {
   alterar_parametro: z.strictObject({ funcao: Chave, parametro: Chave, valor: Parametro }), seguir_ligacao: z.null(), descartar_ligacao: z.null(),
 } as const;
 export const ValorAjuste = z.union(Object.values(VALOR_POR_OPERACAO).filter((s) => !(s instanceof z.ZodNull)) as unknown as [z.ZodType, z.ZodType, ...z.ZodType[]]).describe("O novo valor; a forma depende do tipo de ajuste");
-export const AJUSTES_DO_FLUXO = ["seguir_ligacao", "descartar_ligacao"] as const;
+export const AJUSTES_DO_BLOCO = ["seguir_ligacao", "descartar_ligacao"] as const;
 export { Data, Dinheiro, Id, NomeTabela };

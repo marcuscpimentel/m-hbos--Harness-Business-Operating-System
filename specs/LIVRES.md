@@ -1,6 +1,6 @@
 # Esquemas livres do mHBOS, versão 2
 
-**Situação:** feito em 22/12/2026. A fonte é `livres/livres.py`; os testes, `livres/prova_livres.py`. Este documento é gerado por `livres/gera_doc.py`.
+**Situação:** passo 8, feito em 22/12/2026. A fonte é `livres/livres.py`; os testes, `livres/prova_livres.py`. Este documento é gerado por `livres/gera_doc.py`.
 
 Ficam **fora da primeira entrega**. São 18 prontos para instalar e 33 só com a ficha. Cada um é um pacote separado (`INSTALACAO.md`), e nenhum essencial depende deles.
 
@@ -643,7 +643,7 @@ Vem com: `meses_fechados` (Os últimos meses fechados de um indicador); `numeros
 | Criar os projetos do contrato | Etapa que grava em `projeto`, um por item |
 | Fechar medição | Processo com um ponto que decide diferença por diferença |
 | Planejar, mudar a situação e registrar entrega | Cadastro de `entregavel`, com as regras dele |
-| Aplicar os processos dos serviços | Fluxo que abre um caminho por serviço |
+| Aplicar os processos dos serviços | Bloco que abre um caminho por serviço |
 | Abrir reunião, registrar ata | Processo com `perguntas_abertas`, `ultima_reuniao` e uma etapa de ata |
 | Fechar mês, refazer fechamento | Processo `fechar_mes`, que vem com Metas e indicadores |
 

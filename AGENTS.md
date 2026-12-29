@@ -59,10 +59,12 @@ Mensagem de commit: `tipo(parte): frase curta`, em português. Tipos: `feat`, `f
 - Também não entram no motor: gestão administrativa, demandas, finanças pessoais, referências, notas fiscais e impostos, contas a pagar, fluxo de caixa, custo por projeto, relatórios para o cliente, satisfação, depoimentos, regras de publicidade, acessos técnicos de clientes, freelancers, planejamento e capacidade. Uma empresa pode ter isso como esquema livre ou processo.
 - Nada renova ou reajusta contrato sozinho.
 
-**Processos e fluxos**
+**Processos, blocos e centralizador**
 
 - Dentro do processo, uma etapa de cada vez, na ordem. Nenhuma é pulada por condição.
-- Se o caminho muda, são processos encadeados. A ligação fica no fluxo, nunca no processo. Quem escolhe o caminho é o resultado.
+- Se o caminho muda, são processos encadeados. A ligação fica no bloco, nunca no processo. Quem escolhe o caminho é o resultado. Até a versão 2.1, o bloco se chamava fluxo; hoje, fluxo é só o nome do caminho inteiro dos blocos de um pedido.
+- Os blocos não se chamam: quem começa cada um é o centralizador do assunto, pelas regras do bloco. O centralizador é código previsível, sem IA; a inteligência fica nos processos.
+- O context de um assunto só muda pelo processo dono da parte, depois de um ponto aprovado.
 - Sem limite de níveis, de corrente ou de quantidade.
 - Depois da entrega, o processo não reabre. Mudança é processo novo.
 - O que já está rodando não muda quando a peça muda.

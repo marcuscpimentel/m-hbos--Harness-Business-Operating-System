@@ -1,8 +1,8 @@
 # mHBOS — Pacote de especificações
 
-**Versão:** 2.1 · **Data:** 27/12/2026 · **Situação:** aprovada pelo usuário em 27/12/2026
+**Versão:** 2.2 · **Data:** 29/12/2026 · **Situação:** aprovada pelo usuário em 29/12/2026, às 19h25, e acertada depois por duas rodadas de testes de uso que ele pediu (D-148).
 
-O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qualquer tipo: processos, fluxos, dados e agentes de IA trabalhando juntos. Cada empresa instala a sua cópia e adapta. O que é de uma empresa nunca entra neste pacote (D-133).
+O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qualquer tipo: processos, blocos, dados e agentes de IA trabalhando juntos. Cada empresa instala a sua cópia e adapta. O que é de uma empresa nunca entra neste pacote (D-133).
 
 > Até a versão 1.63 o projeto se chamava **InovaClínicas**. O nome antigo aparece só em registros históricos.
 
@@ -16,7 +16,7 @@ O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qua
 
 1. `REVISAO_2.0.md`: a versão 2 em uma página.
 2. `ESPECIFICACAO_TECNICA.md`: a arquitetura, os princípios e o que não fazer.
-3. `FORMATOS.md`: o formato de processo, etapa, fluxo, função, conexão e esquema.
+3. `FORMATOS.md`: o formato de processo, etapa, bloco, função, conexão e esquema.
 4. `MOTOR.md`: como tudo isso roda.
 5. `BANCO.md` e `ESSENCIAIS.md`: onde os dados ficam.
 6. `CONTRATOS.md`: o que entra e sai do sistema.
@@ -41,7 +41,7 @@ O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qua
 | `LIVRES.md` · `livres/` | 18 esquemas opcionais prontos e as fichas de outros 33 |
 | `MODELOS.md` · `modelos/` | Modelos gerais de processo e de etapa, para copiar |
 | `METODO_IMPLEMENTACAO.md` | As fases 0 a 7, as portas e o trabalho com várias IAs |
-| `DECISOES.md` | Cada decisão, com o porquê. As da versão 2 estão no Bloco I |
+| `DECISOES.md` | Cada decisão, com o porquê. As da versão 2 estão no Bloco I; as da 2.2, no Bloco J |
 | `GLOSSARIO.md` | O significado de cada termo |
 | `PERGUNTAS_ABERTAS.md` | O que falta definir |
 | `MATRIZ_MARCO01.md` · `referencia_marco01/` | Os primeiros requisitos e o que vale deles hoje |

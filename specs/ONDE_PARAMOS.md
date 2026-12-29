@@ -1,6 +1,6 @@
 # Onde paramos
 
-**Atualizado em:** 27/12/2026 · **Pacote:** versão 2.1, aprovada pelo usuário em 27/12/2026
+**Atualizado em:** 29/12/2026 · **Pacote:** versão 2.2, aprovada pelo usuário em 29/12/2026, às 19h25, e acertada por duas rodadas de testes de uso que ele pediu.
 
 Leia esta página antes de continuar.
 
@@ -10,10 +10,11 @@ Leia esta página antes de continuar.
 
 - **As fases 1 (banco) e 2 (contratos) foram refeitas na versão 2** e aprovadas em 22/12/2026.
 - **A fase 0 (fundação) foi feita em 27/12/2026** (D-135): conferência automática, versão principal travada, banco de teste e publicação automática. O painel e as fichas estão em `controle/`, na raiz do repositório.
+- **A versão 2.2 (29/12/2026)** troca o nome do fluxo para bloco e põe no motor o context e o centralizador de cada assunto, com receitas, prazos, ligação entre assuntos e conferência (`MOTOR.md` §11, D-137 a D-148). Depois, duas rodadas de testes de uso acertaram o motor (D-148). Os testes usaram processos de exemplo da agência do usuário; os cenários com esses dados ficam fora do pacote. O plano de desenvolvimento não muda.
 - **A fase 3 não começou.**
-- **Decisões:** D-001 a D-136 (`DECISOES.md`). As da versão 2 estão no Bloco I.
+- **Decisões:** D-001 a D-148 (`DECISOES.md`). As da versão 2 estão no Bloco I; as da 2.2, no Bloco J.
 - **Fase 1:** o motor (`MOTOR.md`, `BANCO.md`), os essenciais (`ESSENCIAIS.md`), a fábrica de tabelas e os pacotes (`INSTALACAO.md`), as funções e as conexões.
-- **Fase 2:** `CONTRATOS.md`, com as decisões CT-01 a CT-48.
+- **Fase 2:** `CONTRATOS.md`, com as decisões CT-01 a CT-52 (CT-49 a CT-52 são da 2.2).
 - **Peças prontas, fora do motor:** 18 esquemas livres (`LIVRES.md`) e os modelos gerais (`MODELOS.md`).
 - **A 1.73 inteira** está em `historico/v1.73/`. O plano e o inventário da refatoração, em `historico/refatoracao_v2/`.
 
@@ -24,7 +25,8 @@ Leia esta página antes de continuar.
 1. ~~A porta das fases 1 e 2~~ **Aprovada em 22/12/2026, às 15h35** (D-134). Os contratos, CT-01 a CT-48, estão validados.
 2. ~~Subir a 2.0 para o GitHub~~ **Feito em 22/12/2026.**
 3. ~~Fase 0, fundação~~ **Feita em 27/12/2026** (D-135).
-4. **Fase 3, o núcleo.** Só quando o usuário mandar. O código crítico passa pela revisão do ChatGPT (D-136). Depois, as fases 4 a 7 (`METODO_IMPLEMENTACAO.md` §11).
+4. **A versão 2.2.** ~~Aprovação~~ **Aprovada em 29/12/2026, às 19h25**, com as duas propostas (D-146, D-147). ~~Duas rodadas de testes de uso~~ **Feitas em 29/12** (D-148). Falta o pedido para o Antigravity subir a versão, que também troca as cópias de fora da pasta `specs/` (os tipos em `packages/contracts`, a migração em `db/migrations` e o `AGENTS.md`, que ainda falam de fluxo).
+5. **Fase 3, o núcleo.** Só quando o usuário mandar. O código crítico passa pela revisão do ChatGPT (D-136). Depois, as fases 4 a 7 (`METODO_IMPLEMENTACAO.md` §11).
 
 **Uma fase só começa quando o usuário mandar.**
 

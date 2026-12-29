@@ -1,6 +1,6 @@
 # Especificação técnica do mHBOS
 
-**Versão:** 2.0, reescrita em 22/12/2026. A anterior está em `historico/v1.73/ESPECIFICACAO_TECNICA.md`.
+**Versão:** 2.0, reescrita em 22/12/2026, e atualizada na 2.2, em 29/12/2026 (context, bloco e centralizador). A anterior está em `historico/v1.73/ESPECIFICACAO_TECNICA.md`.
 **Para quem:** quem vai implementar, pessoa ou agente, sem ter participado das conversas.
 
 ## 0. Como usar este documento
@@ -25,9 +25,9 @@ O mHBOS é um **molde**: um sistema de processos que qualquer empresa instala e 
 
 | Camada | O que é | Quem mexe |
 |---|---|---|
-| **Motor** | Processos, etapas, fluxos, funções, conexões, histórico, fila. Não conhece nenhum negócio | O mHBOS |
+| **Motor** | Processos, etapas, blocos, funções, conexões, histórico, fila. Não conhece nenhum negócio | O mHBOS |
 | **Essenciais** | 11 esquemas que quase toda empresa usa, com botão de ligar e desligar (`ESSENCIAIS.md`) | Vêm prontos; a empresa pode acrescentar campos |
-| **Da empresa** | Esquemas livres, processos, fluxos, funções e conexões dela | A empresa |
+| **Da empresa** | Esquemas livres, processos, blocos, funções e conexões dela | A empresa |
 
 Para começar mais rápido, há 18 esquemas livres prontos (`LIVRES.md`) e modelos gerais de processo e de etapa (`MODELOS.md`). Um modelo é copiado, e a cópia é da empresa.
 
@@ -41,7 +41,7 @@ Para começar mais rápido, há 18 esquemas livres prontos (`LIVRES.md`) e model
 | P4 | **Histórico de tudo.** Quem, o quê, quando, antes e depois | D-005, D-027 |
 | P5 | **Estados explícitos,** de listas fechadas, conferidos no servidor | D-005 |
 | P6 | **Dentro do processo, uma etapa de cada vez.** Toda etapa lê o que as anteriores entregaram. Nenhuma é pulada por condição | D-013, D-132 |
-| P7 | **Se o caminho muda, são processos encadeados.** Quem liga é o fluxo, pelo resultado. O processo não sabe de que fluxo faz parte | D-067, D-068 |
+| P7 | **Se o caminho muda, são processos encadeados.** Quem liga é o bloco, pelo resultado. O processo não sabe de que bloco faz parte | D-067, D-068 |
 | P8 | **A fila fica no sistema.** Canal, mensagens e rotinas só avisam. O conteúdo vem sempre pelas ferramentas | D-023 |
 | P9 | **Independente de modelo de IA e de fornecedor** | D-006, D-058 |
 | P10 | **Infraestrutura gratuita ou barata** | D-003 |
@@ -74,7 +74,7 @@ Para começar mais rápido, há 18 esquemas livres prontos (`LIVRES.md`) e model
 
 O D1 cobra pelas linhas **percorridas**. Por isso toda consulta frequente usa índice, e a prova confere.
 
-**Medido no D1 local, com três anos de histórico:** um dia cheio lê 0,4% e grava 12% do plano gratuito, com um fluxo aberto.
+**Medido no D1 local, com três anos de histórico:** um dia cheio lê 0,4% e grava 12% do plano gratuito, com um bloco aberto.
 
 **O que isso limita:** 10 bancos por conta quer dizer até 9 ou 10 empresas no plano gratuito. Fora isso, cada empresa teria a própria conta, ou o plano pago.
 
@@ -83,7 +83,7 @@ O D1 cobra pelas linhas **percorridas**. Por isso toda consulta frequente usa í
 ```text
 ┌──────────────────────── CLOUDFLARE (24h) ────────────────────────┐
 │  Tela (React)  ──►  API  ──►  NÚCLEO (motor)  ──►  D1 da empresa │
-│                       ▲        etapas, fluxos, fila, sugestões,  │
+│                       ▲        etapas, blocos, fila, sugestões,  │
 │  Servidor MCP ────────┘        histórico, fábrica de tabelas     │
 │  Cron: prazos, folgas, rotinas, gatilhos, lembretes              │
 │  Conexões de API: chamadas cadastradas, com a senha guardada     │
@@ -101,7 +101,7 @@ O D1 cobra pelas linhas **percorridas**. Por isso toda consulta frequente usa í
 
 ## 5. Os dados
 
-- **O motor** tem 45 tabelas (`motor/MODELO_MOTOR.md`, `BANCO.md`).
+- **O motor** tem 52 tabelas (`motor/MODELO_MOTOR.md`, `BANCO.md`). As 7 da versão 2.2 começam com `mh_` e guardam o context e o centralizador de cada assunto (`MOTOR.md` §11).
 - **Os esquemas** ficam no mesmo banco, criados pela fábrica. São 11 essenciais (20 tabelas) e 18 livres prontos (40 tabelas), mais os que a empresa criar.
 - **Como o motor aponta para um negócio:** guarda o nome da tabela e o registro (`assunto_entidade`, `assunto_id`). Vazio quer dizer que o trabalho é da própria empresa.
 - **Setor** é da empresa, que cria, renomeia e desativa. A instalação nova começa sem nenhum.
@@ -124,7 +124,7 @@ O D1 cobra pelas linhas **percorridas**. Por isso toda consulta frequente usa í
 
 ## 6. Estados
 
-Estão no `MOTOR.md` §2: etapa, ponto, processo, fluxo, versão da peça e pedido a serviço de fora.
+Estão no `MOTOR.md` §2: etapa, ponto, processo, bloco, versão da peça, pedido a serviço de fora e, desde a 2.2, o item do centralizador (aguardando, liberado, em andamento, concluído ou dispensado).
 
 **Sugestão:** `pendente → aprovado`, `parcialmente_aprovado` ou `rejeitado`. Cada item tem a sua decisão. Só o aprovado é aplicado, num lote só. Não existe "aprovar tudo" (D-072).
 
@@ -140,8 +140,10 @@ Está no `MOTOR.md` §3 a §7. Continuam da 1.73, e valem para o motor:
 - **Prazos (D-015).** Atrasou, as datas seguintes são refeitas. Dias úteis ou corridos é configuração.
 - **Quem faz (D-029).** Pessoa, agente ou função. Dá para mudar num processo em uso, menos com a etapa em andamento.
 - **Ajustes.** Mudar um processo em uso não mexe no modelo e fica no histórico, com o motivo.
-- **Rotinas.** Criam o trabalho de cada período uma vez só.
-- **Gatilhos.** Manual, por horário, por evento e pela ligação do fluxo.
+- **Rotinas.** Criam o trabalho de cada período uma vez só. No serviço que se repete, a rotina do pedido faz nascer os itens de cada período antes de ele começar (D-142).
+- **Gatilhos.** Manual, por horário, por evento e pela ligação do bloco.
+- **Centralizador (D-139).** Cada assunto tem um. Depois de cada gravação, e uma vez por hora pelo relógio, ele lê as regras dos blocos e começa o que ficou liberado. Os blocos não se chamam (`MOTOR.md` §11).
+- **Prazos no centralizador (D-143).** O prazo final é do item; os anteriores são calculados de trás para a frente, pelo tempo estimado de cada bloco, em dias úteis. A fila põe o que é para alguém de fora primeiro e depois a menor folga.
 
 ## 8. Integração com os agentes
 
@@ -205,7 +207,7 @@ Deixou de ser um módulo e virou processo, com o livre Reuniões e decisões: um
 
 1. Toda criação, alteração e exclusão, em toda tabela, vira um registro que nunca muda: quem, por onde, quando, antes, depois e a diferença.
 2. Nada é apagado de verdade.
-3. Cada versão de etapa, processo, fluxo e função fica guardada. Vale sempre a atual (Q-088).
+3. Cada versão de etapa, processo, bloco e função fica guardada. Vale sempre a atual (Q-088).
 4. Cada tentativa de uma etapa fica registrada, com o agente, o modelo, o consumo e o motivo da falha.
 5. O histórico entra no mesmo lote da mudança.
 
@@ -230,11 +232,11 @@ Ainda não foi desenhada. É a **fase 4**. O que já está decidido:
 - a ficha de um cliente é montada dos esquemas ligados;
 - na revisão de sugestão, cada item é decidido por si.
 
-**Telas a desenhar na fase 4:** editor de processo e de etapa; montar fluxo; fluxo em andamento; biblioteca; validação do ponto; roteiro guiado; processo em uso, com a diferença dos ajustes; revisão de sugestão; entrada por JSON; esquemas; funções e consultas; conexões; instalar pacote; rotinas; visão geral e calendário; ficha montada; negociações em colunas; configurações.
+**Telas a desenhar na fase 4:** editor de processo e de etapa; montar bloco e as suas regras; bloco em andamento; painel do centralizador de um assunto (os itens, a situação e os prazos); context de um assunto, com o registro de alterações; receitas; biblioteca; validação do ponto; roteiro guiado; processo em uso, com a diferença dos ajustes; revisão de sugestão; entrada por JSON; esquemas; funções e consultas; conexões; instalar pacote; rotinas; visão geral e calendário; ficha montada; negociações em colunas; configurações.
 
 ## 14. Escopo da primeira entrega
 
-- **Entra:** o motor e os 11 essenciais (D-090). Fila do agente, canal, rotinas, lembretes, configurações, conexões e a fábrica de tabelas fazem parte do motor.
+- **Entra:** o motor e os 11 essenciais (D-090). Fila do agente, canal, rotinas, lembretes, configurações, conexões, a fábrica de tabelas e, desde a 2.2, o context e o centralizador de cada assunto fazem parte do motor.
 - **Entra depois, como peça:** os esquemas livres e os modelos. Já estão desenhados.
 - **Fora:** cobrança por cartão, máquina na nuvem 24 horas, API de IA paga, Área do cliente.
 
@@ -247,12 +249,16 @@ A ordem das fases está no `METODO_IMPLEMENTACAO.md`.
 - ❌ Qualquer app (portal, integrações) escrevendo direto no banco. Tudo passa pela API (D-034).
 - ❌ Núcleo ou caso de uso importando biblioteca de banco (D1, Drizzle) ou de serviço externo; rota ou ferramenta MCP escrevendo SQL; estado global compartilhado (D-036).
 - ❌ Colocar regra de negócio só no frontend.
-- ❌ Condições ou tarefas ao mesmo tempo **dentro** de um processo. Entre processos, o fluxo escolhe o caminho pelo resultado (D-068).
+- ❌ Condições ou tarefas ao mesmo tempo **dentro** de um processo. Entre processos, o bloco escolhe o caminho pelo resultado (D-068).
 - ❌ Fixar o esquema de dados do cliente dentro do formato de processos.
 - ❌ Usar o Telegram ou o texto dos avisos como fonte de conteúdo da tarefa.
 - ❌ Inventar requisitos antes do levantamento com o usuário.
 - ❌ Regra ou palavra de negócio no motor: cliente, contrato, proposta, post, parcela. Isso é esquema, processo ou função (D-059, D-073, D-031).
-- ❌ Gravar a ligação dentro do processo, em quem entrega ou em quem recebe. Ela fica no fluxo (D-067).
+- ❌ Gravar a ligação dentro do processo, em quem entrega ou em quem recebe. Ela fica no bloco (D-067).
+- ❌ Um bloco chamar outro bloco. Tudo começa pelo centralizador (D-138).
+- ❌ IA ou decisão de negócio dentro do centralizador. Ele só obedece às regras; a inteligência fica nos processos (D-139).
+- ❌ Um assunto ler os itens de outro. A ligação entre assuntos é um pedido e a sua resposta (D-144).
+- ❌ Cache do context antes de a medição da fase 3 pedir (D-137).
 - ❌ Pular etapa por condição. Se o caminho muda, são processos encadeados (D-132).
 - ❌ Limitar níveis, correntes ou quantidade de processos (D-069).
 - ❌ Aprovar vários pontos ou itens de uma vez (D-072).
@@ -275,13 +281,14 @@ A ordem das fases está no `METODO_IMPLEMENTACAO.md`.
 ## 16. O que falta para começar o código
 
 - **A porta das fases 1 e 2:** aprovada em 22/12/2026 (D-134).
-- **A fase 0:** repositório pronto para código, contas e bancos. Depende de você.
+- **A fase 0:** feita em 27/12/2026 (D-135).
+- **A próxima fase é a 3**, quando você mandar. A 2.2 muda o que a fase 3 constrói, e não a ordem das fases.
 - Nenhuma pergunta aberta impede. As que esperam a hora certa estão no `PERGUNTAS_ABERTAS.md`.
 
 ## 17. Configurações (D-025)
 
 - Toda opção fica numa área central, com valor padrão e histórico. **Nada configurável fica fixo no código.**
 - O agente lê, mas não muda.
-- **Do motor:** fuso; dados da própria empresa; dias úteis ou corridos e feriados; limite por sessão e tempo da reserva; modelos e ferramentas de IA, a preferida e quem acorda cada uma; limites de uso; horários da varredura de pontos; canais de aviso; autonomia do agente por operação e por tabela.
+- **Do motor:** fuso; dados da própria empresa; dias úteis ou corridos e feriados; o tempo estimado e a antecedência dos períodos no centralizador (`MOTOR.md` §11.10); limite por sessão e tempo da reserva; modelos e ferramentas de IA, a preferida e quem acorda cada uma; limites de uso; horários da varredura de pontos; canais de aviso; autonomia do agente por operação e por tabela.
 - **De um esquema:** listas que a empresa edita (motivos, etiquetas, formas de receber) e opções próprias, como exigir assinatura.
 - Surgiu a dúvida "como deve funcionar X" e a resposta muda de empresa para empresa? Vira configuração com valor padrão.
