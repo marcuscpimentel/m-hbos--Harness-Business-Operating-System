@@ -142,6 +142,18 @@
 | D-134 | A versão 2.0 está aprovada: as fases 1 e 2, refeitas | **Validada** |
 | D-135 | A fundação: um banco de teste, a chave no GitHub, a trava e a publicação automática | **Validada** |
 | D-136 | A revisão do ChatGPT no código crítico vale a partir da fase 3 | **Validada** |
+| D-137 | O context do assunto fica no motor | **Validada** |
+| D-138 | O fluxo passa a se chamar bloco | **Validada** |
+| D-139 | Um centralizador por assunto | **Validada** |
+| D-140 | A receita de cada serviço | **Validada** |
+| D-141 | Fluxo volta só como nome do caminho de um pedido | **Validada** |
+| D-142 | O serviço que se repete | **Validada** |
+| D-143 | A gestão de prazo no centralizador | **Validada** |
+| D-144 | A ligação entre assuntos | **Validada** |
+| D-145 | A conferência e o fechamento do centralizador | **Validada** |
+| D-146 | Recomeça a partir de | **Validada** |
+| D-147 | Quem faz a etapa pode vir do que o processo recebe | **Validada** |
+| D-148 | Regras de bloco que os testes de uso pediram | **Validada** |
 
 Formato de cada item: **status · data · origem**, seguido de contexto, decisão, alternativas consideradas, consequências e conflitos.
 
@@ -453,6 +465,8 @@ Formato de cada item: **status · data · origem**, seguido de contexto, decisã
 
 ### D-013 — Processos com pontos de ancoragem (sem concorrência)
 **Status:** validada (conceito) · detalhes em discussão · 07/12/2026 · usuário
+
+> **Versão 2.2 (29/12/2026):** proposta de trocar "refazer só as escolhidas" por "recomeça a partir de" (D-146).
 
 > **Versão 2 (22/12/2026):** Muda em parte. Refazer só vale antes da entrega; depois, é processo novo (D-064, D-096). Ver D-063, D-064, D-065, D-096, D-103.
 
@@ -1028,6 +1042,8 @@ Continuam **fora do MVP**, porque foram explicitamente adiados:
 ### D-027 — Validação dos itens que bloqueavam o código
 **Status:** validada · 07/12/2026 · usuário ("eu valido tudo")
 
+> **Versão 2.2 (29/12/2026):** entra a lista fechada do item do centralizador: aguardando, liberado, em andamento, concluído e dispensado (D-139).
+
 > **Versão 2 (22/12/2026):** Muda em parte. O modo ganha `funcao`. Arquivos continuam no Drive. Ver D-080, D-114, D-119.
 
 > **Nota de compatibilização (16/12/2026):** a tarefa e o processo ganharam o estado `dispensada`/`dispensado` (D-037). A D-042, validada em 17/12, acrescentou o estado `parado` ao ponto, para quando os testes esgotam as tentativas e o ponto está configurado para parar.
@@ -1276,6 +1292,8 @@ Pressupõe a Q-001 resolvida a favor de um repositório Git.
 
 ### D-033 — Agendamento de processos: âncora, direção e tipo de prazo
 **Status:** validada · 08/12/2026 · Claude (questão levantada pelo usuário) · ver "Validação e complemento"
+
+> **Versão 2.2 (29/12/2026):** no centralizador, o prazo final é do item e os anteriores são calculados de trás para a frente (D-143).
 
 > **Versão 2 (22/12/2026):** Muda em parte. O prazo rígido vem da configuração do processo ou do fluxo, e não do dono. Ver D-102.
 
@@ -1939,6 +1957,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 ### D-049 — Quatro tipos de gatilho e ligações entre processos no padrão do MS Project
 **Status:** validada · 18/12/2026 · usuário (item 6, com correção)
 
+> **Versão 2.2 (29/12/2026):** o bloco ganha mais uma origem, o centralizador, e os blocos não se chamam (D-138, D-139).
+
 > **Versão 2 (22/12/2026):** Muda em parte. As ligações vão para o fluxo; os quatro tipos e a folga continuam (D-067, D-100). Ver D-067, D-068, D-099, D-100.
 
 **Contexto.** O Claude listou quatro tipos de gatilho: horário (cron), manual, fim de outro processo e mudança nos dados. O usuário corrigiu: "Esse fim de processo não é só fim de processo, então ele segue aquele padrão igual do Microsoft Project... Então tem início, fim." Na conversa ele já tinha dito: "processos que são iniciados através de após a finalização desse processo" e "se naquela planilha surgiu um novo cliente, então entra um processo".
@@ -1972,6 +1992,8 @@ As técnicas: esquema gerado (ninguém edita à mão); versões fixas (Drizzle 0
 
 ### D-050 — Fila em duas origens e trabalho estratégico como processo
 **Status:** validada · 18/12/2026 · usuário (itens 9, 11 a 14 e 17, com correções)
+
+> **Versão 2.2 (29/12/2026):** a fila põe o que é para alguém de fora primeiro, e usa a folga do item (D-143).
 
 > **Versão 2 (22/12/2026):** Muda em parte. Continua; o setor estratégico só faz o que foi configurado (D-071). Ver D-070, D-071, D-121.
 
@@ -2277,6 +2299,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 ### D-067 — A ligação fica fora do processo, no fluxo (V2-09)
 **Status:** validada · 22/12/2026 · usuário
 
+> **Versão 2.2 (29/12/2026):** o fluxo passa a se chamar bloco (D-138); a ligação continua fora do processo, dentro do bloco.
+
 **Decisão.** A ligação fica fora do processo, no fluxo. O processo não sabe quem vem antes nem depois.
 
 **Tipo:** alteração. **Toca:** D-049, D-048.
@@ -2483,6 +2507,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 
 ### D-090 — A primeira entrega é só o core, com os esquemas essenciais (V2-32)
 **Status:** validada · 22/12/2026 · usuário
+
+> **Versão 2.2 (29/12/2026):** o context e o centralizador são parte do motor e entram na primeira entrega (D-137, D-139).
 
 **Decisão.** A primeira entrega é só o core, com os esquemas essenciais. É uma versão geral, que não é de nenhuma empresa e pode ser replicada para qualquer uma. O resto é peça adicional.
 
@@ -2772,6 +2798,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 ### D-122 — Informação compartilhada, em vez de cache (P-27)
 **Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
 
+> **Versão 2.2 (29/12/2026):** continua valendo só dentro do bloco. O lugar permanente do assunto é o context (D-137).
+
 **Decisão.** Informação compartilhada, em vez de cache. Você declara cada item: o nome, quem grava e quem pode ler. Vale só no fluxo (ajustado com você em 22/12, às 11h34), porque dentro do processo as etapas já leem o que as anteriores entregaram. Quando o fluxo termina, ela deixa de valer e fica só no histórico. Guarda o endereço do dado, e não uma cópia, para não ficar velha; textos curtos, como a legenda, podem ir inteiros.
 
 **Tipo:** novo. **Toca:** D-051.
@@ -2825,6 +2853,8 @@ Depois: "Sim, pode começar" (aplicar tudo no pacote e gerar a versão 1.65).
 
 ### D-128 — O que entra na primeira entrega: (P-33)
 **Status:** validada · 22/12/2026 · proposta do Claude, aprovada pelo usuário
+
+> **Versão 2.2 (29/12/2026):** a primeira entrega inclui também o context e o centralizador, com receitas, prazos e conferência (D-137 a D-145).
 
 **Decisão.** O que entra na primeira entrega:: o motor com processos e fluxos, os 11 esquemas essenciais, a informação compartilhada, as funções básicas e as consultas prontas, o conector do Drive, o porteiro das conexões MCP e o mecanismo de instalar uma peça adicional. Sem esse mecanismo, a versão geral não se adapta a nenhuma empresa. RAG e outros conectores de arquivo ficam só com o encaixe.
 
@@ -2927,3 +2957,128 @@ Fica registrado para não voltar por engano.
 **Tipo:** reforço. **Toca:** D-056.
 
 **Motivo.** Na fase 0, quase tudo era cópia do que já estava aprovado. Na fase 3, é código novo, com as regras do sistema.
+
+## Bloco J — Versão 2.2: blocos, context e centralizador (29/12/2026)
+
+**Origem.** Conversa de 29/12/2026 no canal do usuário: a ata aprovada às 15h14 (seções 6, 9 e 11, só o que é do mHBOS) e a proposta de arquitetura das 18h, com as decisões dele das 18h02 às 18h42. O que é dos processos da agência dele fica na instalação dela (D-133). O plano de desenvolvimento não muda: a próxima fase continua sendo a 3.
+
+### D-137 — O context do assunto fica no motor
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Cada assunto tem um context: o que se sabe dele, em partes com nome que a empresa define. O motor guarda a versão atual (uma linha por parte, lida por uma consulta simples, sem cache) e um registro de alterações que só cresce, com o texto inteiro, o porquê, o processo e quem aprovou. Cada parte tem um processo dono, que só grava depois de um ponto aprovado. Arquivar fora do banco o que tiver alguns anos fica anotado para quando o tamanho pedir.
+
+**Tipo:** novo. **Toca:** D-122, D-094, D-077.
+
+**Motivo (usuário).** 18h04: "context dentro do motor". 18h05: o registro cresce sempre, com a saída futura anotada; leitura por consulta simples, e cache só se a medição da fase 3 pedir. O desenho de 23/12: versão atual mais registro que só cresce, mudando só por um processo com o seu ponto.
+
+### D-138 — O fluxo passa a se chamar bloco
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** O fluxo da 2.1 passa a se chamar bloco e reaproveita por dentro tudo o que o motor de fluxo fazia. Ganha um lado de fora, as regras: precisa de, começa quando, de onde vem o que recebe, ao terminar grava e tempo estimado. Um bloco só termina com a peça aprovada. Os blocos não se chamam: tudo começa pelo centralizador.
+
+**Tipo:** alteração. **Toca:** D-067, D-068, D-100, D-103.
+
+**Motivo (usuário).** 18h02: a visão geral (context, bloco, centralizador) e o bloco como o fluxo renomeado fazem sentido ("Sim"). Conversa de 29/12: o fluxo é um caminho desenhado de uma vez, e uma mistura de serviços pedidos juntos não tem caminho pronto.
+
+### D-139 — Um centralizador por assunto
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Cada assunto tem um centralizador: a tabela de itens de trabalho (o tipo de bloco, a situação, o que recebeu, o que entregou e os prazos), os fatos que os blocos gravam e uma função do motor que roda depois de cada gravação, lê as regras e começa o que ficou liberado. É código previsível, sem IA. A inteligência fica nos processos. A tabela de itens é também o painel. Qualquer combinação de serviços funciona sem mapa fixo.
+
+**Tipo:** novo. **Toca:** D-048, D-049, D-059, D-073.
+
+**Motivo (usuário).** 18h17 a 18h19: o centralizador coordena os blocos, como um reducer e um listener.
+
+### D-140 — A receita de cada serviço
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Cada serviço tem uma receita: uma tabela configurável, com uma linha por bloco. Ao aplicar a receita, o motor grava os itens que faltam. A chave única do item é pedido + tipo de bloco + período. Os fatos ficam no assunto e valem entre pedidos: no pedido novo, o bloco feito uma vez cujo fato já existe fica como já atendido, e só é refeito se o pedido pedir. Serviço novo é receita nova.
+
+**Tipo:** novo. **Toca:** D-139.
+
+**Motivo (usuário).** 18h17 a 18h19: a receita, com a chave única que evita duplicar a preparação. Alterada às 18h39 (a chave passa a ser do contrato, e não do assunto) e às 18h42 (entra o período). Exemplo dele: em janeiro, identidade e social media (fluxo 1); em junho, site (fluxo 2), que aproveita a identidade do fluxo 1.
+
+### D-141 — Fluxo volta só como nome do caminho de um pedido
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** "Fluxo" volta como nome, sem tabela nem configuração própria: é o caminho inteiro dos blocos de um pedido (numa agência, um contrato), do primeiro ao último bloco. Cada pedido tem o seu fluxo. No motor, o pedido é um registro de qualquer tabela (`pedido_entidade`, `pedido_id`), e o fluxo são os itens com o mesmo pedido.
+
+**Tipo:** alteração. **Toca:** D-138.
+
+**Motivo (usuário).** 18h35 a 18h39: "fluxo não precisa ser algo tão importante, mais um nome mesmo para todo o caminho dos blocos"; "em um próximo contrato de um mesmo cliente tem um outro fluxo". O glossário avisa que o nome mudou de sentido.
+
+### D-142 — O serviço que se repete
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** O serviço que se repete é um pedido e um fluxo que se repete por dentro, por período. A receita marca cada bloco como "uma vez" ou "por período". Uma regra de data, configurável e ligada enquanto o pedido estiver ativo, cria os itens do período seguinte antes de ele começar. O fato de um período vale só para aquele período.
+
+**Tipo:** novo. **Toca:** D-140, D-017.
+
+**Motivo (usuário).** 18h40 a 18h42: "Mas e o social media, entra como aí? Que é recorrente". O dia exato é configuração. Usa a rotina que já existe e os períodos dos esquemas livres.
+
+### D-143 — A gestão de prazo no centralizador
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Cada item tem um prazo final, e os prazos de quem vem antes são calculados de trás para a frente, pela corrente de fatos e pelo tempo estimado de cada bloco. O tempo começa no palpite do desenho e passa a seguir o histórico real. Só contam dias úteis. A fila põe o que é para alguém de fora antes do interno, depois a folga, depois a prioridade. O relógio continua a cada 15 minutos, e as regras de data do centralizador são conferidas uma vez por hora.
+
+**Tipo:** alteração. **Toca:** D-033, D-015, D-025, D-050, D-054.
+
+**Motivo (usuário).** 18h22: o relógio fica em 15 minutos. 18h24: a gestão de prazo como na proposta.
+
+### D-144 — A ligação entre assuntos
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Um item pode pedir um item em outro assunto. O pedido herda o prazo calculado e, quando termina, grava o fato no item que pediu. Um assunto nunca lê a tabela do outro: a ligação é o pedido e a resposta.
+
+**Tipo:** novo. **Toca:** D-139.
+
+**Motivo (usuário).** 18h25. O uso que uma empresa faz dela é da instalação dessa empresa (D-133).
+
+### D-145 — A conferência e o fechamento do centralizador
+**Status:** validada · 29/12/2026 · usuário
+
+**Decisão.** Ao salvar um bloco ou uma receita: o fato que nenhum bloco grava, a espera circular e a simulação das combinações de serviços. Durante: o item que espera o que não vem, o parado, o prazo em risco e a entrega incompleta. No fim: cada item pronto ou dispensado com motivo, e as entregas prometidas existem. Só avisa, com o problema, o assunto e o que fazer.
+
+**Tipo:** novo. **Toca:** D-053, D-054.
+
+**Motivo (usuário).** Conversa de 29/12: poder confiar no software sem conferir no olho.
+
+### D-146 — Recomeça a partir de
+**Status:** validada · 29/12/2026, 19h25 · usuário ("Ok")
+
+**Decisão.** Ao reprovar um ponto, o trabalho recomeça de uma etapa do trecho, e ela e todas as seguintes voltam. O ponto diz a etapa padrão, e você pode trocar na hora. Sem nada dito, recomeça da primeira do trecho. Toma o lugar de "refazer só as etapas escolhidas" (D-013, item 7).
+
+**Tipo:** alteração. **Toca:** D-013, D-096.
+
+**Motivo.** O usuário mandou registrar, em 29/12; a ferramenta dele de processos já usa assim desde 23/12. Refazer uma etapa sem refazer as seguintes deixaria as seguintes com o que leram da versão antiga, porque cada etapa lê o que a anterior entregou (P6). Troca uma decisão dele de 07/12; ele aprovou a troca às 19h25.
+
+### D-147 — Quem faz a etapa pode vir do que o processo recebe
+**Status:** validada · 29/12/2026, 19h25 · usuário ("Ok")
+
+**Decisão.** Uma etapa pode dizer que quem a faz vem de um valor que o processo recebe (pessoa ou agente). Assim o mesmo bloco serve quando quem responde muda pelo assunto, sem um bloco diferente.
+
+**Tipo:** novo. **Toca:** D-029.
+
+**Motivo.** Conversa e proposta de 29/12: o mesmo bloco serve quando quem responde muda pelo assunto. Exemplo (numa agência): num caso de teste, a IA responde como o cliente; num cliente real, uma pessoa registra a resposta. O motor só precisa deixar quem faz variar por um valor do assunto. Aprovada pelo usuário às 19h25.
+
+### D-148 — Regras de bloco que os testes de uso pediram
+**Status:** validada · 29/12/2026 · cumpre decisões do usuário já registradas nas D-138 a D-145; o jeito de fazer é do Claude
+
+**Decisão.** Depois da aprovação da 2.2, processos de exemplo de uma empresa real rodaram no motor, em duas passadas. O que o motor ainda não fazia entrou, sempre como mecanismo geral:
+1. O fato de quando todos os itens pedidos por um bloco terminam (`quando_todos_terminarem`): quem espera esse trabalho espera o último, e não o primeiro. Lista vazia grava na hora.
+2. A devolução entre assuntos espera os itens que o pedido gerou, e eles herdam o prazo inteiro.
+3. O mesmo bloco troca o processo do meio pelo valor que recebe (`processo_por`); cada opção é conferida ao salvar.
+4. `precisa_de` com alternativa: um fato ou outro.
+5. Quantos itens de um bloco andam juntos (`no_maximo_em_andamento`), por grupo (`por`), na vez da prioridade; a prioridade pode vir do bloco que pede o item, e `alterar_prioridade_item` a muda.
+6. Começar no fim do fluxo (`fim_do_fluxo`): depois de todos os outros itens do mesmo pedido.
+7. O prazo do período na receita e nas rotinas do centralizador, em qualquer frequência: um dia do mês (o último, no mês curto) ou dias depois do começo ou do fim.
+8. O item que ainda vai pedir itens termina antes o bastante para eles.
+9. O assunto do bloco vale para todos os processos dele.
+10. A etapa em que quem faz vem do assunto aceita o modelo da IA escrito, para quando for o agente (D-147).
+11. Um prazo que cai num dia não útil conta, para começar o bloco, do último dia útil antes dele (D-143: só dias úteis).
+
+**Exemplo (numa agência).** A grade de um mês espera todos os posts aprovados (1); o mesmo lego de post serve para post estático, carrossel e story (3); a papelaria começa com a identidade aprovada ou com o sistema visual extraído (4).
+
+**Tipo:** alteração. **Toca:** D-139, D-140, D-143, D-144, D-145, D-147.
+
+**Motivo.** O usuário pediu, às 19h25, "2 iterações de testes (...) para garantir que tá tudo certo e que não vai dar problemas no início do desenvolvimento". Cada ponto acima era um caso que o motor não conseguia rodar como as decisões D-138 a D-145 pedem. Os cenários com os dados do exemplo ficam fora do pacote: o mHBOS é independente de qualquer empresa (D-133).

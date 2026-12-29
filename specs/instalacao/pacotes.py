@@ -4,7 +4,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI);
 import fabrica as F, essenciais_v2 as V
 from fabrica import Recusa
 from nucleo import Nucleo, Erro, J, L
-CORE = "2.0.0"; ORDEM = ("esquema", "conexao", "funcao", "processo", "fluxo")
+CORE = "2.0.0"; ORDEM = ("esquema", "conexao", "funcao", "processo", "bloco")
 num = lambda v: tuple(int(x) for x in v.split("."))
 marca = lambda p: hashlib.sha256(json.dumps(p, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 CHAVE = dict(tabelas="nome", campos="nome", etapas="apelido", nos="id", recebe="chave", entrega="chave", compartilhado="chave", acoes="nome")
@@ -77,7 +77,7 @@ class Empresa(Nucleo):
             if not c: return None
             o = dict(peca="conexao", nome=nome, tipo=c["tipo"], servico=c["servico"], se_cair=c["se_cair"], acoes=[L(a["definicao"]) for a in s.q("SELECT * FROM acao_conexao WHERE conexao_id=? AND excluido_em IS NULL ORDER BY id", c["id"])])
             return o | ({"segredo": c["nome_segredo"]} if c["nome_segredo"] else {})
-        a, b, k = dict(processo=("modelo_processo", "versao_modelo_processo", "modelo_id"), fluxo=("fluxo", "versao_fluxo", "fluxo_id"), funcao=("funcao", "versao_funcao", "funcao_id"))[tipo]
+        a, b, k = dict(processo=("modelo_processo", "versao_modelo_processo", "modelo_id"), bloco=("bloco", "versao_bloco", "bloco_id"), funcao=("funcao", "versao_funcao", "funcao_id"))[tipo]
         r = s.um(f"SELECT v.definicao FROM {a} m JOIN {b} v ON v.{k}=m.id WHERE m.nome=? AND m.excluido_em IS NULL ORDER BY v.numero DESC LIMIT 1", nome); return L(r["definicao"]) if r else None
     def existe(s, t): return bool(s.um("SELECT 1 x FROM sqlite_master WHERE type='table' AND name=?", t))
     def real(s, t, novas=()):
@@ -168,7 +168,7 @@ class Empresa(Nucleo):
             if not p: raise Recusa(f"{t} {n} não existe")
             if t == "esquema" and p["categoria"] == "essencial": fora.add(n); continue
             leva[t, n] = p
-            if t == "fluxo": fila += [("processo", x["processo"]) for x in p["nos"]]
+            if t == "bloco": fila += [("processo", x["processo"]) for x in p["nos"]]
             if t == "esquema": fila += [("esquema", x) for x in p["depende"]]
             for e in p.get("etapas", []):
                 fila += [("funcao", f["funcao"]) for f in e.get("funcoes", [])] + ([("funcao", e["funcao"])] if e.get("funcao") else [])
@@ -222,13 +222,13 @@ class Empresa(Nucleo):
             # peças que mudaram e não encaixam mais: fica a da empresa, e o motivo aparece para ela escolher
             while True:
                 ruim = None
-                fl = {n: (s.extra.get(("fluxo", n)) or s.peca("fluxo", n)) for n in [r["nome"] for r in s.q("SELECT nome FROM fluxo WHERE situacao='ativo' AND excluido_em IS NULL")] + [k[1] for k in ordem if k[0] == "fluxo"]}
-                for k in [k for k in ordem if k[0] == "processo"] + [("fluxo", n) for n in fl]:
+                fl = {n: (s.extra.get(("bloco", n)) or s.peca("bloco", n)) for n in [r["nome"] for r in s.q("SELECT nome FROM bloco WHERE situacao='ativo' AND excluido_em IS NULL")] + [k[1] for k in ordem if k[0] == "bloco"]}
+                for k in [k for k in ordem if k[0] == "processo"] + [("bloco", n) for n in fl]:
                     p = s.extra.get(k) or fl[k[1]]
-                    try: (s.conferir_processo if k[0] == "processo" else s.conferir_fluxo)(p)
+                    try: (s.conferir_processo if k[0] == "processo" else s.conferir_bloco)(p)
                     except (Erro, StopIteration, KeyError) as x:
                         culpa = [k] if k in final and s.peca(*k) and final[k] != s.peca(*k) else []
-                        if k[0] == "fluxo": culpa += [("processo", n["processo"]) for n in p["nos"] if ("processo", n["processo"]) in final and s.peca("processo", n["processo"]) and final["processo", n["processo"]] != s.peca("processo", n["processo"])]
+                        if k[0] == "bloco": culpa += [("processo", n["processo"]) for n in p["nos"] if ("processo", n["processo"]) in final and s.peca("processo", n["processo"]) and final["processo", n["processo"]] != s.peca("processo", n["processo"])]
                         if not culpa: raise Recusa(f"{k[0]}/{k[1]}: {x}")
                         for q in culpa: final[q] = s.extra[q] = s.peca(*q); pend[q] = [dict(onde="", assunto=f"a versão nova não encaixa: {x}", seu=None, pacote=orig[q][1])]
                         ruim = True; break

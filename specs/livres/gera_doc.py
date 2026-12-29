@@ -21,7 +21,7 @@ o.append("""
 | Criar os projetos do contrato | Etapa que grava em `projeto`, um por item |
 | Fechar medição | Processo com um ponto que decide diferença por diferença |
 | Planejar, mudar a situação e registrar entrega | Cadastro de `entregavel`, com as regras dele |
-| Aplicar os processos dos serviços | Fluxo que abre um caminho por serviço |
+| Aplicar os processos dos serviços | Bloco que abre um caminho por serviço |
 | Abrir reunião, registrar ata | Processo com `perguntas_abertas`, `ultima_reuniao` e uma etapa de ata |
 | Fechar mês, refazer fechamento | Processo `fechar_mes`, que vem com Metas e indicadores |
 

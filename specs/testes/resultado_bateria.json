@@ -16,9 +16,9 @@
   },
   {
    "grupo": "As peças e o motor",
-   "nome": "O motor: processos, fluxos, quedas no meio da gravação e casos sorteados",
+   "nome": "O motor: processos, blocos, quedas no meio da gravação e casos sorteados",
    "ok": true,
-   "detalhe": "60 de 60",
+   "detalhe": "104 de 104",
    "achados": []
   },
   {
@@ -88,7 +88,7 @@
    "grupo": "Os contratos",
    "nome": "Os casos do motor foram exportados",
    "ok": true,
-   "detalhe": "5186 peças; 2093 certas; 804 com ligação quebrada; 2289 fora do formato; 0 em que o motor tropeça",
+   "detalhe": "12857 peças; 5375 certas; 1427 com ligação quebrada; 6055 fora do formato; 0 em que o motor tropeça",
    "achados": []
   },
   {
@@ -137,14 +137,14 @@
    "grupo": "Os documentos",
    "nome": "Toda decisão e pergunta citada existe",
    "ok": true,
-   "detalhe": "136 decisões",
+   "detalhe": "148 decisões",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Toda decisão está no índice",
    "ok": true,
-   "detalhe": "136 no índice",
+   "detalhe": "148 no índice",
    "achados": []
   },
   {
@@ -165,21 +165,21 @@
    "grupo": "Os documentos",
    "nome": "A versão é a mesma na entrada e no histórico de versões",
    "ok": true,
-   "detalhe": "2.1 × 2.1",
+   "detalhe": "2.2 × 2.2",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Os números citados batem com o que existe",
    "ok": true,
-   "detalhe": "45 tabelas no motor, 647 colunas, 39 ferramentas",
+   "detalhe": "52 tabelas no motor, 758 colunas, 46 ferramentas",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Nenhuma tabela ou coluna do motor fala de um negócio",
    "ok": true,
-   "detalhe": "45 tabelas",
+   "detalhe": "52 tabelas",
    "achados": []
   },
   {

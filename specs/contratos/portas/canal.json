@@ -69,17 +69,17 @@
    "vai_ao_agente": false,
    "texto": "Um processo terminou."
   },
-  "fluxo_iniciado": {
+  "bloco_iniciado": {
    "vai_ao_agente": false,
-   "texto": "Um fluxo começou."
+   "texto": "Um bloco começou."
   },
-  "fluxo_concluido": {
+  "bloco_concluido": {
    "vai_ao_agente": false,
-   "texto": "Um fluxo terminou."
+   "texto": "Um bloco terminou."
   },
-  "fluxo_parado": {
+  "bloco_parado": {
    "vai_ao_agente": false,
-   "texto": "Um fluxo parou e precisa do usuário."
+   "texto": "Um bloco parou e precisa do usuário."
   },
   "conexao_com_problema": {
    "vai_ao_agente": false,
@@ -96,6 +96,30 @@
   "registro_alterado": {
    "vai_ao_agente": false,
    "texto": "Um registro foi alterado."
+  },
+  "item_liberado": {
+   "vai_ao_agente": false,
+   "texto": "Um item do centralizador vai começar."
+  },
+  "item_concluido": {
+   "vai_ao_agente": false,
+   "texto": "Um item do centralizador terminou."
+  },
+  "item_prazo_em_risco": {
+   "vai_ao_agente": false,
+   "texto": "Um item está com o prazo em risco."
+  },
+  "item_com_problema": {
+   "vai_ao_agente": false,
+   "texto": "A conferência achou um problema num centralizador."
+  },
+  "assunto_fechado": {
+   "vai_ao_agente": false,
+   "texto": "Um assunto terminou todos os itens."
+  },
+  "context_alterado": {
+   "vai_ao_agente": false,
+   "texto": "Uma parte do context mudou."
   }
  },
  "acordar_o_agente": {

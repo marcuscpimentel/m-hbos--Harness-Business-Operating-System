@@ -151,7 +151,7 @@ Um item do catálogo.
 | `preco` | dinheiro |  | Preço de referência |
 | `unidade` | texto |  | Unidade: peça, kg, hora, mês |
 | `categoria` | uma opção da lista categorias produto |  | Para agrupar o catálogo |
-| `fluxo_padrao` | → motor `fluxo` |  | O fluxo que começa quando é vendido |
+| `receita` | texto |  | A receita do centralizador que se aplica quando é vendido |
 | `ativo` | sim ou não | sim | Está no catálogo |
 
 **Regras:** Preço não pode ser negativo; Desativar não mexe no que já foi vendido.

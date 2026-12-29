@@ -2,18 +2,20 @@
 
 Processo, etapa e informação compartilhada fechados com o usuário em 22/12/2026. As outras peças foram escritas a partir das decisões dele e validadas por ele no mesmo dia. O arquivo `formatos/formatos.schema.json` confere cada peça por código.
 
+**Versão 2.2 (29/12/2026):** o fluxo passou a se chamar **bloco** e ganhou as `regras`, que o centralizador lê; a etapa ganhou `{{context.parte}}`, `quem_vem_de` e, no ponto, `recomeca_de` (`MOTOR.md` §11).
+
 ## A forma única
 
 Toda peça tem a mesma cara: **nome**, **o que recebe**, **o que entrega**, **parâmetros** e **conexões**. Muda só o que há dentro.
 
 | Peça | Recebe | Entrega | Dentro dela |
 |---|---|---|---|
-| Etapa | Valores de etapas anteriores, do processo ou do fluxo | Itens com nome e tipo | Quem faz, instruções, funções, conexões |
+| Etapa | Valores de etapas anteriores, do processo ou do bloco | Itens com nome e tipo | Quem faz, instruções, funções, conexões |
 | Processo | O que precisa para começar | A entrega e um resultado | Etapas e pontos, em ordem |
-| Fluxo | O que precisa para começar | O que o último processo entregou | Processos e ligações |
+| Bloco | O que precisa para começar | O que o último processo entregou | Processos e ligações |
 | Função | Parâmetros | Uma resposta | Consulta, código, serviço ou IA |
 
-**De onde vem um valor:** `{{recebe.x}}` (o que o processo recebeu), `{{etapa.x}}` (o que uma etapa anterior entregou), `{{empresa.x}}` (dados da empresa) ou um valor fixo. Só o **fluxo** usa mais quatro, ao passar algo de um processo para outro: `{{de.x}}` (o que o processo anterior entregou), `{{fluxo.x}}` (informação compartilhada), `{{entrega.lugar.x}}` (a última versão da peça que nasceu naquele lugar) e `{{aprovada.lugar.x}}` (a última versão aprovada). O processo não enxerga o fluxo.
+**De onde vem um valor:** `{{recebe.x}}` (o que o processo recebeu), `{{etapa.x}}` (o que uma etapa anterior entregou), `{{empresa.x}}` (dados da empresa), `{{context.parte}}` (uma parte do context do assunto, `MOTOR.md` §11.3) ou um valor fixo. Só o **bloco** usa mais quatro, ao passar algo de um processo para outro: `{{de.x}}` (o que o processo anterior entregou), `{{bloco.x}}` (informação compartilhada), `{{entrega.lugar.x}}` (a última versão da peça que nasceu naquele lugar) e `{{aprovada.lugar.x}}` (a última versão aprovada). O processo não enxerga o bloco.
 
 **Dentro do processo,** toda etapa lê o que qualquer etapa anterior entregou. Para reaproveitar uma busca, a etapa que buscou entrega o resultado.
 
@@ -38,10 +40,12 @@ Toda peça tem a mesma cara: **nome**, **o que recebe**, **o que entrega**, **pa
 |---|---|
 | `apelido`, `nome` | Identificação dentro do processo |
 | `quem` | `pessoa`, `agente` ou `funcao` |
+| `quem_vem_de` | `{{recebe.x}}`: se o processo recebe `agente`, o agente faz; se recebe `pessoa`, uma pessoa. Sem valor, vale `quem`. O mesmo bloco serve quando quem responde muda pelo assunto |
 | `responsavel` | Que pessoa, quando a etapa é de pessoa |
 | `depois_de_dias` | Começa tantos dias depois da etapa anterior, como um segundo contato |
 | `decide_por_item` | Só no ponto: uma decisão para cada item de uma lista, com as opções e quais exigem motivo |
 | `ponto` | É um ponto de ancoragem; mantém itens de validação, foco, prazo e testes da 1.73 |
+| `recomeca_de` | Só no ponto: se você reprovar, o trecho recomeça desta etapa, e ela e as seguintes voltam. Dá para trocar na hora. Vazio = a primeira do trecho |
 | `recebe` | De onde vem cada valor |
 | `funcoes` | O trabalho pronto que a etapa pode chamar. Uma função pode usar uma conexão, mas só se a etapa a liberou. De cada uma: momento (`antes`, `durante`, `conferencia`), parâmetros com origem, obrigatória ou não, máximo de chamadas, o que fazer se vier vazio, e que processo produz o que falta (`quem_produz`) |
 | `conexoes` | O que a etapa pode acessar, em cinco grupos: `tabelas` (banco tabular), `arquivos` (banco de objetos), `rag`, `mcp` e `api`. Em cada uma, as ações liberadas e se é opcional |
@@ -49,21 +53,35 @@ Toda peça tem a mesma cara: **nome**, **o que recebe**, **o que entrega**, **pa
 | `objetivo`, `instrucoes`, `passos`, `criterios`, `skill` | Como fazer. O passo a passo e os critérios de qualidade são os da 1.73 |
 | `duracao_dias`, `contexto`, `tentativas` | Quanto dura, conversa nova ou continuação, e quantas vezes o agente pode tentar |
 | `entrega` | Itens com chave e tipo |
-| `compartilha` | Que itens entregues o fluxo pode guardar. Sem fluxo, não faz nada |
+| `compartilha` | Que itens entregues o bloco pode guardar. Sem bloco, não faz nada |
 | `efeitos` | O que o sistema grava ou começa quando a etapa termina |
 
 **Origem de cada parâmetro de função:** `fixo`, `do_processo` ou `do_agente` (só entre as opções dadas). Cliente, campos e limite nunca são do agente.
 
-## Fluxo
+## Bloco
 
 | Campo | O que é |
 |---|---|
 | `recebe` | O que precisa para começar |
 | `comeca_com` | Manual, horário ou evento; pode ter mais de um |
-| `nos` | Cada processo usado, com um nome próprio. O mesmo processo pode aparecer duas vezes. `espera`: `todos` aguarda um de cada lado; `todos_os_itens` aguarda todos os itens de uma lista. `versao_de` diz de que peça ele faz a versão nova. `avalia` diz que peça ele avalia |
+| `nos` | Cada processo usado, com um nome próprio. O mesmo processo pode aparecer duas vezes. `espera`: `todos` aguarda um de cada lado; `todos_os_itens` aguarda todos os itens de uma lista. `versao_de` diz de que peça ele faz a versão nova. `avalia` diz que peça ele avalia. No lugar de `processo`, `processo_por` (2.2): o processo vem do valor que o bloco recebe, como `{"valor": "{{recebe.formato}}", "opcoes": {"estatico": "post_estatico", "carrossel": "post_carrossel"}}`; cada opção é conferida ao salvar |
 | `comeca_em` | O primeiro |
 | `ligacoes` | De quem, em que resultado, para quem, tipo, folga em dias, o que passa e `para_cada` item de uma lista |
-| `compartilhado` | Cada item: chave, tipo, quem grava e quem lê. Vale até o fim do fluxo. Quando o fluxo cuida de vários itens ao mesmo tempo, cada um tem o seu valor e as suas versões |
+| `compartilhado` | Cada item: chave, tipo, quem grava e quem lê. Vale até o fim do bloco. Quando o bloco cuida de vários itens ao mesmo tempo, cada um tem o seu valor e as suas versões |
+| `regras` | O lado de fora do bloco, que o centralizador lê. Opcional: um bloco sem regras também roda à mão, por rotina ou por gatilho |
+
+**As regras do bloco** (`MOTOR.md` §11.2):
+
+| Campo | O que é |
+|---|---|
+| `precisa_de` | Os fatos (as marcas) que precisam existir: do item, do período dele ou do assunto. Uma lista dentro da lista quer dizer qualquer um deles: `[["identidade_aprovada", "sistema_visual_extraido"]]` |
+| `chega_de_outro_assunto` | Fatos que chegam de um pedido a outro assunto |
+| `comeca_quando` | `dias_antes_do_prazo`: só começa tantos dias úteis antes do prazo. `fim_do_fluxo`: só depois de todos os outros itens do mesmo pedido. `no_maximo_em_andamento`: quantos itens deste bloco andam juntos no assunto; com `por`, o limite vale por grupo (um valor que o bloco recebe), e a vez segue a prioridade. Vazio = assim que tiver o que precisa |
+| `recebe` | De onde vem cada coisa que o bloco recebe: `{{assunto}}`, `{{item.x}}` (o que o item recebeu) ou `{{fato.x}}` (o que veio com o fato). Se existe, cobre tudo o que é obrigatório |
+| `ao_terminar_grava` | `fatos`: os que ele grava. `itens`: os itens novos, cada um com o bloco, `para_cada` (uma lista que o bloco entrega), `passa` (`{{cada}}`, `{{cada.x}}` ou `{{de.x}}`), `prazo_final`, `prioridade` e `quando_todos_terminarem` (o fato gravado quando o último desses itens termina; lista vazia grava na hora) |
+| `tempo_estimado_dias` | Obrigatório. O palpite do desenho, em dias úteis |
+
+**Conferido ao salvar as regras:** o bloco recebe o que as regras passam; tudo o que é obrigatório tem de onde vir; um fato lido está entre os esperados; o bloco não espera um fato que ele mesmo grava; a lista de `para_cada` e o `{{de.x}}` saem do bloco. Junto com os outros blocos e as receitas, o motor avisa o fato que ninguém grava, a espera circular e o bloco que nunca começa numa combinação de serviços.
 
 **Conferido ao salvar:** o resultado existe; quem recebe tem tudo o que é obrigatório; os tipos combinam; quem lê ou grava informação compartilhada está autorizado. Uma volta sem decisão de pessoa só gera aviso.
 
@@ -137,11 +155,11 @@ Toda peça tem a mesma cara: **nome**, **o que recebe**, **o que entrega**, **pa
 
 Sem `quem_muda`, tudo o que o agente grava vira sugestão.
 
-**Mudança num esquema em uso:** acrescentar é livre; tirar um campo só esconde; trocar o tipo cria um campo novo. Antes de desligar, o sistema mostra que processos e fluxos param.
+**Mudança num esquema em uso:** acrescentar é livre; tirar um campo só esconde; trocar o tipo cria um campo novo. Antes de desligar, o sistema mostra que processos e blocos param.
 
 ## Pacote
 
-O que se instala por cima do core: esquemas livres, funções, conexões, processos e fluxos, cada um com a sua versão. Não leva dados, segredos nem mudança no core. Cada peça vai inteira dentro dele. Diz a versão mínima do core (`core_minimo`) e tem uma marca que mostra se foi alterado depois de fechado. Como instalar e atualizar: `INSTALACAO.md`.
+O que se instala por cima do core: esquemas livres, funções, conexões, processos e blocos, cada um com a sua versão. Não leva dados, segredos nem mudança no core. Cada peça vai inteira dentro dele. Diz a versão mínima do core (`core_minimo`) e tem uma marca que mostra se foi alterado depois de fechado. Como instalar e atualizar: `INSTALACAO.md`.
 
 ## Do formato da 1.73 para o novo
 
@@ -158,7 +176,7 @@ O que se instala por cima do core: esquemas livres, funções, conexões, proces
 | `modelo_ia` | `modelo`, com a lista e o que fazer quando acaba |
 | `ferramentas` | `conexoes` |
 | Item da sequência com `"tipo": "ponto"` | Etapa com `ponto: true` |
-| `processos_ligados` | Ligações do fluxo |
+| `processos_ligados` | Ligações do bloco |
 | `dono`, `projeto` | Saem; se precisar, o processo recebe um cliente |
 
 Exemplos completos: `formatos/EXEMPLOS.md`.

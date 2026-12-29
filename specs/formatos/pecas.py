@@ -18,7 +18,7 @@ ALTERA={"peca":"processo","nome":"alteracao_de_arte","setor":"Marketing","recebe
  "etapas":[{"apelido":"ajustar","nome":"Ajustar a arte no Figma","quem":"agente","recebe":{"pedido":"{{recebe.pedido}}"},"conexoes":{"arquivos":[{"conexao":"drive","acoes":["enviar"]}],"mcp":[{"conexao":"figma","acoes":["ler_arquivo","criar_quadro"]}]},"entrega":[D("arquivos","arquivo")]}]}
 PUBLICA={"peca":"processo","nome":"publicar_post","setor":"Marketing","recebe":[R("arquivos","arquivo"),R("legenda","texto_longo")],
  "etapas":[{"apelido":"publicar","nome":"Publicar","quem":"pessoa","recebe":{"arquivos":"{{recebe.arquivos}}","legenda":"{{recebe.legenda}}"},"entrega":[D("link","link")]}]}
-F_CLIENTE={"peca":"fluxo","nome":"post_para_cliente","recebe":[R("tema","texto"),R("cliente","referencia")],"comeca_em":"criar",
+F_CLIENTE={"peca":"bloco","nome":"post_para_cliente","recebe":[R("tema","texto"),R("cliente","referencia")],"comeca_em":"criar",
  "comeca_com":[{"tipo":"manual"}],
  "compartilhado":[{"chave":"legenda","tipo":"texto_longo","grava":["criar"],"le":["publicar"]}],
  "nos":[{"id":"criar","processo":"post_estatico"},{"id":"avaliar","processo":"avaliacao_do_cliente","avalia":"criar"},{"id":"alterar","processo":"alteracao_de_arte","versao_de":"criar"},{"id":"publicar","processo":"publicar_post"}],
@@ -26,11 +26,11 @@ F_CLIENTE={"peca":"fluxo","nome":"post_para_cliente","recebe":[R("tema","texto")
   {"de":"criar","resultado":"pronto","para":"avaliar","tipo":"termino_inicio","folga_dias":0,"passa":{"peca":"{{de.arquivos}}"}},
   {"de":"avaliar","resultado":"mudanca_na_arte","para":"alterar","tipo":"termino_inicio","folga_dias":0,"passa":{"pedido":"{{de.comentario}}"}},
   {"de":"alterar","resultado":"pronto","para":"avaliar","tipo":"termino_inicio","folga_dias":0,"passa":{"peca":"{{de.arquivos}}"}},
-  {"de":"avaliar","resultado":"aprovado","para":"publicar","tipo":"termino_inicio","folga_dias":0,"passa":{"arquivos":"{{aprovada.criar.arquivos}}","legenda":"{{fluxo.legenda}}"}}]}
-F_INTERNO={"peca":"fluxo","nome":"post_da_empresa","recebe":[R("tema","texto")],"comeca_em":"criar","comeca_com":[{"tipo":"horario","regra":"toda segunda, 8h"}],
+  {"de":"avaliar","resultado":"aprovado","para":"publicar","tipo":"termino_inicio","folga_dias":0,"passa":{"arquivos":"{{aprovada.criar.arquivos}}","legenda":"{{bloco.legenda}}"}}]}
+F_INTERNO={"peca":"bloco","nome":"post_da_empresa","recebe":[R("tema","texto")],"comeca_em":"criar","comeca_com":[{"tipo":"horario","regra":"toda segunda, 8h"}],
  "compartilhado":[{"chave":"legenda","tipo":"texto_longo","grava":["criar"],"le":["publicar"]}],
  "nos":[{"id":"criar","processo":"post_estatico"},{"id":"publicar","processo":"publicar_post"}],
- "ligacoes":[{"de":"criar","resultado":"pronto","para":"publicar","tipo":"termino_inicio","folga_dias":0,"passa":{"arquivos":"{{de.arquivos}}","legenda":"{{fluxo.legenda}}"}}]}
+ "ligacoes":[{"de":"criar","resultado":"pronto","para":"publicar","tipo":"termino_inicio","folga_dias":0,"passa":{"arquivos":"{{de.arquivos}}","legenda":"{{bloco.legenda}}"}}]}
 # padaria
 ENCOMENDA={"peca":"processo","nome":"anotar_encomenda","setor":"Balcão","recebe":[R("contato","referencia")],
  "etapas":[{"apelido":"anotar","nome":"Anotar o pedido","quem":"pessoa","recebe":{"contato":"{{recebe.contato}}"},"conexoes":{"tabelas":[{"conexao":"produto_servico","acoes":["ler"]}]},"entrega":[D("itens","lista"),D("para_quando","data")]}]}
@@ -39,7 +39,7 @@ PRODUZ={"peca":"processo","nome":"produzir_item","setor":"Cozinha","recebe":[R("
 COBRA={"peca":"processo","nome":"registrar_a_receber","setor":"Caixa","recebe":[R("itens","lista")],
  "etapas":[{"apelido":"somar","nome":"Somar o valor","quem":"funcao","funcao":"calcular_valores","recebe":{"itens":"{{recebe.itens}}"},"entrega":[D("total","numero")]},
   {"apelido":"gravar","nome":"Conferir e gravar","quem":"pessoa","ponto":True,"recebe":{"total":"{{somar.total}}"},"conexoes":{"tabelas":[{"conexao":"Recebimentos","acoes":["gravar"]}]},"efeitos":[{"faz":"gravar","tabela":"recebimento"}],"entrega":[D("total","numero")]}]}
-F_PADARIA={"peca":"fluxo","nome":"encomenda","recebe":[R("contato","referencia")],"comeca_em":"anotar","comeca_com":[{"tipo":"manual"}],"compartilhado":[],
+F_PADARIA={"peca":"bloco","nome":"encomenda","recebe":[R("contato","referencia")],"comeca_em":"anotar","comeca_com":[{"tipo":"manual"}],"compartilhado":[],
  "nos":[{"id":"anotar","processo":"anotar_encomenda"},{"id":"fazer","processo":"produzir_item"},{"id":"cobrar","processo":"registrar_a_receber"}],
  "ligacoes":[{"de":"anotar","resultado":"pronto","para":"fazer","tipo":"termino_inicio","folga_dias":0,"para_cada":"{{de.itens}}","passa":{"item":"{{item}}"}},
   {"de":"anotar","resultado":"pronto","para":"cobrar","tipo":"termino_inicio","folga_dias":0,"passa":{"itens":"{{de.itens}}"}}]}

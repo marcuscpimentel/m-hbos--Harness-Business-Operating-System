@@ -32,6 +32,6 @@ describe("os contratos valem no lugar novo", () => {
   test("dado o catálogo, quando monta as portas, então nenhuma operação só da pessoa vira ferramenta do agente", () => {
     const doAgente = P.ferramentasMcp().filter((f) => f.operacao && C.OPERACOES[f.operacao]?.agente === "nunca");
     expect(doAgente).toEqual([]);
-    expect(Object.keys(C.OPERACOES)).toHaveLength(87);
+    expect(Object.keys(C.OPERACOES)).toHaveLength(103);
   });
 });

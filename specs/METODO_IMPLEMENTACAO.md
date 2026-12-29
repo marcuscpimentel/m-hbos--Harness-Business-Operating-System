@@ -64,7 +64,7 @@ mhbos/
 | **0. Fundação do projeto** | Repositório, `CLAUDE.md` (gerado a partir da ESPECIFICAÇÃO §2 e §15), CI, conta Cloudflare, ambiente de teste com publicação automática (D-135) | `AGENTS.md` revisado e a prova final |
 | **1. Modelagem física** (primeira etapa pedida) | **Diagrama entidade-relacionamento**, dicionário de dados, migrações SQL, índices para as consultas frequentes, dados de exemplo | Diagrama e "consultas-chave" (por exemplo, pendências do dia, fila de IA, funil) validados com dados de exemplo |
 | **2. Contratos** | Esquemas únicos (entidades, JSON de Modelos, API, ferramentas MCP), dos quais saem os tipos para todos os adaptadores | Contratos revisados |
-| **3. Núcleo de domínio** | Estados, motor de execução (liberação, ligações, fluxos, pontos, prazos), fábrica de tabelas, ações dos essenciais, histórico, configurações, com **testes de cenário em linguagem de negócio** | Cenários lidos e aprovados ("dado… quando… então…") |
+| **3. Núcleo de domínio** | Estados, motor de execução (liberação, ligações, blocos, pontos, prazos), fábrica de tabelas, ações dos essenciais, histórico, configurações, com **testes de cenário em linguagem de negócio** | Cenários lidos e aprovados ("dado… quando… então…") |
 | **4. Protótipos de tela** (segunda etapa pedida) | Telas navegáveis seguindo a referência de UX, **antes** de implementar | Telas validadas |
 | **5. Fatias verticais** | Cada fatia funciona de ponta a ponta (banco → núcleo → API/MCP → tela). Ver §4 | Demonstração de cada fatia |
 | **6. Pré-MVP** | Todas as fatias integradas e implantadas | Uso pelo usuário |
@@ -86,12 +86,12 @@ mhbos/
 
 São as mesmas oito fatias da 1.73, na mesma ordem. Mudou só onde cada coisa mora na versão 2.
 
-1. **Biblioteca e Processos:** etapas, processos e **fluxos**; aplicação com ajustes, execução manual e roteiro guiado.
+1. **Biblioteca e Processos:** etapas, processos e **blocos**; aplicação com ajustes, execução manual e roteiro guiado.
 2. **Fila do agente e canal local:** MCP de execução, reserva, canal próprio, "Aprovar e continuar com o agente", e as **conexões** com o programa do computador e o porteiro.
 3. **Agenda, lembretes e rotinas:** calendário, motor de lembretes, canais de aviso, recorrências, preparo das 7h e fechamento das 19h.
 4. **Reunião assistida:** a revisão de sugestão e a **entrada por JSON** (P14, D-043). A reunião em si é um processo, com o livre Reuniões e decisões.
 5. **Comercial I:** os essenciais Contatos, Clientes, Leads, Negociações e Propostas, com versões e follow-ups.
-6. **Comercial II:** Recebimentos, e o fluxo que começa quando algo é pago. Contratos é um livre.
+6. **Comercial II:** Recebimentos, e o bloco que começa quando algo é pago. Contratos é um livre.
 7. **Entregáveis e pagamentos:** os livres Entregas e Medição.
 8. **Configurações e histórico na interface:** linhas do tempo, versões, e as telas de esquemas, funções e pacotes.
 
@@ -210,7 +210,7 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 
 ### Fase 1 — Modelagem física (banco de dados)
 *Feita na 1.73 e refeita na 2.0, em 22/12/2026. Aprovada no mesmo dia (D-134).*
-- As 45 tabelas do motor, com dicionário, regras, índices, esquema Drizzle e migração (`BANCO.md`, `motor/`).
+- As tabelas do motor (52 desde a 2.2), com dicionário, regras, índices, esquema Drizzle e migração (`BANCO.md`, `motor/`).
 - Os 11 essenciais e a fábrica que cria as tabelas de cada empresa (`ESSENCIAIS.md`, `INSTALACAO.md`).
 - As consultas do dia a dia, com os dados da 1.73 dando as mesmas respostas (`conferencia/`).
 - Medida no D1 local com três anos de histórico.
@@ -227,21 +227,22 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 
 ### Fase 3 — Núcleo de domínio (as regras)
 *Não começou. O código em Python do pacote é a referência do que o núcleo tem que fazer, e não o núcleo.*
-- Máquinas de estado: etapa, ponto, processo, fluxo, versão da peça, sugestão e pedido a serviço de fora.
-- **Motor de processos e de fluxos:**
+- Máquinas de estado: etapa, ponto, processo, bloco, versão da peça, sugestão e pedido a serviço de fora.
+- **Motor de processos e de blocos:**
   - aplicar com cópia da versão e ajustes;
   - liberação em ordem e pontos de ancoragem;
   - resolução do que cada etapa recebe, e a espera quando falta algo;
-  - refazer escolhidas e liberação forçada;
+  - recomeça a partir de uma etapa e liberação forçada (D-146);
   - prazos, dias úteis, cálculo de trás para a frente e recálculo;
-  - as **ligações do fluxo** pelo resultado, nos quatro tipos, com folga, um caminho por item e os encontros (`MOTOR.md` §4);
+  - as **ligações do bloco** pelo resultado, nos quatro tipos, com folga, um caminho por item e os encontros (`MOTOR.md` §4);
   - falha da etapa (D-054).
+- **Context e centralizador de cada assunto** (`MOTOR.md` §11, D-137 a D-145): o context com o registro que só cresce; o centralizador com os itens, os fatos e a regra que começa o que ficou liberado; as receitas, com os blocos feitos uma vez ou por período; a gestão de prazo, com a folga na fila; a ligação entre assuntos; a conferência ao salvar, durante e no fechamento; a volta depois de uma queda; e as regras que os testes de uso pediram (D-148).
 - **Fila do agente:** reserva com prazo, entrega que não duplica, limite por sessão, saída conferida antes de gravar (D-051), a lista de substitutos (D-089).
 - Sugestões (aprovação item a item), efeitos da etapa e aprendizados.
 - **Fábrica de tabelas, funções, conexões e pacotes** (`INSTALACAO.md`, `FUNCOES.md`, `CONEXOES.md`).
 - As ações dos essenciais (`CONTRATOS.md` §4.2).
 - **Histórico completo** na mesma transação. Leitura e versionamento de **configurações**.
-- **Gatilhos:** manual, recorrente (sem repetir), por evento e pela ligação do fluxo (D-049).
+- **Gatilhos:** manual, recorrente (sem repetir), por evento e pela ligação do bloco (D-049).
 - Regras de lembretes e varredura dos pontos em aberto, sem modelo (D-053).
 - **Testes de cenário em português** ("dado… quando… então…") para cada regra. As que ainda não têm teste no motor estão no `TESTES_CONFORMIDADE.md`.
 - **Porta:** o usuário lê e aprova os cenários.
@@ -250,7 +251,7 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
 - Benchmark de UX dos padrões de cada tela.
 - **Inventário de telas** da primeira entrega. A lista está na `ESPECIFICACAO_TECNICA.md` §13. As telas dos livres (reuniões, contratos, entregáveis) entram com cada peça.
 - **Protótipos navegáveis** seguindo a referência de UX, com dados de exemplo.
-- Caminhos principais clicáveis: aplicar processo, montar um fluxo, validar ponto, executar roteiro, iniciar reunião, criar e enviar proposta.
+- Caminhos principais clicáveis: aplicar processo, montar um bloco, validar ponto, executar roteiro, iniciar reunião, criar e enviar proposta.
 - **Porta:** o usuário valida as telas antes de qualquer implementação de interface.
 
 ### Fase 5 — Fatias verticais (cada uma de ponta a ponta: banco → núcleo → API e MCP → tela → testes → ambiente de teste → demonstração)

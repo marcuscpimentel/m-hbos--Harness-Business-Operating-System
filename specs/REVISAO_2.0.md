@@ -2,6 +2,8 @@
 
 **Aprovada pelo usuário em 22/12/2026** (D-134).
 
+> **Desde a 2.2 (29/12/2026):** o fluxo se chama bloco, e cada assunto tem um context e um centralizador (`CHANGELOG.md`, `MOTOR.md` §11). Esta página fica como o resumo que foi aprovado; onde ela diz fluxo, leia bloco.
+
 **O que foi aprovado:** as fases 1 (banco) e 2 (contratos), refeitas. É o mesmo ponto em que a 1.73 estava. Nada das fases seguintes começou.
 
 ## O mHBOS em seis linhas

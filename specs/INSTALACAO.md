@@ -9,7 +9,7 @@
 3. Os 11 essenciais, que chegam como um pacote. A empresa escolhe quais ficam ligados. As tabelas existem mesmo quando o esquema está desligado, por isso ligar depois é imediato.
 4. As funções básicas e as 21 consultas prontas (3 do motor e 18 dos essenciais), já testadas.
 
-Nasce sem nenhum dado, processo, fluxo, conexão ou setor.
+Nasce sem nenhum dado, processo, bloco, conexão ou setor.
 
 ## 2. A fábrica de tabelas
 
@@ -30,9 +30,9 @@ Uma empresa cria ou muda um esquema sem ninguém escrever SQL: **descrever → c
 
 ## 3. O pacote
 
-Um arquivo com peças prontas: esquemas livres, conexões, funções, processos e fluxos, cada uma inteira, com a versão do pacote e a versão mínima do core.
+Um arquivo com peças prontas: esquemas livres, conexões, funções, processos e blocos, cada uma inteira, com a versão do pacote e a versão mínima do core.
 
-- **Exportar** um fluxo leva junto tudo de que ele precisa. Não leva dados, senhas nem execuções. Avisa quando há e-mail, telefone, endereço ou senha escrito dentro de uma instrução.
+- **Exportar** um bloco leva junto tudo de que ele precisa. Não leva dados, senhas nem execuções. Avisa quando há e-mail, telefone, endereço ou senha escrito dentro de uma instrução.
 - **Conferir** mostra tudo o que vai mudar, antes de instalar.
 - **Instalar** entra inteiro ou não entra. A conexão chega desligada, sem senha e com as ações fechadas. A função chega para conferir, e a etapa que a usa espera até lá.
 - **Um pacote pode precisar de outro.** Ele diz quais, com a versão mínima, e o sistema recusa se faltar.
@@ -49,7 +49,7 @@ O sistema guarda como cada peça veio. Na atualização compara três desenhos: 
 | Só o pacote | Entra o do pacote |
 | Os dois, igual | Fica |
 | Os dois, diferente | Fica o da empresa, e a pergunta aparece até ela escolher |
-| O pacote mudou algo que quebraria um fluxo da empresa | Não entra, e o motivo aparece |
+| O pacote mudou algo que quebraria um bloco da empresa | Não entra, e o motivo aparece |
 
 O que já está rodando segue na versão em que começou. Uma ação de conexão que mudou por dentro volta a ficar fechada.
 

@@ -314,11 +314,11 @@ Estes são os arquivos que rodaram na prova. Os nomes são de uma empresa fictí
 }
 ```
 
-### Fluxo Post para cliente
+### Bloco Post para cliente
 
 ```json
 {
- "peca": "fluxo",
+ "peca": "bloco",
  "nome": "post_para_cliente",
  "recebe": [
   {
@@ -409,18 +409,18 @@ Estes são os arquivos que rodaram na prova. Os nomes são de uma empresa fictí
    "folga_dias": 0,
    "passa": {
     "arquivos": "{{aprovada.criar.arquivos}}",
-    "legenda": "{{fluxo.legenda}}"
+    "legenda": "{{bloco.legenda}}"
    }
   }
  ]
 }
 ```
 
-### Fluxo Post da empresa
+### Bloco Post da empresa
 
 ```json
 {
- "peca": "fluxo",
+ "peca": "bloco",
  "nome": "post_da_empresa",
  "recebe": [
   {
@@ -467,7 +467,7 @@ Estes são os arquivos que rodaram na prova. Os nomes são de uma empresa fictí
    "folga_dias": 0,
    "passa": {
     "arquivos": "{{de.arquivos}}",
-    "legenda": "{{fluxo.legenda}}"
+    "legenda": "{{bloco.legenda}}"
    }
   }
  ]
@@ -623,11 +623,11 @@ O mesmo motor, sem nenhuma mudança.
 }
 ```
 
-### Fluxo Encomenda
+### Bloco Encomenda
 
 ```json
 {
- "peca": "fluxo",
+ "peca": "bloco",
  "nome": "encomenda",
  "recebe": [
   {
@@ -1204,7 +1204,7 @@ O mesmo motor, sem nenhuma mudança.
    ]
   },
   {
-   "peca": "fluxo",
+   "peca": "bloco",
    "nome": "post_para_cliente",
    "recebe": [
     {
@@ -1295,11 +1295,185 @@ O mesmo motor, sem nenhuma mudança.
      "folga_dias": 0,
      "passa": {
       "arquivos": "{{aprovada.criar.arquivos}}",
-      "legenda": "{{fluxo.legenda}}"
+      "legenda": "{{bloco.legenda}}"
      }
     }
    ]
   }
  ]
 }
+```
+
+## Na versão 2.2: blocos com regras e uma receita
+
+O lado de fora de dois blocos de uma agência, que o centralizador lê (`MOTOR.md` §11). Os processos de dentro são os do primeiro exemplo, mais dois que só aparecem pelo nome. Os dois passam no `formatos.schema.json`.
+
+### Bloco Identidade visual
+
+Só começa com o cliente, e ao terminar grava o fato `identidade_aprovada`, que vale para todos os pedidos dele.
+
+```json
+{
+ "peca": "bloco",
+ "nome": "identidade_visual",
+ "recebe": [
+  {
+   "chave": "cliente",
+   "tipo": "referencia",
+   "obrigatoria": true
+  }
+ ],
+ "comeca_em": "criar",
+ "comeca_com": [
+  {
+   "tipo": "manual"
+  }
+ ],
+ "nos": [
+  {
+   "id": "criar",
+   "processo": "desenvolver_identidade"
+  },
+  {
+   "id": "avaliar",
+   "processo": "avaliacao_do_cliente",
+   "avalia": "criar"
+  },
+  {
+   "id": "alterar",
+   "processo": "alteracao_de_arte",
+   "versao_de": "criar"
+  }
+ ],
+ "ligacoes": [
+  {
+   "de": "criar",
+   "resultado": "pronto",
+   "para": "avaliar",
+   "tipo": "termino_inicio",
+   "folga_dias": 0,
+   "passa": {
+    "peca": "{{de.arquivos}}"
+   }
+  },
+  {
+   "de": "avaliar",
+   "resultado": "mudanca_na_arte",
+   "para": "alterar",
+   "tipo": "termino_inicio",
+   "folga_dias": 0,
+   "passa": {
+    "pedido": "{{de.comentario}}"
+   }
+  },
+  {
+   "de": "alterar",
+   "resultado": "pronto",
+   "para": "avaliar",
+   "tipo": "termino_inicio",
+   "folga_dias": 0,
+   "passa": {
+    "peca": "{{de.arquivos}}"
+   }
+  }
+ ],
+ "regras": {
+  "recebe": {
+   "cliente": "{{assunto}}"
+  },
+  "ao_terminar_grava": {
+   "fatos": [
+    "identidade_aprovada"
+   ]
+  },
+  "tempo_estimado_dias": 10
+ }
+}
+```
+
+### Bloco Agenda do mês
+
+Precisa da identidade e da estratégia. Ao terminar, põe na lista um post para cada item da agenda, com a data como prazo final.
+
+```json
+{
+ "peca": "bloco",
+ "nome": "agenda_do_mes",
+ "recebe": [
+  {
+   "chave": "cliente",
+   "tipo": "referencia",
+   "obrigatoria": true
+  },
+  {
+   "chave": "identidade",
+   "tipo": "json",
+   "obrigatoria": true
+  }
+ ],
+ "comeca_em": "planejar",
+ "comeca_com": [
+  {
+   "tipo": "manual"
+  }
+ ],
+ "nos": [
+  {
+   "id": "planejar",
+   "processo": "planejar_agenda"
+  }
+ ],
+ "ligacoes": [],
+ "regras": {
+  "precisa_de": [
+   "identidade_aprovada",
+   "estrategia_aprovada"
+  ],
+  "recebe": {
+   "cliente": "{{assunto}}",
+   "identidade": "{{fato.identidade_aprovada}}"
+  },
+  "ao_terminar_grava": {
+   "fatos": [
+    "agenda_aprovada"
+   ],
+   "itens": [
+    {
+     "bloco": "post_para_cliente",
+     "para_cada": "posts",
+     "passa": {
+      "tema": "{{cada.tema}}",
+      "cliente": "{{de.cliente}}"
+     },
+     "prazo_final": "{{cada.data}}"
+    }
+   ]
+  },
+  "tempo_estimado_dias": 2
+ }
+}
+```
+
+### Receita Social media
+
+As linhas da tabela `mh_receita`. A estratégia e a identidade são feitas uma vez; a agenda, a cada período. Se o cliente já tem a identidade de um contrato anterior, ela fica como já atendida.
+
+```json
+[
+ {
+  "receita": "social_media",
+  "bloco": "estrategia_de_conteudo",
+  "por_periodo": false
+ },
+ {
+  "receita": "social_media",
+  "bloco": "identidade_visual",
+  "por_periodo": false
+ },
+ {
+  "receita": "social_media",
+  "bloco": "agenda_do_mes",
+  "por_periodo": true
+ }
+]
 ```

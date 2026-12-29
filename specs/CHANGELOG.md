@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.2 — 29/12/2026, aprovada pelo usuário
+
+O desenho de 29/12: o fluxo virou bloco, e cada assunto ganhou um context e um centralizador. O plano de desenvolvimento não muda: a próxima fase continua sendo a 3.
+
+- **O fluxo passa a se chamar bloco** (D-138), em tabelas, colunas, avisos, operações e formatos. O bloco ganha regras por fora: do que precisa, quando começa, de onde vem o que recebe, o que grava ao terminar e quanto tempo leva. Os blocos não se chamam.
+- **"Fluxo" volta só como nome** do caminho inteiro dos blocos de um pedido (D-141). O glossário avisa a mudança de sentido.
+- **Novo: o context de cada assunto** (D-137), com partes que a empresa define, um processo dono por parte, a versão atual e um registro que só cresce. As etapas leem com `{{context.parte}}`.
+- **Novo: o centralizador de cada assunto** (D-139): os itens de trabalho, os fatos que os blocos gravam e a regra que começa o que ficou liberado, sem IA. Volta sozinho depois de uma queda.
+- **Novo: a receita de cada serviço** (D-140, D-142), com blocos feitos uma vez ou por período. A chave do item é pedido + tipo de bloco + período. O que o assunto já tem fica como já atendido no pedido seguinte.
+- **Gestão de prazo** (D-143): prazo final, cálculo de trás para a frente em dias úteis, tempo estimado que aprende com o histórico, e fila por quem é de fora e pela folga. O relógio continua de 15 em 15 minutos; as regras de data rodam uma vez por hora.
+- **Ligação entre assuntos** (D-144) e **conferência** ao salvar, durante e no fechamento (D-145).
+- **Aprovadas às 19h25:** "recomeça a partir de" no lugar de "refazer só as escolhidas" (D-146), e quem faz a etapa vindo do que o processo recebe (D-147).
+- **Banco:** 52 tabelas no motor, 758 colunas. As 7 novas começam com `mh_` (M-07 a M-12).
+- **Contratos:** 103 operações (eram 87), 6 avisos novos e CT-49 a CT-52.
+- **Testes de uso** (D-148): em duas passadas, processos de exemplo de uma empresa real rodaram no motor. Os cenários com esses dados ficam fora do pacote. Entraram o fato de quando todos os itens pedidos terminam, a devolução entre assuntos que espera esses itens, o bloco que troca o processo do meio pelo valor, a alternativa em `precisa_de`, o limite de quantos andam juntos (por grupo e pela prioridade), o começo no fim do fluxo, o prazo do período na receita e em qualquer rotina, o assunto do bloco valendo para todos os processos dele, a prioridade do item e o prazo em dia não útil contado do último dia útil antes dele.
+- **Provas:** 43 testes novos no motor, inclusive uma bateria de dias com quedas no meio, que achou um defeito no desenho (itens presos depois de uma queda) e o corrigiu.
+- **Documentos acertados:** motor, formatos, contratos, banco, especificação técnica, método (fase 3), decisões (Bloco J), glossário, perguntas abertas, onde paramos, leia primeiro e README.
+
 ## 2.1 — 27/12/2026, aprovada pelo usuário
 
 O que a fase 0 decidiu e mostrou na prática. Nada mudou no motor, no banco, nos contratos nem nas peças.

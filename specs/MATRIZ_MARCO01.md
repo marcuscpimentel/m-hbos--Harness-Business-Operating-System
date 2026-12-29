@@ -16,7 +16,7 @@ Esta matriz diz **o que do Marco 01 continua valendo** depois da fase iniciada e
 | ID | Decisão (resumo) | Status | Referência nova | Versão 2 |
 |---|---|---|---|---|
 | I-01 | Menu em GERAL / GESTÃO INTERNA / SERVIÇOS | ➕ | Grupos novos virão com os módulos Comercial/CRM e Reuniões (`MODULOS.md`). O controle de custos saiu (D-041) | Muda: o menu mostra o motor e os esquemas ligados |
-| I-02 | GERAL: Visão Geral, Processos, Tasks | ✅ | Nomes: Modelos de Processo e Modelos de Tarefa (D-014) | Continua; entram Fluxos, Funções, Conexões e Esquemas |
+| I-02 | GERAL: Visão Geral, Processos, Tasks | ✅ | Nomes: Modelos de Processo e Modelos de Tarefa (D-014) | Continua; entram Blocos, Funções, Conexões e Esquemas |
 | I-03 | GESTÃO INTERNA: Rotinas e Execuções | ➕ | É o uso principal em 2027 e se organiza por área (D-017). **A tela passa a se chamar "Rotinas"** (D-037) | Continua (Rotinas) |
 | I-04 | SERVIÇOS: Clientes, Projetos, Processos em andamento | ✅ | | Muda: Clientes é essencial; Projetos é livre |
 | I-05 | Clientes só atuais, sem CRM nem leads | 🔄 | O CRM entra no escopo (D-001): cadastro único contato → oportunidade → cliente, com leads (D-031, Q-012 respondida) | Já não valia; Leads e Clientes são essenciais separados |
@@ -27,11 +27,11 @@ Esta matriz diz **o que do Marco 01 continua valendo** depois da fase iniciada e
 | I-10 | Página do Projeto | ✅ | | Vai para o esquema livre Projetos |
 | I-11 | Links e entregáveis centralizados no Projeto (Drive) | ➕ | As saídas das tarefas também ficam registradas (Q-030, Q-040) | Muda: arquivos ficam na entrega e em Documentos |
 | I-12 | Status de Projeto: Planejado, Em andamento, Pausado, Finalizado | ✅ | | Vai para o esquema livre Projetos |
-| I-13 | Processo = sequência linear de tarefas | ➕ | Continua linear, agora com **pontos de ancoragem** (D-013) | Continua dentro do processo; entre processos, vale o fluxo |
-| I-14 | Sem condicionais; caminhos alternativos são processos diferentes | ➕ | Pré-condições viram **entradas obrigatórias** que bloqueiam (D-018) | Continua dentro do processo; o caminho é escolhido no fluxo pelo resultado (D-068) |
-| I-15 | Editor vertical simples | ➕ | Passa a incluir pontos de ancoragem (D-013) | Continua; o fluxo ganha um editor próprio |
+| I-13 | Processo = sequência linear de tarefas | ➕ | Continua linear, agora com **pontos de ancoragem** (D-013) | Continua dentro do processo; entre processos, vale o bloco |
+| I-14 | Sem condicionais; caminhos alternativos são processos diferentes | ➕ | Pré-condições viram **entradas obrigatórias** que bloqueiam (D-018) | Continua dentro do processo; o caminho é escolhido no bloco pelo resultado (D-068) |
+| I-15 | Editor vertical simples | ➕ | Passa a incluir pontos de ancoragem (D-013) | Continua; o bloco ganha um editor próprio |
 | I-16 | Template separado da execução | ✅ | Modelo de Tarefa e Tarefa (D-014) | Continua |
-| I-17 | Snapshot ao aplicar | ➕ | Snapshot mais **ajustes justificados** (D-013) | Continua; vale também para o fluxo |
+| I-17 | Snapshot ao aplicar | ➕ | Snapshot mais **ajustes justificados** (D-013) | Continua; vale também para o bloco |
 | I-18 | Sem histórico, versionamento ou auditoria pesados | 🔄 | **Substituída:** histórico completo e versionamento de Modelos (D-027, `ESPECIFICACAO_TECNICA.md` §11) | Já não valia (D-027) |
 | I-19 | Sem bloqueio obrigatório na sequência | 🔄 | Os **pontos de ancoragem bloqueiam** (D-013). Fora deles não há bloqueio, exceto por entrada obrigatória ausente (D-018) | Já não valia inteira; segue a D-013 |
 | I-20 | Estados da Task: A fazer, Em andamento, Concluída; reabrir | 🔄 | Estados ampliados (D-027, `ESPECIFICACAO_TECNICA.md` §6) | Continua com os estados da D-027 |

@@ -4,14 +4,14 @@
 |---|---|---|
 | **mHBOS** | Harness Business Operating System: o sistema descrito neste pacote, para qualquer empresa (o "m" é de Marcos). Até a versão 1.63 se chamava InovaClínicas. Os exemplos usam uma agência; no protótipo, a **Agência Exemplo**, fictícia. | Versão 1.64 |
 | **Processo** (da biblioteca) | A receita de um trabalho: etapas e pontos em ordem, o que recebe, o que entrega e como pode terminar. Antes se chamava Modelo de Processo. | D-013, D-063, D-099 |
-| **Processo Aplicado** | Cópia (snapshot) de uma versão de um Processo da biblioteca, com o que ele recebeu e as personalizações (ajustes). Pode fazer parte de um fluxo e pode rodar sem cliente: vazio quer dizer que é da própria empresa. Mudanças no Modelo não o afetam. | D-013, D-014, D-102 |
+| **Processo Aplicado** | Cópia (snapshot) de uma versão de um Processo da biblioteca, com o que ele recebeu e as personalizações (ajustes). Pode fazer parte de um bloco e pode rodar sem cliente: vazio quer dizer que é da própria empresa. Mudanças no Modelo não o afetam. | D-013, D-014, D-102 |
 | **Etapa** (da biblioteca) | Uma etapa pronta, para usar em vários processos ou sozinha. Antes se chamava Modelo de Tarefa. | D-014, D-133 |
 | **Etapa** (em uso) | Um passo do trabalho, feito por uma pessoa, por um agente ou por uma função. Recebe, faz e entrega. Antes se chamava tarefa. | D-014 |
 | **Ponto de ancoragem** | Ponto de controle entre etapas. É acionado quando todas as etapas do trecho estão concluídas e trava as etapas seguintes até ser liberado pelo usuário ou, se você configurou testes e `liberar_sozinho` num ponto sem itens manuais, pelo sistema (D-042). É o único lugar onde você decide (D-048). O prazo é opcional; com ou sem prazo, o agente revisa todos os pontos em aberto todo dia (D-053). | D-013, D-042, D-048, D-053 |
 | **Trecho** | O conjunto de etapas coberto por um ponto de ancoragem: as que vêm desde o ponto anterior, ou desde o início do processo, no caso do primeiro ponto. | D-013 |
 | **Item de validação** | Cada verificação que o usuário faz dentro de um ponto de ancoragem (revisar, aprovar, conferir). Todos precisam ser cumpridos para liberar o ponto. | D-014 |
 | **Hook (teste do ponto)** | Um grupo de testes automáticos configurado num ponto de ancoragem. **Desligado por padrão**: só existe se você configurar. Diz quais etapas do trecho confere; se falha, só essas voltam, com o motivo. Não é reprovação. | D-042 |
-| **Refazer** | Reabrir as etapas escolhidas de um trecho reprovado e submeter o ponto de novo. Só vale antes da entrega; depois, é processo novo. | D-013, D-064, D-096 |
+| **Recomeça a partir de** | Ao reprovar um ponto, a etapa do trecho de onde o trabalho recomeça: ela e todas as seguintes voltam, e o ponto é submetido de novo. O ponto diz a etapa padrão, e você pode trocar na hora. Só vale antes da entrega; depois, é processo novo. Até a versão 2.1 era **Refazer**, que reabria só as etapas escolhidas. | D-013, D-064, D-096, D-146 |
 | **Sessão de ajuste** | Conversa com o Claude, aberta com o contexto do trecho reprovado, para trabalhar até chegar à aprovação. | D-013 |
 | **Ajuste do processo aplicado** | Qualquer desvio em relação ao Modelo (adicionar ou remover etapas ou pontos, liberação forçada), feito por editor, texto, prompt ou JSON, com justificativa registrada. | D-013 |
 | **Sugestão** | Conjunto de mudanças preparado pelo Claude (sozinho ou numa reunião) ou pelo usuário, que só é aplicado depois de aprovado, item a item. Antes se chamava "pacote de alterações". | D-005, D-037 |
@@ -74,7 +74,7 @@
 | **Iniciador** | O programa que faz o papel do canal quando o botão "ferramenta preferida" está no Codex: recebe os mesmos avisos e abre o Codex com o mesmo pedido. | D-057, CT-44 |
 | **Canal de aviso** | Por onde um aviso chega até você: hoje Telegram e e-mail; WhatsApp ou uma chamada a outro sistema entram como conector novo. O sistema solta cada aviso uma vez e cada canal ligado recebe a sua cópia, como no AWS SNS. A lista fica nas Configurações (`canais_aviso`). Não confundir com o **canal** que acorda o agente. | D-058 |
 | **Setor** | Um grupo de processos da empresa (por exemplo, Comercial, Operações, Marketing). No banco é a **área interna**. A empresa cria, renomeia e desativa os seus; os processos de todos os setores seguem a mesma estrutura. | D-017, D-058 |
-| **Núcleo e partes específicas** | O núcleo é o **motor**: processos, etapas, pontos, testes, fluxos e de onde vêm os dados. Ele não conhece nenhum negócio. Contatos, clientes, vendas, projetos e o resto são **esquemas**, fora dele. | D-036, D-058, D-059 |
+| **Núcleo e partes específicas** | O núcleo é o **motor**: processos, etapas, pontos, testes, blocos, context, centralizador e de onde vêm os dados. Ele não conhece nenhum negócio. Contatos, clientes, vendas, projetos e o resto são **esquemas**, fora dele. | D-036, D-058, D-059 |
 | **Entregável do pacote** | O lado de contrato de um entregável: de que pacote ou entrega única ele é, em que período e se conta no pacote ou é extra. Fica do lado do contrato, como a publicação fica do lado do social media. | D-038, D-058 |
 | **Chave de repetição** | Uma chave que vai com cada chamada que grava. Mandada de novo com os mesmos dados (por exemplo, depois de a conexão cair), não faz duas vezes. | CT-34, CT-35 |
 | **Versão atual (de um modelo)** | A única versão de um Etapa da biblioteca ou de Processo que vale para o que é novo. As anteriores são histórico: dá para ver, comparar e restaurar. O que já está rodando guarda a versão com que nasceu. | Q-088, D-027 |
@@ -82,7 +82,7 @@
 | **Agente** | O modelo de IA que trabalha ao lado do harness: a ferramenta escolhida no botão "ferramenta preferida", numa lista que você edita (hoje Claude Code ou Codex, D-057, D-058). Tem dois papéis: executar as etapas em modo IA e cuidar dos pontos de ancoragem em aberto, preparando cada um. **Hoje o agente é o Claude**, por isso o pacote diz "o Claude" e "o agente" para a mesma coisa. Se o Codex entrar (Q-090), os textos que valem para os dois passam a dizer "o agente". | D-048, D-053, Q-090 |
 | **Camada rasa** | Termo antigo. Limitava os níveis de processos que organizam processos. Saiu na versão 2: não há limite. | D-048, D-069 |
 | **Gatilho** | O que começa um processo. São quatro: horário (rotina), manual, ligação com outro processo e mudança nos dados (gatilho por evento). | D-049 |
-| **Ligação entre processos** | O caminho de um processo para outro, gravado no **fluxo**. Diz o resultado que a ativa, o tipo (término → início, início → início, término → término ou início → término), a folga em dias e o que passa de um para o outro. | D-049, D-067, D-068 |
+| **Ligação entre processos** | O caminho de um processo para outro, gravado no **bloco**. Diz o resultado que a ativa, o tipo (término → início, início → início, término → término ou início → término), a folga em dias e o que passa de um para o outro. | D-049, D-067, D-068 |
 | **Folga** | Os dias somados (ou tirados, se negativa) a uma ligação entre processos. Ex.: "término → início, +2 dias". | D-049 |
 | **Fila em duas origens** | A fila tem itens que nascem por regra do banco e itens estratégicos propostos pelo modelo; estes só entram depois que você aprova no ponto. | D-050 |
 | **Processo de oportunidade** | Processo estratégico, disparado por horário ou gatilho, em que o modelo olha o negócio como um todo e, se acha uma oportunidade, a transforma em algo concreto para você avaliar. Por horário, roda dentro das rotinas das 7h ou das 19h, sem rotina própria. | D-050, D-053 |
@@ -96,15 +96,29 @@
 | **Tentativas da IA** | Quantas vezes uma etapa volta à fila em modo IA depois de uma falha, antes de seguir como manual. Fica no Modelo; padrão 1. | D-054 |
 | **Sessão do agente** | Um período de trabalho do agente na fila, com a ferramenta de IA usada (Claude Code ou Codex). Até a versão 1.64 se chamava "Sessão do Claude" (`sessao_claude`). | D-052, D-055 |
 | **Ferramenta de IA** | A ferramenta com que o agente fez uma execução: `claude_code` ou `codex`. O banco já guarda as duas; quem escolhe a ferramenta de cada etapa está em aberto (Q-090). | D-052, D-055 |
-| **Processos ligados** | Termo antigo. A ligação saiu do Processo da biblioteca e fica no **fluxo**. | D-049, D-067 |
+| **Processos ligados** | Termo antigo. A ligação saiu do Processo da biblioteca e fica no **bloco** (até a 2.1, fluxo). | D-049, D-067, D-138 |
 | **Nível da etapa de código** | A (crítica: banco, motor de processos, núcleo, contratos, segurança), B (normal: telas, ligações, funções comuns) ou C (simples: textos, ajustes, documentação). Decide quem escreve e quem revisa a etapa. Vale só para construir o sistema. | D-056 |
 | **Ficha da etapa** | O registro de cada etapa de código, em português simples, na pasta `controle/etapas/` do repositório: o que vai ser feito, o risco, o que pode dar errado e o resultado, com o pedido e o relatório. | D-056 |
 | **Painel de controle** | A página `controle/PAINEL.md` do repositório, com cada etapa de código em verde (tudo certo), amarelo (em andamento ou revisão) ou vermelho (com problema), a fase atual e a próxima etapa. Não confundir com o Painel de contexto. | D-056 |
 | **Merge** | Juntar uma *branch* (cópia separada do código) à versão principal do repositório. Nas fases de código, só o usuário faz, depois de o Claude dizer "pode juntar". | D-056 |
 | **Motor** | A parte do mHBOS que executa o que você configurou. É o mesmo que núcleo ou core. | D-059 |
-| **Fluxo** | O mapa que liga processos: quem vem depois de quem, em que resultado e o que passa. Exemplo: Post estático → Avaliação do cliente → Publicar post. | D-067, D-068 |
+| **Bloco** | O mapa que liga processos: quem vem depois de quem, em que resultado e o que passa. Exemplo: Post estático → Avaliação do cliente → Publicar post. Por fora, tem regras: do que precisa, quando começa, de onde vem o que recebe, o que grava ao terminar e quanto tempo leva. Só termina com a peça aprovada. Os blocos não se chamam: quem começa cada um é o centralizador. Até a versão 2.1 se chamava **fluxo**. | D-067, D-068, D-138 |
+| **Fluxo** | **Mudou de sentido na versão 2.2.** Hoje é só um nome, sem tabela nem configuração: o caminho inteiro dos blocos de um pedido, do primeiro ao último. Cada pedido tem o seu. Exemplo: o contrato de janeiro (identidade e social media) é o fluxo 1; o de junho (site) é o fluxo 2. O que até a 2.1 se chamava fluxo hoje é o **bloco**. | D-141 |
+| **Assunto** | Aquilo de que o trabalho trata: um cliente ou a própria empresa (a área). Cada assunto tem um context e um centralizador. | D-037, D-139 |
+| **Context** | O que se sabe de um assunto, em partes com nome que a empresa define (por exemplo, a parte "marca" de um cliente). Fica no motor: a versão atual mais um registro de alterações que só cresce. Cada parte tem um processo dono, que só grava depois de um ponto aprovado. Não confundir com o **Contexto da etapa**. | D-137 |
+| **Centralizador** | O coordenador dos blocos de um assunto: a lista de itens de trabalho, os fatos que os blocos gravam e a regra que começa o que ficou liberado. É código previsível, sem IA, e é também o painel do assunto. | D-139 |
+| **Item (do centralizador)** | Uma linha de trabalho no centralizador: o tipo de bloco, a situação (aguardando, liberado, em andamento, concluído ou dispensado), o que recebeu, o que entregou e os prazos. | D-139, D-140 |
+| **Fato** | O que um bloco grava no centralizador ao terminar, para outros blocos saberem que podem começar. Exemplo: "identidade pronta". Na conversa, também se diz **marca do centralizador**; não confundir com a **Marca** do cliente. Vale no assunto, num item ou num período. | D-139, D-142 |
+| **Receita** | A tabela configurável de um serviço, com uma linha por bloco, cada um feito "uma vez" ou "por período". Aplicar a receita grava os itens que faltam. Serviço novo é receita nova. | D-140, D-142 |
+| **Pedido** | O registro que origina um fluxo, por exemplo o contrato de um cliente. No motor é genérico: qualquer registro de qualquer tabela da empresa. | D-140, D-141 |
+| **Período** | A repetição de um serviço que se repete, como o mês do social media. Os itens "por período" ganham um a cada período, e a chave única passa a ter o período. | D-142 |
+| **Já atendido** | O item de uma receita cujo fato já existe no assunto, de um pedido anterior. Não é refeito, a não ser que o pedido peça. Exemplo: o site de junho aproveita a identidade de janeiro. | D-140 |
+| **Prazo calculado** | O prazo de um item que vem antes, calculado de trás para a frente a partir do prazo final, pelo tempo estimado de cada bloco, em dias úteis. | D-143 |
+| **Fim do fluxo** | Uma regra de começo do bloco: só depois de todos os outros itens do mesmo pedido. Exemplo: as peças do caso entram no acervo quando os serviços do caso terminam. | D-148 |
+| **Vez** | Quando um bloco tem limite de quantos andam juntos (por grupo, se quiser), o próximo a começar é o de menor prioridade. Exemplo: uma reprodução por categoria do acervo de cada vez. | D-148 |
+| **Folga** | Quantos dias úteis sobram entre hoje mais o tempo que falta e o prazo do item. Folga pequena sobe na fila. | D-143 |
 | **Entrega** | O que um processo deixa pronto. Por padrão, é o que sai da última etapa. Cada entrega é uma versão completa: um carrossel de 8 imagens é uma entrega só. | D-063, D-098, D-113 |
-| **Resultado** | Como um processo terminou, entre as opções que você deixou prontas. Exemplo: aprovado ou pede alteração. Escolhe a ligação que o fluxo segue. | D-068 |
+| **Resultado** | Como um processo terminou, entre as opções que você deixou prontas. Exemplo: aprovado ou pede alteração. Escolhe a ligação que o bloco segue. | D-068 |
 | **O que recebe** | A lista do que um processo precisa para começar, sem dizer de quem vem. | D-099 |
 | **Função** | Uma peça pronta que a etapa chama com parâmetros. Por dentro pode ser uma consulta, um código, um serviço ou uma IA. Exemplo: últimos posts, do cliente X, 10. | D-087, D-105 |
 | **Consulta pronta** | Uma função que só lê dados, escrita e testada antes, com limite e com o cliente como parâmetro. | D-078, D-107 |
@@ -113,11 +127,11 @@
 | **Esquema** | Um conjunto de tabelas de um assunto da empresa, como Clientes ou Contratos, instalado no banco dela. | D-079, D-092 |
 | **Esquema essencial** | Um dos 11 que quase toda empresa usa. Vem com o sistema e tem botão de ligar e desligar. Desligar não apaga. | D-081, D-119 |
 | **Esquema livre** | Um esquema que a empresa escolhe, adapta ou cria. Pode apontar para um essencial, nunca o contrário. | D-081, D-118 |
-| **Informação compartilhada** | Um item que passa de um processo para outro, sem ser vizinho. Fica no fluxo, com nome, quem grava e quem lê. Dentro de um processo não é preciso: as etapas já leem o que as anteriores entregaram. No fim do fluxo, fica só no histórico. | D-094, D-122 |
+| **Informação compartilhada** | Um item que passa de um processo para outro, sem ser vizinho. Fica no bloco, com nome, quem grava e quem lê. Dentro de um processo não é preciso: as etapas já leem o que as anteriores entregaram. No fim do bloco, fica só no histórico. O que precisa durar fica no **Context**. | D-094, D-122, D-137 |
 | **Lista de substitutos** | O que fazer quando o agente chega no limite de uso: trocar de agente ou de modelo, esperar, ou esperar só se a troca não der certo. | D-089 |
 | **Transferência de arquivo** | O programa do seu computador baixa do Drive só os arquivos da etapa, envia a versão nova e apaga a cópia. | D-080, D-111 |
 | **Instalação virgem** | O mHBOS novo de uma empresa, com o banco só dela e nenhum dado. | D-092 |
-| **Pacote de peças** | Um conjunto de processos, fluxos, funções e esquemas prontos para instalar numa empresa, sem mexer no core. | D-123, D-128 |
+| **Pacote de peças** | Um conjunto de processos, blocos, funções e esquemas prontos para instalar numa empresa, sem mexer no core. | D-123, D-128 |
 | **Aprendizado** | Uma correção sua que virou regra, depois que você aprovou, com o lugar onde ela vale. | D-121 |
 | **Molde** | O mHBOS como ele é: sem nada de uma empresa. Cada empresa instala a sua cópia. | D-133 |
 | **Modelo** | Um processo ou etapa geral que vem pronto para copiar. A cópia é da empresa. | D-133 |

@@ -558,6 +558,14 @@
         "type": "object"
        },
        "minItems": 0
+      },
+      "quem_vem_de": {
+       "type": "string",
+       "minLength": 1
+      },
+      "recomeca_de": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
       }
      },
      "allOf": [
@@ -579,7 +587,12 @@
        "if": {
         "required": [
          "modelo"
-        ]
+        ],
+        "not": {
+         "required": [
+          "quem_vem_de"
+         ]
+        }
        },
        "then": {
         "properties": {
@@ -604,6 +617,23 @@
         "properties": {
          "quem": {
           "const": "pessoa"
+         }
+        }
+       }
+      },
+      {
+       "if": {
+        "required": [
+         "recomeca_de"
+        ]
+       },
+       "then": {
+        "required": [
+         "ponto"
+        ],
+        "properties": {
+         "ponto": {
+          "const": true
          }
         }
        }
@@ -684,7 +714,7 @@
    }
   }
  },
- "fluxo": {
+ "bloco": {
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -698,7 +728,7 @@
   ],
   "properties": {
    "peca": {
-    "const": "fluxo"
+    "const": "bloco"
    },
    "versao": {
     "type": "integer",
@@ -782,8 +812,7 @@
      "type": "object",
      "additionalProperties": false,
      "required": [
-      "id",
-      "processo"
+      "id"
      ],
      "properties": {
       "id": {
@@ -793,6 +822,28 @@
       "processo": {
        "type": "string",
        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "processo_por": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "valor",
+        "opcoes"
+       ],
+       "properties": {
+        "valor": {
+         "type": "string",
+         "minLength": 1
+        },
+        "opcoes": {
+         "type": "object",
+         "minProperties": 1,
+         "additionalProperties": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         }
+        }
+       }
       },
       "espera": {
        "enum": [
@@ -809,7 +860,19 @@
        "type": "string",
        "pattern": "^[a-z][a-z0-9_]*$"
       }
-     }
+     },
+     "oneOf": [
+      {
+       "required": [
+        "processo"
+       ]
+      },
+      {
+       "required": [
+        "processo_por"
+       ]
+      }
+     ]
     },
     "minItems": 1
    },
@@ -914,6 +977,121 @@
      }
     },
     "minItems": 0
+   },
+   "regras": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "tempo_estimado_dias"
+    ],
+    "properties": {
+     "precisa_de": {
+      "type": "array",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+         },
+         "minItems": 2
+        }
+       ]
+      },
+      "minItems": 0
+     },
+     "chega_de_outro_assunto": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "minItems": 0
+     },
+     "comeca_quando": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "dias_antes_do_prazo": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "fim_do_fluxo": {
+        "type": "boolean"
+       },
+       "no_maximo_em_andamento": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "por": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+       }
+      }
+     },
+     "recebe": {
+      "type": "object"
+     },
+     "ao_terminar_grava": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "fatos": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "minItems": 0
+       },
+       "itens": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "bloco"
+         ],
+         "properties": {
+          "bloco": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "para_cada": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "passa": {
+           "type": "object"
+          },
+          "prazo_final": {
+           "type": "string",
+           "minLength": 1
+          },
+          "prioridade": {
+           "type": "string",
+           "minLength": 1
+          },
+          "quando_todos_terminarem": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9_]*$"
+          }
+         }
+        },
+        "minItems": 0
+       }
+      }
+     },
+     "tempo_estimado_dias": {
+      "type": "integer",
+      "minimum": 0
+     }
+    }
    }
   }
  },
@@ -1603,7 +1781,7 @@
       "peca": {
        "enum": [
         "processo",
-        "fluxo",
+        "bloco",
         "funcao",
         "conexao",
         "esquema"
