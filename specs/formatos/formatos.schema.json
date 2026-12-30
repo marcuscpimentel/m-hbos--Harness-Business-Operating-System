@@ -1087,6 +1087,9 @@
        }
       }
      },
+     "os_outros_esperam": {
+      "type": "boolean"
+     },
      "tempo_estimado_dias": {
       "type": "integer",
       "minimum": 0

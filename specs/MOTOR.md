@@ -116,13 +116,14 @@ O D1 não deixa ler no meio de uma transação. Por isso a guarda é um comando 
 
 ## 8. O que foi testado
 
-**104 testes passaram**, com o estado inteiro no banco e nada na memória. Entre eles:
+**112 testes passaram**, com o estado inteiro no banco e nada na memória. Entre eles:
 
 - o post para cliente com três versões, a padaria e um mês com vários posts respondidos fora de ordem;
 - os quatro tipos de ligação, com folga e com folga negativa;
 - falha do agente, limite de uso, reserva vencida, pedido repetido e serviço que não responde;
 - 12 blocos montados errado, cada um recusado com o seu motivo;
 - o centralizador (44 testes da 2.2): receita, fluxo de um pedido, marca que vale entre pedidos, serviço que se repete por período, prazos de trás para a frente em dias úteis, tempo estimado pelo histórico, fila, conferência, ligação entre assuntos, context, recomeça a partir de, quem faz vindo do assunto e as regras que os testes de uso pediram (§11.9). Inclui 24 rodadas com o servidor caindo no meio da gravação, metade delas com as regras de §11.9: o resultado foi o mesmo de quando nada cai;
+- o item que os outros do pedido esperam (8 testes da 2.3, §11.11): o pedido com e sem o item, o fato que já existe de um pedido anterior, outro pedido do mesmo assunto, o item dispensado, o item que entra depois, a conferência ao salvar e 12 rodadas com o servidor caindo no meio da gravação;
 - 300 meses sorteados e 1.200 blocos de desenho sorteado, com cerca de 8.400 quedas do servidor no meio da gravação. O resultado foi igual ao de quando nada cai.
 
 **No D1 local, com três anos de histórico (cerca de 324 mil registros):** o bloco inteiro rodou, e a guarda derrubou o lote como devia. Um dia cheio lê 0,4% e grava 12% do plano gratuito. Essa medida foi feita com um bloco aberto. O relógio lê mais quando há muitos abertos; medir de novo na fase 3.
@@ -167,7 +168,7 @@ As 28 do modelo lógico e as 13 do modelo físico foram revistas uma a uma. O re
 
 ## 11. O context e o centralizador de cada assunto (versão 2.2)
 
-Decidido com o usuário em 29/12/2026 (D-137 a D-147) e acertado pelos testes de uso (D-148). Tudo é genérico, como o resto do motor: o motor oferece o mecanismo, e as partes do context, os blocos, os fatos e as receitas são da empresa (D-059, D-133).
+Decidido com o usuário em 29/12/2026 (D-137 a D-147) e acertado pelos testes de uso (D-148). A 2.3 acrescenta o item que os outros do pedido esperam (D-149, §11.11). Tudo é genérico, como o resto do motor: o motor oferece o mecanismo, e as partes do context, os blocos, os fatos e as receitas são da empresa (D-059, D-133).
 
 ### 11.1 As camadas
 
@@ -188,6 +189,7 @@ O bloco é o fluxo da 2.1 com outro nome. Por dentro, faz tudo o que o fluxo faz
 | `comeca_quando` | Condições além dos fatos: `dias_antes_do_prazo`; `fim_do_fluxo` (só depois de todos os outros itens do mesmo pedido); `no_maximo_em_andamento` (quantos itens deste bloco andam juntos no assunto), com `por` para valer por grupo. Vazio = começa assim que pode | `dias_antes_do_prazo: 3`; reprodução: `no_maximo_em_andamento: 1, por: categoria` |
 | `recebe` | De onde vem o que o bloco recebe: `{{assunto}}`, `{{item.x}}` ou `{{fato.x}}` | O lego de post recebe a identidade do fato |
 | `ao_terminar_grava` | Os fatos que ele grava e os itens novos que ele põe na lista. Cada linha de itens pode dar a `prioridade` e o fato `quando_todos_terminarem`, gravado quando o último daqueles itens termina (lista vazia grava na hora) | A agenda grava um item de post para cada item dela e, quando todos terminam, `posts_do_periodo_prontos` |
+| `os_outros_esperam` | Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (§11.11) | A identidade nova: com ela no contrato, a agenda não começa com o logo antigo extraído |
 | `tempo_estimado_dias` | O palpite do desenho, em dias úteis | 5 |
 
 - **O bloco termina quando a peça dele está aprovada.** A avaliação fica dentro dele.
@@ -297,3 +299,21 @@ Depois da aprovação da 2.2, processos de exemplo de uma empresa real rodaram n
 | centralizador | `execucoes_para_estimar` | 10 | Quantas execuções reais entram na mediana do tempo |
 | centralizador | `minimo_para_estimar` | 3 | A partir de quantas o histórico vale no lugar do palpite |
 | centralizador | `antecedencia_dias` | 10 | Quantos dias antes de cada período os itens dele nascem |
+
+### 11.11 O item que os outros do pedido esperam (2.3)
+
+Decidido pelo usuário em 29/12/2026, às 22h01 (D-149). Um bloco pode dizer que os outros esperam por ele (`os_outros_esperam: true`). Se um pedido tem um item desse bloco, os outros itens do mesmo pedido que precisam de um fato que ele grava esperam esse item terminar, com tudo o que ele pediu.
+
+| Situação | O que acontece | Exemplo (numa agência) |
+|---|---|---|
+| O pedido tem o item marcado | Quem precisa do fato dele espera, mesmo que tenha uma alternativa em `precisa_de` e mesmo que o fato já exista de um pedido anterior | Contrato com identidade nova e social media: a agenda espera a identidade nova ser aprovada |
+| O pedido não tem o item marcado | A alternativa vale como antes | Contrato só de social media: a agenda começa com o sistema visual extraído |
+| Outro pedido do mesmo assunto | Não espera: a regra é de cada pedido | Um contrato antigo do mesmo cliente segue com o que já tinha |
+| O item marcado é dispensado | A espera acaba, e a alternativa volta a valer | A cliente desiste da identidade nova |
+| O item marcado entra depois | Quem já foi liberado e ainda não começou espera. O que já começou não para | A identidade nova é acrescentada ao contrato depois |
+
+- **Sem pedido,** valem os itens do assunto, como no fim do fluxo.
+- **Conferido ao salvar:** o bloco marcado tem de gravar algum fato; a espera circular conta o caminho por um bloco marcado, mesmo numa alternativa; e a simulação das combinações de serviços avisa quando o bloco marcado nunca começa e trava quem espera por ele.
+- **Os prazos** já contavam o item marcado: quem grava um fato de que outro precisa termina antes dele (§11.6).
+- **O banco não muda:** as regras do bloco ficam na definição dele.
+

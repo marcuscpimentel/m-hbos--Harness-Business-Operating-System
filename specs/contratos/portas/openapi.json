@@ -5789,6 +5789,10 @@
                      },
                      "additionalProperties": false
                     },
+                    "os_outros_esperam": {
+                     "description": "Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)",
+                     "type": "boolean"
+                    },
                     "tempo_estimado_dias": {
                      "type": "integer",
                      "minimum": 0,
@@ -14213,6 +14217,10 @@
               },
               "additionalProperties": false
              },
+             "os_outros_esperam": {
+              "description": "Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)",
+              "type": "boolean"
+             },
              "tempo_estimado_dias": {
               "type": "integer",
               "minimum": 0,
@@ -19793,6 +19801,10 @@
                    },
                    "additionalProperties": false
                   },
+                  "os_outros_esperam": {
+                   "description": "Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)",
+                   "type": "boolean"
+                  },
                   "tempo_estimado_dias": {
                    "type": "integer",
                    "minimum": 0,
@@ -22101,6 +22113,10 @@
                     }
                    },
                    "additionalProperties": false
+                  },
+                  "os_outros_esperam": {
+                   "description": "Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)",
+                   "type": "boolean"
                   },
                   "tempo_estimado_dias": {
                    "type": "integer",
@@ -24486,6 +24502,10 @@
                        }
                       },
                       "additionalProperties": false
+                     },
+                     "os_outros_esperam": {
+                      "description": "Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)",
+                      "type": "boolean"
                      },
                      "tempo_estimado_dias": {
                       "type": "integer",

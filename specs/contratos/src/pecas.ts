@@ -113,6 +113,7 @@ export const RegrasBloco = z.strictObject({
   comeca_quando: z.strictObject({ dias_antes_do_prazo: z.int().min(0).optional(), fim_do_fluxo: z.boolean().optional().describe("Só depois de todos os outros itens do mesmo pedido"), no_maximo_em_andamento: z.int().min(1).optional().describe("Quantos itens deste bloco andam juntos no assunto"), por: Chave.optional().describe("O limite vale por grupo: o valor que o bloco recebe com este nome") }).optional().describe("Vazio = começa assim que tiver o que precisa"),
   recebe: z.record(z.string(), z.json()).optional().describe("De onde vem o que o bloco recebe: {{assunto}}, {{item.x}} ou {{fato.x}}"),
   ao_terminar_grava: z.strictObject({ fatos: z.array(Chave).optional(), itens: z.array(ItemNovo).optional() }).optional(),
+  os_outros_esperam: z.boolean().optional().describe("Se o pedido tem um item deste bloco, os outros itens do pedido que precisam de um fato que ele grava esperam este item terminar, mesmo com alternativa (2.3)"),
   tempo_estimado_dias: z.int().min(0).describe("O palpite do desenho, em dias úteis; depois, vale o histórico real"),
 }).describe("O lado de fora do bloco, que o centralizador lê (2.2)");
 export const Bloco = z.strictObject({

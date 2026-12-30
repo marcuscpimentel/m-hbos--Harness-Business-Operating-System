@@ -154,6 +154,7 @@
 | D-146 | Recomeça a partir de | **Validada** |
 | D-147 | Quem faz a etapa pode vir do que o processo recebe | **Validada** |
 | D-148 | Regras de bloco que os testes de uso pediram | **Validada** |
+| D-149 | Os outros itens do pedido esperam o item marcado (2.3) | **Validada** |
 
 Formato de cada item: **status · data · origem**, seguido de contexto, decisão, alternativas consideradas, consequências e conflitos.
 
@@ -3082,3 +3083,20 @@ Fica registrado para não voltar por engano.
 **Tipo:** alteração. **Toca:** D-139, D-140, D-143, D-144, D-145, D-147.
 
 **Motivo.** O usuário pediu, às 19h25, "2 iterações de testes (...) para garantir que tá tudo certo e que não vai dar problemas no início do desenvolvimento". Cada ponto acima era um caso que o motor não conseguia rodar como as decisões D-138 a D-145 pedem. Os cenários com os dados do exemplo ficam fora do pacote: o mHBOS é independente de qualquer empresa (D-133).
+
+## Bloco K — Versão 2.3: o item que os outros do pedido esperam (30/12/2026)
+
+### D-149 — Os outros itens do pedido esperam o item marcado
+**Status:** validada · 29/12/2026, 22h01 · usuário ("Concordo")
+
+**Decisão.** Um bloco pode dizer, nas suas regras, que os outros esperam por ele (`os_outros_esperam`). Se um pedido tem um item desse bloco, os outros itens do mesmo pedido que precisam de um fato que ele grava esperam esse item terminar, com tudo o que ele pediu. Vale mesmo quando o outro item tem uma alternativa em `precisa_de` (D-148, item 4), e mesmo quando o fato já existe de um pedido anterior. Sem esse item no pedido, a alternativa vale como antes.
+1. **Só no mesmo pedido.** Outro pedido do mesmo assunto não espera. Sem pedido, valem os itens do assunto, como no fim do fluxo (D-148, item 6).
+2. **Dispensado, a espera acaba.** Se o item marcado é dispensado, os outros voltam a aceitar a alternativa.
+3. **Entrou depois.** Se o item marcado entra no pedido depois que o outro já foi liberado, mas antes de ele começar, o outro ainda espera. O que já começou não para.
+4. **Conferido ao salvar.** O bloco marcado tem de gravar algum fato. A espera circular passa a contar o caminho por um bloco marcado, mesmo dentro de uma alternativa. A simulação das combinações de serviços avisa quando o bloco marcado nunca começa e trava quem espera por ele.
+
+**Exemplo (numa agência).** O contrato da Dra. Ana tem identidade nova e social media. A agenda do mês começa com a identidade aprovada ou com o sistema visual extraído. Como o contrato tem a identidade nova, a agenda espera a identidade nova ser aprovada, e não usa o logo antigo extraído. Num contrato só de social media, a agenda começa com o sistema visual extraído.
+
+**Tipo:** novo. **Toca:** D-139, D-140, D-145, D-148.
+
+**Motivo.** O usuário concordou, às 22h01, com a proposta: "se o mesmo contrato tem Identidade visual, os outros serviços desse contrato esperam a identidade nova ser aprovada. O sistema visual extraído só serve quando o contrato não tem identidade nova." A regra fica no bloco, e não no motor: o motor só sabe que um item do pedido é esperado; quais blocos são assim é escolha da empresa (D-059, D-133). Não muda o banco: as regras do bloco já ficam na definição dele.
