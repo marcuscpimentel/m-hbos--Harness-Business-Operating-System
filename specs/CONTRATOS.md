@@ -1,6 +1,6 @@
 # Contratos do mHBOS, versão 2
 
-**Situação:** refeitos em 22/12/2026 (passo 9 da refatoração). Validados pelo usuário no mesmo dia, com a versão 2.0 (D-134). Na 2.2 (29/12/2026): o fluxo virou bloco, e entraram as operações do context e do centralizador (§7, grupo "Assuntos"), os cadastros de partes do context e de receitas, seis avisos novos e o "recomeça a partir de" no `reprovar_ponto` (CT-49 a CT-51). Depois dos testes de uso: a prioridade do item, o lugar do bloco que troca o processo pelo valor e as regras novas do bloco (CT-52).
+**Situação:** refeitos em 22/12/2026 (passo 9 da refatoração). Validados pelo usuário no mesmo dia, com a versão 2.0 (D-134). Na 2.2 (29/12/2026): o fluxo virou bloco, e entraram as operações do context e do centralizador (§7, grupo "Assuntos"), os cadastros de partes do context e de receitas, seis avisos novos e o "recomeça a partir de" no `reprovar_ponto` (CT-49 a CT-51). Depois dos testes de uso: a prioridade do item, o lugar do bloco que troca o processo pelo valor e as regras novas do bloco (CT-52). Na 2.3 (30/12/2026): o bloco que os outros do pedido esperam (CT-53).
 **Código:** pasta `contratos/`. No repositório, vira `packages/contracts`.
 **Antes:** os contratos da 1.73 estão em `historico/v1.73/`.
 
@@ -328,6 +328,7 @@ As 45 da 1.73 foram revistas uma a uma: 36 continuam, 8 mudam e 1 é histórico.
 | CT-50 | (2.2) As partes do context e as receitas são cadastros do motor, com o nome sem o começo `mh_` nas operações: `criar_parte_context`, `criar_receita` e as de alterar e excluir | O nome da operação é para quem lê; o `mh_` só protege o nome da tabela (M-07) |
 | CT-51 | (2.2) `reprovar_ponto` recebe `recomeca_de` no lugar da lista `refazer` | A etapa escolhida e as seguintes voltam, porque cada uma lê o que a anterior entregou (D-146) |
 | CT-52 | (2.2) `alterar_prioridade_item`; no bloco, `processo_por`, `precisa_de` com alternativa, `fim_do_fluxo`, `no_maximo_em_andamento` com `por`, e nos itens novos `prioridade` e `quando_todos_terminarem`; a receita ganha o prazo do período | As regras que os testes de uso pediram (D-148). O contrato confere o mesmo que o motor |
+| CT-53 | (2.3) No bloco, `os_outros_esperam`; o bloco marcado tem de gravar algum fato | O item que os outros do pedido esperam (D-149). Nenhuma operação nova: a regra fica na definição do bloco |
 
 ## 10. A prova
 

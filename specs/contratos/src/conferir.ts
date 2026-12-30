@@ -119,6 +119,7 @@ export function conferirBloco(f: Bloco, processos: Record<string, Processo | und
     const saiB = new Set(Object.values(nos).flatMap((q) => sai(q).map((x) => x.chave))), rec = new Set(f.recebe.map((x) => x.chave)), esp = new Set([...(r.precisa_de ?? []).flat(), ...(r.chega_de_outro_assunto ?? [])]), g = r.ao_terminar_grava ?? {};
     const grava = new Set([...(g.fatos ?? []), ...(g.itens ?? []).flatMap((x) => (x.quando_todos_terminarem ? [x.quando_todos_terminarem] : []))]);
     for (const m of esp) if (grava.has(m)) erro(`o bloco espera o fato ${m}, que ele mesmo grava`);
+    if (r.os_outros_esperam && !grava.size) erro("o bloco faz os outros itens do pedido esperarem, mas não grava nenhum fato");
     const cq = r.comeca_quando ?? {};
     if (cq.por && !rec.has(cq.por)) erro(`o limite por ${cq.por} usa algo que o bloco não recebe`);
     if (cq.por && !cq.no_maximo_em_andamento) erro("o limite por grupo precisa do número no máximo em andamento");

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.3 — 30/12/2026, regra decidida pelo usuário
+
+Uma regra só, decidida pelo usuário em 29/12/2026, às 22h01. O plano de desenvolvimento não muda: a próxima fase continua sendo a 3.
+
+- **Novo: o item que os outros do pedido esperam** (D-149). Um bloco pode dizer, nas regras, que os outros esperam por ele (`os_outros_esperam`). Se um pedido tem um item desse bloco, os outros itens do mesmo pedido que precisam de um fato que ele grava esperam esse item terminar, mesmo com alternativa em `precisa_de` e mesmo com o fato de um pedido anterior. Sem o item no pedido, a alternativa vale como antes. Dispensado, a espera acaba.
+- **Exemplo (numa agência):** com identidade nova no contrato, a agenda do mês espera a identidade nova ser aprovada, e não começa com o logo antigo extraído.
+- **Conferência ao salvar:** o bloco marcado tem de gravar algum fato; a espera circular conta o caminho por ele; a simulação das combinações de serviços avisa quando ele nunca começa e trava quem o espera.
+- **Banco:** não muda (52 tabelas, 758 colunas). **Contratos:** 103 operações, como antes; o bloco ganha o campo, e CT-53.
+- **Provas:** 8 testes novos no motor (112 de 112), com o pedido com e sem o item e 12 rodadas com o servidor caindo no meio da gravação.
+- **Documentos acertados:** motor (§11.2 e §11.11), formatos, contratos, decisões (Bloco K), glossário, método, onde paramos, leia primeiro e README.
+
 ## 2.2 — 29/12/2026, aprovada pelo usuário
 
 O desenho de 29/12: o fluxo virou bloco, e cada assunto ganhou um context e um centralizador. O plano de desenvolvimento não muda: a próxima fase continua sendo a 3.

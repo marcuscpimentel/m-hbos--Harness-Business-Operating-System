@@ -2,7 +2,7 @@
 
 Um molde de sistema para empresas de qualquer tipo. A empresa instala, cria os seus processos, liga uns aos outros e escolhe que dados guarda. Em cada etapa trabalha uma pessoa, um agente de IA ou uma função. As decisões são sempre de uma pessoa.
 
-> **Situação:** versão 2.2, aprovada em 29/12/2026. O banco e os contratos estão desenhados e provados, agora com o context e o centralizador de cada assunto, e a fundação do repositório está pronta: conferência e publicação automáticas. As regras do sistema, em código, vêm na fase 3.
+> **Situação:** versão 2.3, de 30/12/2026: a 2.2, aprovada em 29/12/2026, mais a regra do item que os outros do pedido esperam (D-149). O banco e os contratos estão desenhados e provados, agora com o context e o centralizador de cada assunto, e a fundação do repositório está pronta: conferência e publicação automáticas. As regras do sistema, em código, vêm na fase 3.
 
 ## Por onde começar
 

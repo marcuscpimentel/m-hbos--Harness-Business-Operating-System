@@ -219,6 +219,7 @@ class Nucleo:
             sai_b = {x["chave"] for q in nos.values() for x in s.sai(q)}; rec = {x["chave"] for x in f["recebe"]}; esp = {y for m in r.get("precisa_de", []) for y in Nucleo.opcoes(m)} | set(r.get("chega_de_outro_assunto", [])); g = r.get("ao_terminar_grava", {})
             for m in esp:
                 if m in Nucleo.fatos_de(r): raise Erro(f"o bloco espera o fato {m}, que ele mesmo grava")
+            if r.get("os_outros_esperam") and not Nucleo.fatos_de(r): raise Erro("o bloco faz os outros itens do pedido esperarem, mas não grava nenhum fato")
             cq = r.get("comeca_quando", {})
             if cq.get("por") and cq["por"] not in rec: raise Erro(f"o limite por {cq['por']} usa algo que o bloco não recebe")
             if cq.get("por") and not cq.get("no_maximo_em_andamento"): raise Erro("o limite por grupo precisa do número no máximo em andamento")
@@ -797,6 +798,14 @@ class Nucleo:
         """Os outros itens do mesmo pedido (o fluxo dele) ainda não terminaram. Sem pedido, os do assunto."""
         xs = s.q("SELECT * FROM mh_item WHERE centralizador_id=? AND pedido_entidade IS ? AND pedido_id IS ? AND id<>? AND excluido_em IS NULL", it["centralizador_id"], it["pedido_entidade"], it["pedido_id"], it["id"])
         return any(x["situacao"] not in ("concluido", "dispensado") and not s.bloco_atual(x["bloco_id"])[2].get("comeca_quando", {}).get("fim_do_fluxo") for x in xs)
+    def espera_no_pedido(s, it, r):
+        """Os itens do mesmo pedido (sem pedido, os do assunto) de um bloco que faz os outros esperarem (os_outros_esperam) e que gravam um fato
+        de que este item precisa. Enquanto não terminarem, com tudo o que pediram, este espera: mesmo que tenha a alternativa, e mesmo que o fato
+        já exista de antes. Dispensado, deixa de valer (2.3)."""
+        quer = {x for m in r.get("precisa_de", []) for x in Nucleo.opcoes(m)}
+        if not quer: return []
+        xs = s.q("SELECT * FROM mh_item WHERE centralizador_id=? AND pedido_entidade IS ? AND pedido_id IS ? AND id<>? AND excluido_em IS NULL ORDER BY id", it["centralizador_id"], it["pedido_entidade"], it["pedido_id"], it["id"])
+        return [x for x in xs if Nucleo.serve(x, it) and not s.terminou_tudo(x) and (rx := s.bloco_atual(x["bloco_id"])[2]).get("os_outros_esperam") and quer & Nucleo.fatos_de(rx)]
     def na_vez(s, it, r, its):
         """Um limite de quantos itens do mesmo bloco andam juntos (por grupo, se o bloco disser): começa o de menor prioridade, depois o mais antigo."""
         cq = r.get("comeca_quando", {}); n = cq.get("no_maximo_em_andamento")
@@ -826,12 +835,13 @@ class Nucleo:
                 if it["id"] in tentou: continue
                 r = s.bloco_atual(it["bloco_id"])[2]
                 if it["situacao"] == "aguardando":
-                    if s.falta(it, r, mc): continue
+                    if s.falta(it, r, mc) or s.espera_no_pedido(it, r): continue
                     antes, prazo = r.get("comeca_quando", {}).get("dias_antes_do_prazo"), it["prazo_calculado"] or it["prazo_final"]
                     if antes is not None and prazo and s.hoje < s.somar_uteis(s.util_ate(prazo), -antes): continue  # prazo num dia não útil conta do último dia útil antes dele
                     if r.get("comeca_quando", {}).get("fim_do_fluxo") and s.fluxo_aberto(it): continue
                     s.lote(s.muda("mh_item", it, situacao="liberado") + s.avisa("item_liberado", "mh_item", it["id"])); fez = True; continue  # libera todos antes de começar algum: a vez segue a prioridade
                 if fez: continue
+                if s.espera_no_pedido(it, r): tentou.add(it["id"]); continue  # o item do pedido que os outros esperam entrou depois que este foi liberado
                 if s.na_vez(it, r, its) is False: tentou.add(it["id"]); continue
                 tentou.add(it["id"]); fez = s.comecar_item(it, r, mc); break
             if not fez: break
@@ -999,7 +1009,8 @@ class Nucleo:
         bl = {r["nome"]: L(r["definicao"]).get("regras") for r in s.q("SELECT f.nome,v.definicao FROM bloco f JOIN versao_bloco v ON v.bloco_id=f.id AND v.numero=f.versao_atual WHERE f.situacao='ativo' AND f.excluido_em IS NULL")}
         bl = {k: v for k, v in bl.items() if v is not None}; av = []
         grava = lambda b: Nucleo.fatos_de(bl.get(b, {})); chega = lambda b: set(bl.get(b, {}).get("chega_de_outro_assunto", []))
-        quem = {m: sorted(b for b in bl if m in grava(b)) for b in bl for m in grava(b)}
+        quem = {m: sorted(b for b in bl if m in grava(b)) for b in bl for m in grava(b)}; esperado = lambda b: bool(bl.get(b, {}).get("os_outros_esperam"))
+        quer = lambda b: {x for m in bl.get(b, {}).get("precisa_de", []) for x in Nucleo.opcoes(m)}
         for b, r in sorted(bl.items()):
             for m in r.get("precisa_de", []):
                 if not any(x in quem or x in chega(b) for x in Nucleo.opcoes(m)): av.append(f"o bloco {b} espera o fato {' ou '.join(Nucleo.opcoes(m))}, que nenhum bloco grava")
@@ -1008,8 +1019,9 @@ class Nucleo:
         def ciclo(b, cam):
             if b in cam: av.append("espera circular: " + " > ".join(cam[cam.index(b):] + [b])); return
             for m in bl.get(b, {}).get("precisa_de", []):
-                if isinstance(m, list): continue  # com alternativa, basta um caminho
-                for y in quem.get(m, []): ciclo(y, cam + [b])
+                for x in Nucleo.opcoes(m):  # com alternativa, basta um caminho; menos o de um bloco que os outros esperam (2.3)
+                    for y in quem.get(x, []):
+                        if not isinstance(m, list) or esperado(y): ciclo(y, cam + [b])
         for b in sorted(bl): ciclo(b, [])
         rec = {}
         for r in s.q("SELECT r.receita,b.nome FROM mh_receita r JOIN bloco b ON b.id=r.bloco_id WHERE r.ativa=1 AND r.excluido_em IS NULL ORDER BY r.receita,r.id"): rec.setdefault(r["receita"], []).append(r["nome"])
@@ -1020,7 +1032,10 @@ class Nucleo:
             while andou:
                 andou = False
                 for b in sorted(pend - feitos):
-                    if all(any(x in tem or x in chega(b) for x in Nucleo.opcoes(m)) for m in bl.get(b, {}).get("precisa_de", [])):
+                    if all(any(x in tem or x in chega(b) for x in Nucleo.opcoes(m)) for m in bl.get(b, {}).get("precisa_de", [])) and not any(y != b and y not in feitos and esperado(y) and quer(b) & grava(y) for y in pend):
                         feitos.add(b); tem |= grava(b); pend |= {x["bloco"] for x in bl.get(b, {}).get("ao_terminar_grava", {}).get("itens", [])}; andou = True
-            for b in sorted(pend - feitos): av.append(f"com {' + '.join(c)}, o bloco {b} nunca começa: falta " + ", ".join(" ou ".join(Nucleo.opcoes(m)) for m in bl.get(b, {}).get("precisa_de", []) if not any(x in tem or x in chega(b) for x in Nucleo.opcoes(m))))
+            for b in sorted(pend - feitos):
+                falta = [" ou ".join(Nucleo.opcoes(m)) for m in bl.get(b, {}).get("precisa_de", []) if not any(x in tem or x in chega(b) for x in Nucleo.opcoes(m))]
+                falta += [f"o bloco {y}, que ele espera" for y in sorted(pend - feitos) if y != b and esperado(y) and quer(b) & grava(y)]
+                av.append(f"com {' + '.join(c)}, o bloco {b} nunca começa: falta " + ", ".join(falta))
         return list(dict.fromkeys(av))

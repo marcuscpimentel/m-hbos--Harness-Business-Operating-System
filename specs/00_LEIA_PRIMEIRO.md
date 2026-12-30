@@ -1,6 +1,6 @@
 # mHBOS — Pacote de especificações
 
-**Versão:** 2.2 · **Data:** 29/12/2026 · **Situação:** aprovada pelo usuário em 29/12/2026, às 19h25, e acertada depois por duas rodadas de testes de uso que ele pediu (D-148).
+**Versão:** 2.3 · **Data:** 30/12/2026 · **Situação:** a 2.2, aprovada pelo usuário em 29/12/2026, às 19h25, e acertada por duas rodadas de testes de uso (D-148), mais a regra que ele decidiu às 22h01: os outros itens do pedido esperam o item marcado (D-149).
 
 O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qualquer tipo: processos, blocos, dados e agentes de IA trabalhando juntos. Cada empresa instala a sua cópia e adapta. O que é de uma empresa nunca entra neste pacote (D-133).
 
@@ -41,7 +41,7 @@ O **mHBOS** (o "m" é de Marcos) é um **molde** de sistema para empresas de qua
 | `LIVRES.md` · `livres/` | 18 esquemas opcionais prontos e as fichas de outros 33 |
 | `MODELOS.md` · `modelos/` | Modelos gerais de processo e de etapa, para copiar |
 | `METODO_IMPLEMENTACAO.md` | As fases 0 a 7, as portas e o trabalho com várias IAs |
-| `DECISOES.md` | Cada decisão, com o porquê. As da versão 2 estão no Bloco I; as da 2.2, no Bloco J |
+| `DECISOES.md` | Cada decisão, com o porquê. As da versão 2 estão no Bloco I; as da 2.2, no Bloco J; a da 2.3, no Bloco K |
 | `GLOSSARIO.md` | O significado de cada termo |
 | `PERGUNTAS_ABERTAS.md` | O que falta definir |
 | `MATRIZ_MARCO01.md` · `referencia_marco01/` | Os primeiros requisitos e o que vale deles hoje |

@@ -405,6 +405,57 @@ def central2(queda, semente):
     n.queda = None; return sorted((x["situacao"], x["chave"].count("."), x["prazo_calculado"] or "") for x in n.q("SELECT * FROM mh_item")), len(n.q("SELECT 1 FROM mh_fato")), c[0], coerente(n)
 base2 = central2(0, 0); dif2 = [s for s in range(12) if central2(.08, s)[:2] != base2[:2] or central2(.08, s)[3]]
 t("as regras de D-148 também aguentam queda no meio da gravação", len(base2[0]) == 8 and base2[1] == 2 and not dif2)
+# ---------- 2.3: o item que os outros do pedido esperam (D-149)
+B_IDN = copy.deepcopy(B_ID); B_IDN["nome"] = "b_identidade_nova"; B_IDN["regras"] = {**B_ID["regras"], "os_outros_esperam": True}
+C24 = (PI, PS, B_IDN, B_OU, B_EXT)
+def novo24():
+    n = novo(*C24); n.receita("nova", ["b_identidade_nova"]); n.receita("extrai", ["b_extrair"]); n.receita("site", ["b_ou"]); vi = []; o = n.comecar_item
+    def ci(it, r, mc):  # quando o bloco que tem alternativa começa: como estavam os itens de identidade nova do mesmo pedido
+        if n.um("SELECT nome FROM bloco WHERE id=?", it["bloco_id"])["nome"] == "b_ou": vi.append([x["situacao"] for x in n.q("SELECT * FROM mh_item WHERE bloco_id=(SELECT id FROM bloco WHERE nome='b_identidade_nova') AND pedido_id IS ?", it["pedido_id"])])
+        return o(it, r, mc)
+    n.comecar_item = ci; return n, vi
+def aplica(n, cid, ped, *rs):
+    for r in rs: n.aplicar_receita(cid, r, pedido=ped)
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "nova", "extrai", "site"); anda(n, {"aprovar": lambda r, o: None}, {})
+s1 = sit(n, cid); anda(n, {}, {})
+t("o pedido tem o item que os outros esperam: o bloco com alternativa não começa com o fato extraído; espera a identidade nova terminar", ("b_extrair", "", "concluido") in s1 and ("b_ou", "", "aguardando") in s1 and vi == [["concluido"]] and all(x[2] == "concluido" for x in sit(n, cid)))
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "extrai", "site"); anda(n, {}, {})
+t("o pedido não tem esse item: a alternativa vale, e o bloco começa com o fato extraído", vi == [[]] and [x[2] for x in sit(n, cid)] == ["concluido", "concluido"])
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "nova"); anda(n, {}, {}); n.aplicar_receita(cid, "nova", pedido=P_2, refazer=("b_identidade_nova",)); aplica(n, cid, P_2, "site"); anda(n, {"aprovar": lambda r, o: None}, {})
+s3 = sit(n, cid); anda(n, {}, {})
+t("o fato já existe de um pedido anterior: mesmo assim, o pedido novo espera o seu próprio item terminar", s3.count(("b_ou", "", "aguardando")) == 1 and vi == [["concluido"]])
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "nova", "extrai", "site"); aplica(n, cid, P_2, "extrai", "site"); anda(n, {"aprovar": lambda r, o: None}, {})
+ous = {x["pedido_id"]: x["situacao"] for x in n.q("SELECT * FROM mh_item WHERE bloco_id=(SELECT id FROM bloco WHERE nome='b_ou')")}
+t("a espera vale só dentro do mesmo pedido: o outro pedido do mesmo assunto segue com a alternativa", ous == {"a1": "aguardando", "a2": "concluido"})
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "nova", "extrai", "site")
+idn = n.um("SELECT id FROM mh_item WHERE bloco_id=(SELECT id FROM bloco WHERE nome='b_identidade_nova')")["id"]; n.lote(n.muda("mh_item", n.um("SELECT * FROM mh_item WHERE id=?", idn), situacao="aguardando"))
+n.dispensar_item(idn, "o cliente desistiu da identidade nova"); n.mexeu(cid); anda(n, {}, {})
+t("o item esperado é dispensado: a espera acaba, e a alternativa volta a valer", vi == [["dispensado"]] and ("b_ou", "", "concluido") in sit(n, cid))
+n, vi = novo24(); cid = n.abrir_centralizador(*CLI1); aplica(n, cid, P_1, "extrai", "site"); n.lote(n.muda("mh_item", n.um("SELECT * FROM mh_item WHERE bloco_id=(SELECT id FROM bloco WHERE nome='b_ou')"), situacao="liberado"))
+n.acrescentar_item(cid, "b_identidade_nova", pedido=P_1); anda(n, {"aprovar": lambda r, o: None}, {}); s6 = sit(n, cid); anda(n, {}, {})
+t("o item esperado entra no pedido depois que o outro já estava liberado: o liberado ainda espera", ("b_ou", "", "liberado") in s6 and vi == [["concluido"]])
+B_ESP_X = copy.deepcopy(B_IDN); B_ESP_X["regras"] = {"precisa_de": ["nunca_vem"], "recebe": {"quem": "{{assunto}}"}, "ao_terminar_grava": {"fatos": ["identidade_aprovada"]}, "os_outros_esperam": True, "tempo_estimado_dias": 1}
+n = novo(PI, PS, B_ESP_X, B_OU, B_EXT); n.receita("extrai", ["b_extrair", "b_ou"]); av = n.receita("nova", ["b_identidade_nova"])
+B_CIC = copy.deepcopy(B_IDN); B_CIC["regras"] = {**B_IDN["regras"], "precisa_de": ["site_pronto"]}; B_OU2 = copy.deepcopy(B_OU); B_OU2["regras"] = {**B_OU["regras"], "ao_terminar_grava": {"fatos": ["site_pronto"]}}
+n2 = novo(PI, PS, B_EXT); n2.publicar(copy.deepcopy(B_CIC)); av2 = n2.publicar(copy.deepcopy(B_OU2))
+SEMF = copy.deepcopy(B_SOLTO); SEMF["nome"] = "b_sem_fato"; SEMF["regras"] = {**B_SOLTO["regras"], "os_outros_esperam": True}
+t("conferência ao salvar: o bloco esperado que nunca começa trava quem o espera, a espera em roda é avisada, e esperar sem gravar fato é barrado",
+  "com extrai + nova, o bloco b_ou nunca começa: falta o bloco b_identidade_nova, que ele espera" in av and any("espera circular" in x and "b_identidade_nova" in x for x in av2) and barra(lambda: novo(PSOLTO, SEMF), "não grava nenhum fato"))
+def espera(queda, semente):
+    """A espera do pedido, com quedas no meio da gravação."""
+    n, vi = novo24(); rq = random.Random(semente); c = [0]
+    def q(w): x = rq.random() < queda; c[0] += x; return x
+    for _ in range(200):
+        try:
+            if not n.um("SELECT 1 FROM mh_centralizador"): n.queda = None; n.abrir_centralizador(*CLI1)
+            cid = n.um("SELECT id FROM mh_centralizador")["id"]; n.queda = q if queda else None
+            aplica(n, cid, P_1, "nova", "extrai", "site"); aplica(n, cid, P_2, "extrai", "site")  # repetir não duplica: depois de uma queda, aplica de novo
+            anda(n, {}, {}); n.hoje += dt.timedelta(days=1); n.relogio()
+        except (Queda, Conflito): continue
+        if n.um("SELECT count(*) k FROM mh_item")["k"] == 5 and not n.um("SELECT 1 FROM mh_item WHERE situacao<>'concluido'"): break
+    n.queda = None; return sorted((x["pedido_id"], n.um("SELECT nome FROM bloco WHERE id=?", x["bloco_id"])["nome"], x["situacao"]) for x in n.q("SELECT * FROM mh_item")), sorted(set(map(tuple, vi))), c[0], coerente(n)
+b24 = espera(0, 0); d24 = [s for s in range(12) if (lambda r: r[:2] != b24[:2] or r[3])(espera(.08, s))]
+t("a espera do pedido também aguenta queda no meio da gravação", len(b24[0]) == 5 and b24[1] == [(), ("concluido",)] and not d24)
 # ---------- palavras de negócio no motor
 src = open(os.path.join(AQUI, "nucleo.py"), encoding="utf-8").read() + open(os.path.join(AQUI, "modelo_motor.py"), encoding="utf-8").read().split("TABELAS = [")[1]
 t("nenhuma palavra de negócio no motor", not re.findall(r"\b(?:clientes?|contatos?|contratos?|propostas?|parcelas?|leads?|projetos?|posts?|padaria|figma|drive|instagram|encomendas?|legendas?|vendas?|telegram)\b", src, re.I))

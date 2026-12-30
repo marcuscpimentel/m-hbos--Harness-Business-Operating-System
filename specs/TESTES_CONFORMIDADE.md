@@ -13,7 +13,7 @@ python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1
 |---|---|---|
 | Os formatos das peças aceitam o certo e recusam o errado | ✅ | 25 de 25 |
 | As funções básicas e o testador de consultas | ✅ | 20 de 20 |
-| O motor: processos, blocos, quedas no meio da gravação e casos sorteados | ✅ | 104 de 104 |
+| O motor: processos, blocos, quedas no meio da gravação e casos sorteados | ✅ | 112 de 112 |
 | As conexões, o programa do computador e o porteiro | ✅ | 14 de 14 |
 
 ## O banco e a instalação
@@ -33,7 +33,7 @@ python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1
 |---|---|---|
 | Os contratos das tabelas saem do modelo do motor | ✅ | em dia |
 | O código dos contratos compila | ✅ | TypeScript estrito |
-| Os casos do motor foram exportados | ✅ | 12857 peças; 5375 certas; 1427 com ligação quebrada; 6055 fora do formato; 0 em que o motor tropeça |
+| Os casos do motor foram exportados | ✅ | 14461 peças; 6088 certas; 1584 com ligação quebrada; 6789 fora do formato; 0 em que o motor tropeça |
 | Os contratos dizem o mesmo que o motor, e o agente só faz o que pode | ✅ | 30 de 30 |
 | A API, as ferramentas do agente e o canal saem do catálogo | ✅ | passou |
 | Os arquivos das portas estão em dia | ✅ | 4 arquivos |
@@ -50,11 +50,11 @@ python3 testes/bateria.py --rapido   # menos rodadas sorteadas e sem o D1
 
 | Teste | Resultado | Detalhe |
 |---|---|---|
-| Toda decisão e pergunta citada existe | ✅ | 148 decisões |
-| Toda decisão está no índice | ✅ | 148 no índice |
+| Toda decisão e pergunta citada existe | ✅ | 149 decisões |
+| Toda decisão está no índice | ✅ | 149 no índice |
 | Todo arquivo citado nos documentos atuais existe | ✅ | 21 documentos |
 | O que os registros antigos citam está no pacote ou no histórico | ✅ |  |
-| A versão é a mesma na entrada e no histórico de versões | ✅ | 2.2 × 2.2 |
+| A versão é a mesma na entrada e no histórico de versões | ✅ | 2.3 × 2.3 |
 | Os números citados batem com o que existe | ✅ | 52 tabelas no motor, 758 colunas, 46 ferramentas |
 | Nenhuma tabela ou coluna do motor fala de um negócio | ✅ | 52 tabelas |
 | O nome antigo do projeto não sobrou | ✅ |  |

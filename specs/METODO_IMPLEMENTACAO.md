@@ -236,7 +236,7 @@ Nas fases de código, os papéis estão detalhados no §12.1 (D-056): o Claude c
   - prazos, dias úteis, cálculo de trás para a frente e recálculo;
   - as **ligações do bloco** pelo resultado, nos quatro tipos, com folga, um caminho por item e os encontros (`MOTOR.md` §4);
   - falha da etapa (D-054).
-- **Context e centralizador de cada assunto** (`MOTOR.md` §11, D-137 a D-145): o context com o registro que só cresce; o centralizador com os itens, os fatos e a regra que começa o que ficou liberado; as receitas, com os blocos feitos uma vez ou por período; a gestão de prazo, com a folga na fila; a ligação entre assuntos; a conferência ao salvar, durante e no fechamento; a volta depois de uma queda; e as regras que os testes de uso pediram (D-148).
+- **Context e centralizador de cada assunto** (`MOTOR.md` §11, D-137 a D-145): o context com o registro que só cresce; o centralizador com os itens, os fatos e a regra que começa o que ficou liberado; as receitas, com os blocos feitos uma vez ou por período; a gestão de prazo, com a folga na fila; a ligação entre assuntos; a conferência ao salvar, durante e no fechamento; a volta depois de uma queda; as regras que os testes de uso pediram (D-148) e o item que os outros do pedido esperam (D-149).
 - **Fila do agente:** reserva com prazo, entrega que não duplica, limite por sessão, saída conferida antes de gravar (D-051), a lista de substitutos (D-089).
 - Sugestões (aprovação item a item), efeitos da etapa e aprendizados.
 - **Fábrica de tabelas, funções, conexões e pacotes** (`INSTALACAO.md`, `FUNCOES.md`, `CONEXOES.md`).

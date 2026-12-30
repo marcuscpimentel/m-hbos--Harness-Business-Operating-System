@@ -18,7 +18,7 @@
    "grupo": "As peças e o motor",
    "nome": "O motor: processos, blocos, quedas no meio da gravação e casos sorteados",
    "ok": true,
-   "detalhe": "104 de 104",
+   "detalhe": "112 de 112",
    "achados": []
   },
   {
@@ -88,7 +88,7 @@
    "grupo": "Os contratos",
    "nome": "Os casos do motor foram exportados",
    "ok": true,
-   "detalhe": "12857 peças; 5375 certas; 1427 com ligação quebrada; 6055 fora do formato; 0 em que o motor tropeça",
+   "detalhe": "14461 peças; 6088 certas; 1584 com ligação quebrada; 6789 fora do formato; 0 em que o motor tropeça",
    "achados": []
   },
   {
@@ -137,14 +137,14 @@
    "grupo": "Os documentos",
    "nome": "Toda decisão e pergunta citada existe",
    "ok": true,
-   "detalhe": "148 decisões",
+   "detalhe": "149 decisões",
    "achados": []
   },
   {
    "grupo": "Os documentos",
    "nome": "Toda decisão está no índice",
    "ok": true,
-   "detalhe": "148 no índice",
+   "detalhe": "149 no índice",
    "achados": []
   },
   {
@@ -165,7 +165,7 @@
    "grupo": "Os documentos",
    "nome": "A versão é a mesma na entrada e no histórico de versões",
    "ok": true,
-   "detalhe": "2.2 × 2.2",
+   "detalhe": "2.3 × 2.3",
    "achados": []
   },
   {

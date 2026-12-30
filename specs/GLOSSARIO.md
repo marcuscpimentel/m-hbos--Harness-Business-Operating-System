@@ -115,6 +115,7 @@
 | **Já atendido** | O item de uma receita cujo fato já existe no assunto, de um pedido anterior. Não é refeito, a não ser que o pedido peça. Exemplo: o site de junho aproveita a identidade de janeiro. | D-140 |
 | **Prazo calculado** | O prazo de um item que vem antes, calculado de trás para a frente a partir do prazo final, pelo tempo estimado de cada bloco, em dias úteis. | D-143 |
 | **Fim do fluxo** | Uma regra de começo do bloco: só depois de todos os outros itens do mesmo pedido. Exemplo: as peças do caso entram no acervo quando os serviços do caso terminam. | D-148 |
+| **Os outros esperam** | Uma regra do bloco (2.3): se o pedido tem um item dele, os outros itens do mesmo pedido que precisam de um fato que ele grava esperam esse item terminar, mesmo que tenham uma alternativa. Exemplo: com identidade nova no contrato, a agenda do mês não começa com o logo antigo extraído. | D-149 |
 | **Vez** | Quando um bloco tem limite de quantos andam juntos (por grupo, se quiser), o próximo a começar é o de menor prioridade. Exemplo: uma reprodução por categoria do acervo de cada vez. | D-148 |
 | **Folga** | Quantos dias úteis sobram entre hoje mais o tempo que falta e o prazo do item. Folga pequena sobe na fila. | D-143 |
 | **Entrega** | O que um processo deixa pronto. Por padrão, é o que sai da última etapa. Cada entrega é uma versão completa: um carrossel de 8 imagens é uma entrega só. | D-063, D-098, D-113 |
