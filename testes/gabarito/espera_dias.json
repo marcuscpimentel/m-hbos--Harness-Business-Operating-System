@@ -1,0 +1,202 @@
+{
+ "titulo": "Falta um dado obrigatório e o processo não começa; com ele, a segunda etapa espera três dias",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "contato",
+      "recebe": [
+       {
+        "chave": "quem",
+        "tipo": "texto",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "primeiro",
+        "nome": "primeiro",
+        "quem": "pessoa",
+        "recebe": {
+         "q": "{{recebe.quem}}"
+        },
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ]
+       },
+       {
+        "apelido": "segundo",
+        "nome": "segundo",
+        "quem": "pessoa",
+        "recebe": {
+         "s": "{{primeiro.s}}"
+        },
+        "entrega": [
+         {
+          "chave": "t",
+          "tipo": "texto"
+         }
+        ],
+        "depois_de_dias": 3
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"contato\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo contato v1 | definicao=\"marca 71bd0534218485e5\" | modelo_id=\"modelo_processo contato\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"primeiro\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo contato v1\"",
+     "versao_processo_sequencia | apelido=\"segundo\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo contato v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_processo",
+   "com": [
+    [
+     "contato"
+    ],
+    {}
+   ],
+   "erro": "falta quem",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_processo",
+   "com": [
+    [
+     "contato",
+     {
+      "quem": "Ana"
+     }
+    ],
+    {}
+   ],
+   "resposta": "processo contato v1 (6aa48a)",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "etapa: processo contato v1 (6aa48a) / primeiro | apelido=\"primeiro\" | estado=\"pronta\" | nome=\"primeiro\" | posicao=1 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"q\":\"Ana\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | estado=\"bloqueada\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"processo contato v1 (6aa48a) / primeiro\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"processo contato v1 (6aa48a)\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: processo contato v1 (6aa48a) | ancora=\"inicio\" | congelado=\"marca 71bd0534218485e5\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"quem\":\"Ana\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo contato v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo contato v1 (6aa48a) / primeiro",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo contato v1 (6aa48a) / primeiro | apelido=\"primeiro\" | estado=\"pronta\" | nome=\"primeiro\" | posicao=1 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"q\":\"Ana\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | estado=\"bloqueada\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo contato v1 (6aa48a) / primeiro | apelido=\"primeiro\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"primeiro\" | posicao=1 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"q\":\"Ana\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | espera_ate=\"2027-01-07T00:00:00.000Z\" | espera_detalhe=\"começa em 07/01/2027\" | espera_por=\"data\" | estado=\"esperando\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo contato v1 (6aa48a) / primeiro / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"processo contato v1 (6aa48a) / primeiro\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"q\":\"Ana\"} | resultado=\"entregue\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-05",
+   "pedido": "relogio",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-06",
+   "pedido": "relogio",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-07",
+   "pedido": "relogio",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | espera_ate=\"2027-01-07T00:00:00.000Z\" | espera_detalhe=\"começa em 07/01/2027\" | espera_por=\"data\" | estado=\"esperando\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | estado=\"pronta\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"s\":\"<s>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"processo contato v1 (6aa48a) / segundo\" | tipo=\"etapa_pronta\" | vez=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-07",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo contato v1 (6aa48a) / segundo",
+     {
+      "t": "<t>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | estado=\"pronta\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"s\":\"<s>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: processo contato v1 (6aa48a) | ancora=\"inicio\" | congelado=\"marca 71bd0534218485e5\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"quem\":\"Ana\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo contato v1\""
+    ],
+    "entrou": [
+     "etapa: processo contato v1 (6aa48a) / segundo | apelido=\"segundo\" | concluida_em=\"2027-01-07T12:00:00.000Z\" | entregue={\"t\":\"<t>\"} | estado=\"concluida\" | nome=\"segundo\" | posicao=2 | processo_id=\"processo contato v1 (6aa48a)\" | quem=\"pessoa\" | recebido={\"s\":\"<s>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"processo contato v1 (6aa48a)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: processo contato v1 (6aa48a) / segundo / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"t\":\"<t>\"} | etapa_id=\"processo contato v1 (6aa48a) / segundo\" | fim=\"2027-01-07T12:00:00.000Z\" | inicio=\"2027-01-07T12:00:00.000Z\" | recebido={\"s\":\"<s>\"} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: processo contato v1 (6aa48a) | ancora=\"inicio\" | concluido_em=\"2027-01-07T12:00:00.000Z\" | congelado=\"marca 71bd0534218485e5\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"quem\":\"Ana\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo contato v1\""
+    ]
+   }
+  }
+ ]
+}

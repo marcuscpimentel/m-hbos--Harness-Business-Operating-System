@@ -13,17 +13,23 @@
     "apps/*"
   ],
   "scripts": {
-    "conferir": "npm run tipos && npm run padrao && npm test && npm run banco:conferir && npm run api:conferir",
+    "conferir": "npm run tipos && npm run padrao && npm test && npm run test:banco && npm run banco:conferir && npm run gabarito:conferir && npm run api:conferir",
     "tipos": "tsc --noEmit",
     "padrao": "biome ci .",
     "formatar": "biome check --write",
     "test": "vitest run",
+    "test:banco": "vitest run --config testes/banco/vitest.config.ts",
     "banco:conferir": "node ferramentas/banco/conferir.ts",
     "banco:migracao": "drizzle-kit generate && node ferramentas/banco/ajustar_migracoes.ts",
-    "api:conferir": "wrangler deploy --dry-run --config apps/api/wrangler.jsonc"
+    "gabarito:conferir": "node ferramentas/gabarito/gerar.ts conferir",
+    "gabarito:gravar": "node ferramentas/gabarito/gerar.ts gravar",
+    "api:conferir": "wrangler deploy --dry-run --config apps/api/wrangler.jsonc",
+    "medir": "vitest run --config testes/medicao/vitest.config.ts --disable-console-intercept"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@types/node": "22.20.8",
     "drizzle-kit": "0.31.11",
     "typescript": "5.9.3",

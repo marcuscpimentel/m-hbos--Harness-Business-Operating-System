@@ -2,4 +2,8 @@
 
 As regras do sistema: processos, etapas, pontos, blocos, o context e o centralizador de cada assunto, fila e histórico. Não conhece banco, Cloudflare nem nenhum negócio.
 
-**Quando:** Entra na fase 3. Descrição: `specs/MOTOR.md`.
+Descrição: `specs/MOTOR.md`.
+
+- `portas.ts`: o que o núcleo pede ao banco, ao relógio e a quem dá os identificadores.
+- `lote.ts`: a gravação segura. Tudo o que um passo muda entra junto, com o histórico e os avisos, ou não entra nada.
+- `registros.ts` e `erros.ts`: os registros, pelo contrato de cada tabela, e os erros em português.

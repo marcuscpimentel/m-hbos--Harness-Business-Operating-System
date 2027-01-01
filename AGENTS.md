@@ -101,7 +101,7 @@ Mensagem de commit: `tipo(parte): frase curta`, em português. Tipos: `feat`, `f
 - Versões fixas, sem `^` nem `~`. Dependência nova só se o pedido citar.
 - Nomes de tabela, coluna e operação iguais aos da especificação, em português e com `_`.
 - Mensagem de erro em português, dizendo o que fazer.
-- Não edite o que é gerado: o esquema do banco, a primeira migração e os contratos das tabelas. Mude a fonte e gere de novo.
+- Não edite o que é gerado: o esquema do banco, a primeira migração, os contratos das tabelas e o gabarito. Mude a fonte e gere de novo.
 - Migração que já foi aplicada numa empresa não se edita. Cria-se outra.
 - Cada regra tem teste. O nome do teste diz a regra: "dado… quando… então…".
 
@@ -113,7 +113,10 @@ Mensagem de commit: `tipo(parte): frase curta`, em português. Tipos: `feat`, `f
 | `npm run padrao` | Confere o padrão e a formatação |
 | `npm run formatar` | Acerta a formatação, só nos arquivos da tarefa |
 | `npm test` | Roda os testes |
+| `npm run test:banco` | Roda os testes que usam o banco, dentro do ambiente da Cloudflare rodando aqui. São os arquivos `.d1.ts` |
 | `npm run banco:conferir` | Confere se o esquema do banco é o que `specs/` manda e se a migração se aplica |
+| `npm run gabarito:conferir` | Confere se `testes/gabarito/` é o que o motor de prova faz. Para gravar de novo: `npm run gabarito:gravar` |
+| `npm run medir` | Mede o processamento. Só mostra, não aprova nem reprova |
 | `npm run api:conferir` | Monta a API sem publicar |
 
 Os comandos nascem na tarefa F0-05 e na F0-06. Antes delas, o pedido diz o que rodar.
@@ -131,6 +134,7 @@ Os comandos nascem na tarefa F0-05 e na F0-06. Antes delas, o pedido diz o que r
 | `apps/channel` · `apps/iniciador` · `apps/computador` | O que roda no computador do usuário |
 | `apps/portal` | A área do cliente. Fora da primeira entrega |
 | `db/` | Migrações e dados fictícios |
+| `testes/` | A bancada de testes, o gabarito e a medida do processamento |
 | `ferramentas/` | Programas de apoio ao desenvolvimento. Não vão para o ar |
 | `skills/` | As skills das etapas |
 

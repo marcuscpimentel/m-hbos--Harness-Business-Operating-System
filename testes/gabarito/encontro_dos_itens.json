@@ -1,0 +1,391 @@
+{
+ "titulo": "O processo que junta tudo espera todos os itens e recebe a lista na ordem original",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "lista",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "a",
+        "nome": "a",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "temas",
+          "tipo": "lista"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"lista\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo lista v1 | definicao=\"marca b640eb35af02785e\" | modelo_id=\"modelo_processo lista\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"a\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo lista v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "faz",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "f",
+        "nome": "f",
+        "quem": "pessoa",
+        "recebe": {
+         "t": "{{recebe.tema}}"
+        },
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"faz\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo faz v1 | definicao=\"marca b120cd93c9dcaac0\" | modelo_id=\"modelo_processo faz\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"f\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo faz v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "junta",
+      "recebe": [
+       {
+        "chave": "tudo",
+        "tipo": "lista",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "j",
+        "nome": "j",
+        "quem": "pessoa",
+        "recebe": {
+         "l": "{{recebe.tudo}}"
+        },
+        "entrega": [
+         {
+          "chave": "t",
+          "tipo": "texto"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"junta\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo junta v1 | definicao=\"marca 086993032c057d90\" | modelo_id=\"modelo_processo junta\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"j\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo junta v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "bloco",
+      "nome": "mes",
+      "recebe": [],
+      "comeca_em": "lista",
+      "comeca_com": [
+       {
+        "tipo": "manual"
+       }
+      ],
+      "nos": [
+       {
+        "id": "lista",
+        "processo": "lista"
+       },
+       {
+        "id": "faz",
+        "processo": "faz"
+       },
+       {
+        "id": "junta",
+        "processo": "junta",
+        "espera": "todos_os_itens"
+       }
+      ],
+      "ligacoes": [
+       {
+        "de": "lista",
+        "resultado": "pronto",
+        "para": "faz",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "para_cada": "{{de.temas}}",
+        "passa": {
+         "tema": "{{item}}"
+        }
+       },
+       {
+        "de": "faz",
+        "resultado": "pronto",
+        "para": "junta",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "tudo": "{{de.s}}"
+        }
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco | nome=\"mes\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco mes v1\" | onde=\"faz\" | opcional=0 | peca=\"processo\" | peca_nome=\"faz\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco mes v1\" | onde=\"junta\" | opcional=0 | peca=\"processo\" | peca_nome=\"junta\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco mes v1\" | onde=\"lista\" | opcional=0 | peca=\"processo\" | peca_nome=\"lista\"",
+     "versao_bloco: bloco mes v1 | bloco_id=\"bloco mes\" | definicao=\"marca 16052ec7f57376d2\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "mes"
+    ],
+    {}
+   ],
+   "resposta": "bloco mes v1",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco mes v1 | congelado=\"marca ece24327f7c53740\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco mes v1\"",
+     "etapa: bloco mes v1 / lista ramo 0 / a | apelido=\"a\" | estado=\"pronta\" | nome=\"a\" | posicao=1 | processo_id=\"bloco mes v1 / lista ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco mes v1 / lista ramo 0 / a\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco mes v1\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / lista ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: bloco mes v1 / lista ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b640eb35af02785e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"lista\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo lista v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco mes v1 / lista ramo 0 / a",
+     {
+      "temas": [
+       "A",
+       "B",
+       "C"
+      ]
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco mes v1 / lista ramo 0 / a | apelido=\"a\" | estado=\"pronta\" | nome=\"a\" | posicao=1 | processo_id=\"bloco mes v1 / lista ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco mes v1 / lista ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b640eb35af02785e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"lista\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo lista v1\""
+    ],
+    "entrou": [
+     "etapa: bloco mes v1 / faz ramo 0.1 (40505c) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | quem=\"pessoa\" | recebido={\"t\":\"A\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco mes v1 / faz ramo 0.2 (bd2031) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | quem=\"pessoa\" | recebido={\"t\":\"B\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco mes v1 / faz ramo 0.3 (6ff400) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | quem=\"pessoa\" | recebido={\"t\":\"C\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco mes v1 / lista ramo 0 / a | apelido=\"a\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"temas\":[\"A\",\"B\",\"C\"]} | estado=\"concluida\" | nome=\"a\" | posicao=1 | processo_id=\"bloco mes v1 / lista ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco mes v1 / faz ramo 0.1 (40505c) / f\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco mes v1 / faz ramo 0.2 (bd2031) / f\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco mes v1 / faz ramo 0.3 (6ff400) / f\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / lista ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco mes v1 / lista ramo 0 / a / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"temas\":[\"A\",\"B\",\"C\"]} | etapa_id=\"bloco mes v1 / lista ramo 0 / a\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / lista ramo 0\" | estado=\"cumprida\" | item=1 | ligacao=\"lista:pronto:faz\" | para_lugar=\"faz\" | passa={\"tema\":\"A\"} | processo_criado_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | ramo=\"0.1\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / lista ramo 0\" | estado=\"cumprida\" | item=2 | ligacao=\"lista:pronto:faz\" | para_lugar=\"faz\" | passa={\"tema\":\"B\"} | processo_criado_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | ramo=\"0.2\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / lista ramo 0\" | estado=\"cumprida\" | item=3 | ligacao=\"lista:pronto:faz\" | para_lugar=\"faz\" | passa={\"tema\":\"C\"} | processo_criado_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | ramo=\"0.3\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.1 (40505c) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"tema\":\"A\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.2 (bd2031) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"tema\":\"B\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.3 (6ff400) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"tema\":\"C\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\"",
+     "processo_aplicado: bloco mes v1 / lista ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b640eb35af02785e\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"lista\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo lista v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco mes v1 / faz ramo 0.2 (bd2031) / f",
+     {
+      "s": "feito 0.2"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco mes v1 / faz ramo 0.2 (bd2031) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | quem=\"pessoa\" | recebido={\"t\":\"B\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.2 (bd2031) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"tema\":\"B\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\""
+    ],
+    "entrou": [
+     "etapa: bloco mes v1 / faz ramo 0.2 (bd2031) / f | apelido=\"f\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"feito 0.2\"} | estado=\"concluida\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | quem=\"pessoa\" | recebido={\"t\":\"B\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco mes v1 / faz ramo 0.2 (bd2031) / f / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"feito 0.2\"} | etapa_id=\"bloco mes v1 / faz ramo 0.2 (bd2031) / f\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"t\":\"B\"} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | estado=\"esperando_outros\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.2\"} | ramo=\"0\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.2 (bd2031) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"tema\":\"B\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco mes v1 / faz ramo 0.3 (6ff400) / f",
+     {
+      "s": "feito 0.3"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco mes v1 / faz ramo 0.3 (6ff400) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | quem=\"pessoa\" | recebido={\"t\":\"C\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.3 (6ff400) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"tema\":\"C\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\""
+    ],
+    "entrou": [
+     "etapa: bloco mes v1 / faz ramo 0.3 (6ff400) / f | apelido=\"f\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"feito 0.3\"} | estado=\"concluida\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | quem=\"pessoa\" | recebido={\"t\":\"C\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco mes v1 / faz ramo 0.3 (6ff400) / f / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"feito 0.3\"} | etapa_id=\"bloco mes v1 / faz ramo 0.3 (6ff400) / f\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"t\":\"C\"} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | estado=\"esperando_outros\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.3\"} | ramo=\"0\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.3 (6ff400) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"tema\":\"C\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco mes v1 / faz ramo 0.1 (40505c) / f",
+     {
+      "s": "feito 0.1"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco mes v1 / faz ramo 0.1 (40505c) / f | apelido=\"f\" | estado=\"pronta\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | quem=\"pessoa\" | recebido={\"t\":\"A\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | estado=\"esperando_outros\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.2\"} | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | estado=\"esperando_outros\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.3\"} | ramo=\"0\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.1 (40505c) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"tema\":\"A\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\""
+    ],
+    "entrou": [
+     "etapa: bloco mes v1 / faz ramo 0.1 (40505c) / f | apelido=\"f\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"feito 0.1\"} | estado=\"concluida\" | nome=\"f\" | posicao=1 | processo_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | quem=\"pessoa\" | recebido={\"t\":\"A\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco mes v1 / junta ramo 0 (7ea925) / j | apelido=\"j\" | estado=\"pronta\" | nome=\"j\" | posicao=1 | processo_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | quem=\"pessoa\" | recebido={\"l\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco mes v1 / junta ramo 0 (7ea925) / j\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco mes v1 / faz ramo 0.1 (40505c) / f / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"feito 0.1\"} | etapa_id=\"bloco mes v1 / faz ramo 0.1 (40505c) / f\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"t\":\"A\"} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.1 (40505c)\" | estado=\"cumprida\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.1\"} | processo_criado_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.2 (bd2031)\" | estado=\"cumprida\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.2\"} | processo_criado_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco mes v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco mes v1 / faz ramo 0.3 (6ff400)\" | estado=\"cumprida\" | item=0 | ligacao=\"faz:pronto:junta\" | para_lugar=\"junta\" | passa={\"tudo\":\"feito 0.3\"} | processo_criado_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | ramo=\"0\"",
+     "processo_aplicado: bloco mes v1 / faz ramo 0.1 (40505c) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b120cd93c9dcaac0\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"faz\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"tema\":\"A\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo faz v1\"",
+     "processo_aplicado: bloco mes v1 / junta ramo 0 (7ea925) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca 086993032c057d90\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"junta\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"tudo\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo junta v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco mes v1 / junta ramo 0 (7ea925) / j",
+     {
+      "t": "<t>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco mes v1 | congelado=\"marca ece24327f7c53740\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco mes v1\"",
+     "etapa: bloco mes v1 / junta ramo 0 (7ea925) / j | apelido=\"j\" | estado=\"pronta\" | nome=\"j\" | posicao=1 | processo_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | quem=\"pessoa\" | recebido={\"l\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco mes v1 / junta ramo 0 (7ea925) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | congelado=\"marca 086993032c057d90\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"junta\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"tudo\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo junta v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco mes v1 | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca ece24327f7c53740\" | estado=\"concluido\" | origem=\"manual\" | versao_bloco_id=\"bloco mes v1\"",
+     "etapa: bloco mes v1 / junta ramo 0 (7ea925) / j | apelido=\"j\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"t\":\"<t>\"} | estado=\"concluida\" | nome=\"j\" | posicao=1 | processo_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | quem=\"pessoa\" | recebido={\"l\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco mes v1 / junta ramo 0 (7ea925)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco mes v1\" | tipo=\"bloco_concluido\" | vez=2",
+     "execucao: bloco mes v1 / junta ramo 0 (7ea925) / j / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"t\":\"<t>\"} | etapa_id=\"bloco mes v1 / junta ramo 0 (7ea925) / j\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"l\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco mes v1 / junta ramo 0 (7ea925) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco mes v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 086993032c057d90\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"junta\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"tudo\":[\"feito 0.1\",\"feito 0.2\",\"feito 0.3\"]} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo junta v1\""
+    ]
+   }
+  }
+ ]
+}

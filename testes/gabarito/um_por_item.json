@@ -1,0 +1,493 @@
+{
+ "titulo": "Cada item da encomenda vira um processo, e eles terminam fora de ordem",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "anotar_encomenda",
+      "setor": "Balcão",
+      "recebe": [
+       {
+        "chave": "contato",
+        "tipo": "referencia",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "anotar",
+        "nome": "Anotar o pedido",
+        "quem": "pessoa",
+        "recebe": {
+         "contato": "{{recebe.contato}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "produto_servico",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "itens",
+          "tipo": "lista"
+         },
+         {
+          "chave": "para_quando",
+          "tipo": "data"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"anotar_encomenda\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo anotar_encomenda v1\" | onde=\"anotar\" | opcional=0 | peca=\"tabela\" | peca_nome=\"produto_servico\"",
+     "versao_modelo_processo: processo anotar_encomenda v1 | definicao=\"marca 5b7e9209e545dd79\" | modelo_id=\"modelo_processo anotar_encomenda\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"anotar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo anotar_encomenda v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "produzir_item",
+      "setor": "Cozinha",
+      "recebe": [
+       {
+        "chave": "item",
+        "tipo": "json",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "fazer",
+        "nome": "Fazer",
+        "quem": "pessoa",
+        "recebe": {
+         "item": "{{recebe.item}}"
+        },
+        "entrega": [
+         {
+          "chave": "feito",
+          "tipo": "texto"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"produzir_item\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo produzir_item v1 | definicao=\"marca b51305672da315e1\" | modelo_id=\"modelo_processo produzir_item\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"fazer\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo produzir_item v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "registrar_a_receber",
+      "setor": "Caixa",
+      "recebe": [
+       {
+        "chave": "itens",
+        "tipo": "lista",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "somar",
+        "nome": "Somar o valor",
+        "quem": "funcao",
+        "funcao": "calcular_valores",
+        "recebe": {
+         "itens": "{{recebe.itens}}"
+        },
+        "entrega": [
+         {
+          "chave": "total",
+          "tipo": "numero"
+         }
+        ]
+       },
+       {
+        "apelido": "gravar",
+        "nome": "Conferir e gravar",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "total": "{{somar.total}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "Recebimentos",
+           "acoes": [
+            "gravar"
+           ]
+          }
+         ]
+        },
+        "efeitos": [
+         {
+          "faz": "gravar",
+          "tabela": "recebimento"
+         }
+        ],
+        "entrega": [
+         {
+          "chave": "total",
+          "tipo": "numero"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"registrar_a_receber\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"gravar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo registrar_a_receber v1\" | onde=\"gravar\" | opcional=0 | peca=\"tabela\" | peca_nome=\"Recebimentos\"",
+     "versao_modelo_processo: processo registrar_a_receber v1 | definicao=\"marca 5d766aec3e8d4d90\" | modelo_id=\"modelo_processo registrar_a_receber\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"gravar\" | ordem=2 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo registrar_a_receber v1\"",
+     "versao_processo_sequencia | apelido=\"somar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo registrar_a_receber v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "bloco",
+      "nome": "encomenda",
+      "recebe": [
+       {
+        "chave": "contato",
+        "tipo": "referencia",
+        "obrigatoria": true
+       }
+      ],
+      "comeca_em": "anotar",
+      "comeca_com": [
+       {
+        "tipo": "manual"
+       }
+      ],
+      "compartilhado": [],
+      "nos": [
+       {
+        "id": "anotar",
+        "processo": "anotar_encomenda"
+       },
+       {
+        "id": "fazer",
+        "processo": "produzir_item"
+       },
+       {
+        "id": "cobrar",
+        "processo": "registrar_a_receber"
+       }
+      ],
+      "ligacoes": [
+       {
+        "de": "anotar",
+        "resultado": "pronto",
+        "para": "fazer",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "para_cada": "{{de.itens}}",
+        "passa": {
+         "item": "{{item}}"
+        }
+       },
+       {
+        "de": "anotar",
+        "resultado": "pronto",
+        "para": "cobrar",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "itens": "{{de.itens}}"
+        }
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco | nome=\"encomenda\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco encomenda v1\" | onde=\"anotar\" | opcional=0 | peca=\"processo\" | peca_nome=\"anotar_encomenda\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco encomenda v1\" | onde=\"cobrar\" | opcional=0 | peca=\"processo\" | peca_nome=\"registrar_a_receber\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco encomenda v1\" | onde=\"fazer\" | opcional=0 | peca=\"processo\" | peca_nome=\"produzir_item\"",
+     "versao_bloco: bloco encomenda v1 | bloco_id=\"bloco encomenda\" | definicao=\"marca 11b42b60d3234747\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "encomenda",
+     {
+      "contato": {
+       "tabela": "contato",
+       "id": "a"
+      }
+     }
+    ],
+    {}
+   ],
+   "resposta": "bloco encomenda v1 (aa840d)",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco encomenda v1 (aa840d) | congelado=\"marca fe6072167cd91a0d\" | estado=\"em_andamento\" | origem=\"manual\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | versao_bloco_id=\"bloco encomenda v1\"",
+     "etapa: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar | apelido=\"anotar\" | estado=\"pronta\" | nome=\"Anotar o pedido\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | quem=\"pessoa\" | recebido={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d)\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca 5b7e9209e545dd79\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"anotar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo anotar_encomenda v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar",
+     {
+      "itens": [
+       {
+        "n": "bolo",
+        "v": 80
+       },
+       {
+        "n": "pão",
+        "v": 20
+       },
+       {
+        "n": "torta",
+        "v": 60
+       }
+      ],
+      "para_quando": "2027-02-01"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar | apelido=\"anotar\" | estado=\"pronta\" | nome=\"Anotar o pedido\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | quem=\"pessoa\" | recebido={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca 5b7e9209e545dd79\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"anotar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo anotar_encomenda v1\""
+    ],
+    "entrou": [
+     "etapa: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar | apelido=\"anotar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}],\"para_quando\":\"2027-02-01\"} | estado=\"concluida\" | nome=\"Anotar o pedido\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | quem=\"pessoa\" | recebido={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar | apelido=\"somar\" | estado=\"pronta\" | nome=\"Somar o valor\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | quem=\"funcao\" | recebido={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"bolo\",\"v\":80}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"pão\",\"v\":20}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"torta\",\"v\":60}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"funcao\"} | entidade=\"etapa\" | entidade_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}],\"para_quando\":\"2027-02-01\"} | etapa_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) / anotar\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | estado=\"cumprida\" | item=0 | ligacao=\"anotar:pronto:cobrar\" | para_lugar=\"cobrar\" | passa={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | processo_criado_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | estado=\"cumprida\" | item=1 | ligacao=\"anotar:pronto:fazer\" | para_lugar=\"fazer\" | passa={\"item\":{\"n\":\"bolo\",\"v\":80}} | processo_criado_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | ramo=\"0.1\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | estado=\"cumprida\" | item=2 | ligacao=\"anotar:pronto:fazer\" | para_lugar=\"fazer\" | passa={\"item\":{\"n\":\"pão\",\"v\":20}} | processo_criado_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | ramo=\"0.2\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d)\" | estado=\"cumprida\" | item=3 | ligacao=\"anotar:pronto:fazer\" | para_lugar=\"fazer\" | passa={\"item\":{\"n\":\"torta\",\"v\":60}} | processo_criado_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | ramo=\"0.3\"",
+     "ponto_ancoragem: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar | apelido=\"gravar\" | estado=\"inativo\" | nome=\"Conferir e gravar\" | posicao=2 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | tentativas=0",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / anotar ramo 0 (aa840d) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 5b7e9209e545dd79\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"anotar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo anotar_encomenda v1\"",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca 5d766aec3e8d4d90\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"cobrar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo registrar_a_receber v1\"",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"item\":{\"n\":\"bolo\",\"v\":80}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\"",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"item\":{\"n\":\"pão\",\"v\":20}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\"",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"item\":{\"n\":\"torta\",\"v\":60}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer",
+     {
+      "feito": "item 0.3"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"torta\",\"v\":60}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"item\":{\"n\":\"torta\",\"v\":60}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ],
+    "entrou": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer | apelido=\"fazer\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"feito\":\"item 0.3\"} | estado=\"concluida\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"torta\",\"v\":60}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"feito\":\"item 0.3\"} | etapa_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) / fazer\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"item\":{\"n\":\"torta\",\"v\":60}} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.3 (b3b524) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.3\" | recebe={\"item\":{\"n\":\"torta\",\"v\":60}} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer",
+     {
+      "feito": "item 0.1"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"bolo\",\"v\":80}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"item\":{\"n\":\"bolo\",\"v\":80}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ],
+    "entrou": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer | apelido=\"fazer\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"feito\":\"item 0.1\"} | estado=\"concluida\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"bolo\",\"v\":80}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"feito\":\"item 0.1\"} | etapa_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) / fazer\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"item\":{\"n\":\"bolo\",\"v\":80}} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.1 (f14d82) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.1\" | recebe={\"item\":{\"n\":\"bolo\",\"v\":80}} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer",
+     {
+      "feito": "item 0.2"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer | apelido=\"fazer\" | estado=\"pronta\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"pão\",\"v\":20}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"item\":{\"n\":\"pão\",\"v\":20}} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ],
+    "entrou": [
+     "etapa: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer | apelido=\"fazer\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"feito\":\"item 0.2\"} | estado=\"concluida\" | nome=\"Fazer\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | quem=\"pessoa\" | recebido={\"item\":{\"n\":\"pão\",\"v\":20}} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5)\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"feito\":\"item 0.2\"} | etapa_id=\"bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) / fazer\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"item\":{\"n\":\"pão\",\"v\":20}} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / fazer ramo 0.2 (8a92d5) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca b51305672da315e1\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"fazer\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0.2\" | recebe={\"item\":{\"n\":\"pão\",\"v\":20}} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo produzir_item v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar",
+     {
+      "total": 160
+     },
+     "sistema"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar | apelido=\"somar\" | estado=\"pronta\" | nome=\"Somar o valor\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | quem=\"funcao\" | recebido={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ponto_ancoragem: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar | apelido=\"gravar\" | estado=\"inativo\" | nome=\"Conferir e gravar\" | posicao=2 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar | apelido=\"somar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"total\":160} | estado=\"concluida\" | nome=\"Somar o valor\" | posicao=1 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | quem=\"funcao\" | recebido={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar\" | tipo=\"ponto_aguardando_validacao\" | vez=1",
+     "execucao: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar / execução da rodada 1 | ator_id=\"ator sistema sistema\" | entregue={\"total\":160} | etapa_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / somar\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | resultado=\"entregue\" | rodada=1",
+     "ponto_ancoragem: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar | apelido=\"gravar\" | estado=\"aguardando_validacao\" | nome=\"Conferir e gravar\" | posicao=2 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | recebido={\"total\":160} | tentativas=0"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar",
+     true,
+     null
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco encomenda v1 (aa840d) | congelado=\"marca fe6072167cd91a0d\" | estado=\"em_andamento\" | origem=\"manual\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | versao_bloco_id=\"bloco encomenda v1\"",
+     "ponto_ancoragem: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar | apelido=\"gravar\" | estado=\"aguardando_validacao\" | nome=\"Conferir e gravar\" | posicao=2 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | recebido={\"total\":160} | tentativas=0",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | congelado=\"marca 5d766aec3e8d4d90\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"cobrar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo registrar_a_receber v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco encomenda v1 (aa840d) | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca fe6072167cd91a0d\" | estado=\"concluido\" | origem=\"manual\" | recebe={\"contato\":{\"id\":\"a\",\"tabela\":\"contato\"}} | versao_bloco_id=\"bloco encomenda v1\"",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco encomenda v1 (aa840d)\" | tipo=\"bloco_concluido\" | vez=2",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar\" | tipo=\"ponto_aprovado\" | vez=2",
+     "ponto_ancoragem: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) / gravar | apelido=\"gravar\" | entregue={\"total\":160} | estado=\"aprovado\" | liberado_em=\"2027-01-04T12:00:00.000Z\" | liberado_por_id=\"ator pessoa voce\" | nome=\"Conferir e gravar\" | posicao=2 | processo_id=\"bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401)\" | recebido={\"total\":160} | tentativas=0",
+     "processo_aplicado: bloco encomenda v1 (aa840d) / cobrar ramo 0 (e47401) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco encomenda v1 (aa840d)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 5d766aec3e8d4d90\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"cobrar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"itens\":[{\"n\":\"bolo\",\"v\":80},{\"n\":\"pão\",\"v\":20},{\"n\":\"torta\",\"v\":60}]} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo registrar_a_receber v1\""
+    ]
+   }
+  }
+ ]
+}
