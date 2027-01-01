@@ -1,0 +1,2580 @@
+{
+ "titulo": "Processos são publicados e mudados; os montados errado são recusados, cada um com o seu motivo",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [
+    "falta instalar a função ficha_do_cliente"
+   ],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"post_estatico\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"funcao\" | peca_nome=\"ficha_do_cliente\"",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"cliente\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"contato\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo post_estatico v1 | definicao=\"marca 6bc92b31c8a300d9\" | modelo_id=\"modelo_processo post_estatico\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"arte\" | ordem=3 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"briefing\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"legenda\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"revisao\" | ordem=4 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "registrar_a_receber",
+      "setor": "Caixa",
+      "recebe": [
+       {
+        "chave": "itens",
+        "tipo": "lista",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "somar",
+        "nome": "Somar o valor",
+        "quem": "funcao",
+        "funcao": "calcular_valores",
+        "recebe": {
+         "itens": "{{recebe.itens}}"
+        },
+        "entrega": [
+         {
+          "chave": "total",
+          "tipo": "numero"
+         }
+        ]
+       },
+       {
+        "apelido": "gravar",
+        "nome": "Conferir e gravar",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "total": "{{somar.total}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "Recebimentos",
+           "acoes": [
+            "gravar"
+           ]
+          }
+         ]
+        },
+        "efeitos": [
+         {
+          "faz": "gravar",
+          "tabela": "recebimento"
+         }
+        ],
+        "entrega": [
+         {
+          "chave": "total",
+          "tipo": "numero"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"registrar_a_receber\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"gravar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo registrar_a_receber v1\" | onde=\"gravar\" | opcional=0 | peca=\"tabela\" | peca_nome=\"Recebimentos\"",
+     "versao_modelo_processo: processo registrar_a_receber v1 | definicao=\"marca 5d766aec3e8d4d90\" | modelo_id=\"modelo_processo registrar_a_receber\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"gravar\" | ordem=2 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo registrar_a_receber v1\"",
+     "versao_processo_sequencia | apelido=\"somar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo registrar_a_receber v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever a legenda nova",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [
+    "falta instalar a função ficha_do_cliente"
+   ],
+   "mudou": {
+    "saiu": [
+     "modelo_processo | nome=\"post_estatico\" | situacao=\"ativo\" | versao_atual=1"
+    ],
+    "entrou": [
+     "modelo_processo | nome=\"post_estatico\" | situacao=\"ativo\" | versao_atual=2",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"briefing\" | opcional=0 | peca=\"funcao\" | peca_nome=\"ficha_do_cliente\"",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"cliente\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"contato\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v2\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo post_estatico v2 | definicao=\"marca e1d58cf2ef66aafc\" | modelo_id=\"modelo_processo post_estatico\" | numero=2 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"arte\" | ordem=3 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v2\"",
+     "versao_processo_sequencia | apelido=\"briefing\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v2\"",
+     "versao_processo_sequencia | apelido=\"legenda\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v2\"",
+     "versao_processo_sequencia | apelido=\"revisao\" | ordem=4 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo post_estatico v2\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "avaliacao_do_cliente",
+      "setor": "Atendimento",
+      "recebe": [
+       {
+        "chave": "peca",
+        "tipo": "arquivo",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "enviar",
+        "nome": "Enviar ao cliente",
+        "quem": "pessoa",
+        "recebe": {
+         "peca": "{{recebe.peca}}"
+        },
+        "entrega": [
+         {
+          "chave": "enviado_em",
+          "tipo": "data"
+         }
+        ]
+       },
+       {
+        "apelido": "resposta",
+        "nome": "Registrar a resposta",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "resposta",
+          "tipo": "opcao"
+         },
+         {
+          "chave": "comentario",
+          "tipo": "texto_longo"
+         }
+        ]
+       }
+      ],
+      "entrega": [
+       {
+        "chave": "comentario",
+        "tipo": "texto_longo",
+        "de": "resposta"
+       }
+      ],
+      "resultados": [
+       "aprovado",
+       "mudanca_na_arte"
+      ],
+      "resultado_de": [
+       "resposta",
+       "resposta"
+      ],
+      "avalia": {
+       "aprova_quando": [
+        "aprovado"
+       ]
+      }
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"avaliacao_do_cliente\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo avaliacao_do_cliente v1 | definicao=\"marca 669f9abb4a508c7e\" | modelo_id=\"modelo_processo avaliacao_do_cliente\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"enviar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo avaliacao_do_cliente v1\"",
+     "versao_processo_sequencia | apelido=\"resposta\" | ordem=2 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo avaliacao_do_cliente v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "briefing",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "apelido repetido ou reservado",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "recebe",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "apelido repetido ou reservado",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}",
+         "a": "{{recebe.nao_tem}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: o processo não recebe nao_tem",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}",
+         "a": "texto com {{recebe.nao_tem}} no meio"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: o processo não recebe nao_tem",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}",
+         "a": "{{legenda.x}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: legenda não vem antes",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "a": "{{briefing.nao_entrega}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/legenda: briefing não entrega nao_entrega",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}",
+         "a": "{{bloco.x}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: o processo não enxerga o bloco",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ],
+        "quem_vem_de": "{{recebe.nao_tem}}"
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: quem_vem_de precisa apontar para algo que o processo recebe",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ],
+        "quem_vem_de": "qualquer texto"
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/briefing: quem_vem_de precisa apontar para algo que o processo recebe",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ],
+        "recomeca_de": "nao_existe"
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico/revisao: recomeca_de aponta para fora do trecho",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ],
+      "entrega": [
+       {
+        "chave": "x",
+        "tipo": "texto",
+        "de": "briefing"
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico: a entrega x não sai de briefing",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ],
+      "resultados": [
+       "sim",
+       "nao"
+      ]
+     }
+    ],
+    {}
+   ],
+   "erro": "post_estatico: tem mais de um resultado e não diz de onde ele vem",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "avaliacao_do_cliente",
+      "setor": "Atendimento",
+      "recebe": [
+       {
+        "chave": "peca",
+        "tipo": "arquivo",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "enviar",
+        "nome": "Enviar ao cliente",
+        "quem": "pessoa",
+        "recebe": {
+         "peca": "{{recebe.peca}}"
+        },
+        "entrega": [
+         {
+          "chave": "enviado_em",
+          "tipo": "data"
+         }
+        ]
+       },
+       {
+        "apelido": "resposta",
+        "nome": "Registrar a resposta",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "resposta",
+          "tipo": "opcao"
+         },
+         {
+          "chave": "comentario",
+          "tipo": "texto_longo"
+         }
+        ]
+       }
+      ],
+      "entrega": [
+       {
+        "chave": "comentario",
+        "tipo": "texto_longo",
+        "de": "resposta"
+       }
+      ],
+      "resultados": [
+       "aprovado",
+       "mudanca_na_arte"
+      ],
+      "resultado_de": [
+       "enviar",
+       "nao_existe"
+      ],
+      "avalia": {
+       "aprova_quando": [
+        "aprovado"
+       ]
+      }
+     }
+    ],
+    {}
+   ],
+   "erro": "avaliacao_do_cliente: resultado_de aponta para algo que não existe",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_livre",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "itens",
+           "acoes": [
+            "ler",
+            "criar"
+           ]
+          }
+         ],
+         "rag": [
+          {
+           "conexao": "busca",
+           "acoes": [
+            "buscar"
+           ],
+           "opcional": true
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ultimos"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ],
+        "skill": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [
+    "falta instalar a função ultimos"
+   ],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"post_livre\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"briefing\" | opcional=0 | peca=\"funcao\" | peca_nome=\"ultimos\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"briefing\" | opcional=0 | peca=\"skill\" | peca_nome=\"legenda\"",
+     "uso_peca | acao=\"buscar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"briefing\" | opcional=1 | peca=\"conexao\" | peca_nome=\"busca\"",
+     "uso_peca | acao=\"criar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"itens\"",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"itens\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_livre v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo post_livre v1 | definicao=\"marca f60e3f9888485239\" | modelo_id=\"modelo_processo post_livre\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"arte\" | ordem=3 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_livre v1\"",
+     "versao_processo_sequencia | apelido=\"briefing\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_livre v1\"",
+     "versao_processo_sequencia | apelido=\"legenda\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_livre v1\"",
+     "versao_processo_sequencia | apelido=\"revisao\" | ordem=4 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo post_livre v1\""
+    ]
+   }
+  }
+ ]
+}

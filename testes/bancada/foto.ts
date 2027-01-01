@@ -12,16 +12,18 @@ const FORA = new Set(["evento_historico", "ator", "d1_migrations"]);
 
 const texto = (v: unknown): string => String(v ?? "");
 
+type Nomes = { has(id: string): boolean; get(id: string): string | undefined };
+
 /** No JSON, a ordem das chaves não muda nada, e um id vira o nome do registro. */
-function arrumar(v: unknown, nome: Map<string, string>): unknown {
+function arrumar(v: unknown, nome: Nomes): unknown {
   if (Array.isArray(v)) return v.map((x) => arrumar(x, nome));
-  // Embrulhado, o nome de um registro nunca se confunde com um texto igual a ele.
+  // Embrulhado, o nome de um registro nunca se confunde com um texto igual a ele, nem com um objeto que já viesse assim.
   if (typeof v === "string") return nome.has(v) ? { registro: nome.get(v) } : v;
   if (v && typeof v === "object") {
     return Object.fromEntries(
       Object.entries(v)
         .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([k, x]) => [k, arrumar(x, nome)]),
+        .map(([k, x]) => [/^'*registro$/.test(k) ? `'${k}` : k, arrumar(x, nome)]),
     );
   }
   return v;
@@ -52,7 +54,8 @@ function darNomes(tabelas: Tabelas): Map<string, string> {
   const ids = new Set([...tabelas.values()].flatMap(({ linhas }) => linhas.map((r) => r.id)));
   // Um id que ainda não tem nome não pode entrar no nome de outro: ele muda de um motor para o outro.
   const de = (v: unknown): string => nome.get(texto(v)) ?? (ids.has(v) ? "?" : texto(v));
-  const conteudo = (v: unknown): string => JSON.stringify(arrumar(JSON.parse(texto(v) || "null"), nome));
+  const comDuvida: Nomes = { has: (id) => ids.has(id), get: (id) => nome.get(id) ?? "?" };
+  const conteudo = (v: unknown): string => JSON.stringify(arrumar(JSON.parse(texto(v) || "null"), comDuvida));
   /** O que começa parecido se separa pelo que recebeu e por sobre quem é. */
   const sobre = (r: Linha): string => {
     const o = `${conteudo(r.recebe)}${texto(r.assunto_entidade)}${de(r.assunto_id)}`;
@@ -67,6 +70,11 @@ function darNomes(tabelas: Tabelas): Map<string, string> {
       nome.set(texto(r.id), vez > 1 ? `${base} #${vez}` : base);
     }
   };
+  // Os que têm nome próprio vêm primeiro: os outros falam deles.
+  const COM_LUGAR = new Set(["etapa", "ponto_ancoragem", "processo_aplicado", "bloco_aplicado", "execucao", "entrega"]);
+  for (const [t, { linhas }] of tabelas) {
+    if (linhas[0] && "nome" in linhas[0] && !COM_LUGAR.has(t)) por(t, (r) => `${t} ${texto(r.nome)}`);
+  }
   por(
     "versao_modelo_processo",
     (r) => `processo ${nomeDe(tabelas, "modelo_processo", r.modelo_id)} v${texto(r.numero)}`,
@@ -86,7 +94,6 @@ function darNomes(tabelas: Tabelas): Map<string, string> {
   por("ponto_ancoragem", (r) => `${de(r.processo_id)} / ${texto(r.apelido)}`);
   por("execucao", (r) => `${de(r.etapa_id)} / execução da rodada ${texto(r.rodada)}`);
   por("entrega", (r) => `${de(r.processo_id)} / peça ${texto(r.peca)} v${texto(r.versao)}`);
-  for (const [t, { linhas }] of tabelas) if (linhas[0] && "nome" in linhas[0]) por(t, (r) => `${t} ${texto(r.nome)}`);
   // O resto vale pelo que tem dentro: dois registros diferentes nunca ficam com o mesmo nome.
   for (const [t] of tabelas) {
     por(t, (r) => {
@@ -116,13 +123,16 @@ export async function fotografar(ler: Leitor): Promise<Foto> {
   // Quem fez vale pelo papel e pelo nome. Só nas colunas de id: "agente" também é uma palavra comum em outras colunas.
   const atores = new Map<string, string>();
   const atoresMudados: string[] = [];
+  const mexidos = new Set(
+    (await ler("SELECT entidade_id FROM evento_historico WHERE entidade='ator'")).map((r) => r.entidade_id),
+  );
   for (const r of await ler("SELECT * FROM ator ORDER BY rowid")) {
     const base = `ator ${texto(r.tipo)} ${texto(r.nome)}`;
     const iguais = [...atores.values()].filter((n) => n === base || n.startsWith(`${base} #`)).length;
     atores.set(texto(r.id), iguais ? `${base} #${iguais + 1}` : base);
-    // O ator como a instalação cria não aparece na foto. O que saiu disso, aparece.
+    // O ator como a instalação cria não aparece na foto. O que mudou ou nasceu depois, aparece.
     const resto = Object.entries(r).filter(([c, v]) => v !== null && !CONTROLE.has(c) && !["tipo", "nome"].includes(c));
-    if (r.ativo !== 1 || resto.length > 1) {
+    if (r.ativo !== 1 || resto.length > 1 || mexidos.has(r.id)) {
       atoresMudados.push(
         `${atores.get(texto(r.id))} | ${resto
           .map(([c, v]) => `${c}=${JSON.stringify(v)}`)

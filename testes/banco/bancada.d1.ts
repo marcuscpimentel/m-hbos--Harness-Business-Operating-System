@@ -129,6 +129,7 @@ describe("a comparação com o gabarito", () => {
     };
     const { linhas, nomes } = await guardar(id);
     expect((await guardar(nomes.get(String(id)))).linhas).not.toEqual(linhas);
+    expect((await guardar({ registro: nomes.get(String(id)) })).linhas).not.toEqual(linhas);
   });
 
   test("dado um ator desligado, ou dois com o mesmo nome, quando compara, então a bancada acusa", async () => {
@@ -143,6 +144,30 @@ describe("a comparação com o gabarito", () => {
     const antes = (await fotografar(leitor(db))).linhas;
     await db.prepare("UPDATE execucao SET ator_id='outro' WHERE ator_id='voce'").run();
     expect((await fotografar(leitor(db))).linhas).not.toEqual(antes);
+  });
+
+  test("dado um ator criado depois da instalação, quando compara, então a bancada acusa, mesmo sem nada de diferente nele", async () => {
+    await ator(db, "novo").run();
+    await db
+      .prepare(
+        "INSERT INTO evento_historico(id,momento,ator_id,origem,entidade,entidade_id,acao) VALUES('h','2027-01-04T12:00:00.000Z','voce','ui','ator','novo','criar')",
+      )
+      .run();
+    expect(diferencas(esperada, (await fotografar(leitor(db))).linhas)).toEqual(["sobrou: ator pessoa novo | ativo=1"]);
+  });
+
+  test("dado um processo que recebeu a referência de um registro, quando o id dele é outro, então a foto é a mesma", async () => {
+    const com = async (modelo: string, item: string) => {
+      db = await bancoVazio();
+      const troca = (v: unknown) =>
+        JSON.parse(JSON.stringify(v).replaceAll(String(exemplo.modelo_processo[0]?.id), modelo));
+      await carregar(db, troca(exemplo) as Record<string, Linha[]>);
+      const aviso = "UPDATE evento_sistema SET id=? WHERE rowid=(SELECT min(rowid) FROM evento_sistema)";
+      await db.prepare(aviso).bind(item).run();
+      await db.prepare("UPDATE processo_aplicado SET recebe=?").bind(JSON.stringify({ modelo, item })).run();
+      return (await fotografar(leitor(db))).linhas;
+    };
+    expect(await com("um", "aviso-1")).toEqual(await com("dois", "aviso-2"));
   });
 
   test("dado o mesmo trabalho gravado em outra ordem e com outros ids, quando compara, então é igual", async () => {

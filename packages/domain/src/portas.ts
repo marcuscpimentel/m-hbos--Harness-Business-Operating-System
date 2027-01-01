@@ -18,8 +18,12 @@ type BuscaEm<T extends Tabela> = {
   tabela: T;
   onde: { [C in keyof Linha<T>]?: Simples | null | readonly Simples[] };
   ordem?: { coluna: keyof Linha<T> & string; desce?: boolean };
-  /** Toda leitura tem limite. Sem dizer, vale o do banco. */
+  /** Nas versões e nos usos: só os da versão que vale hoje. O histórico cresce para sempre, e quase nunca interessa. */
+  atual?: boolean;
+  /** Lê só os primeiros. */
   limite?: number;
+  /** Sem limite, lê tudo, e passar deste número é erro: lista cortada sem aviso faz decidir errado. Sem dizer, 500. */
+  teto?: number;
 };
 export type Busca<T extends Tabela = Tabela> = { [X in T]: BuscaEm<X> }[T];
 type Achados<B extends readonly Busca[]> = { -readonly [I in keyof B]: Linha<B[I]["tabela"]>[] };
@@ -30,6 +34,8 @@ export type Comando =
   /** versao é a que foi lida. Quem grava soma um: nenhum comando muda um registro sem subir a versão. */
   | { faz: "mudar"; tabela: Tabela; id: string; versao: number; campos: Registro; historico: Registro }
   | { faz: "conferir"; tabela: Tabela; id: string; versao: number }
+  /** Só deixa o lote entrar se a mesma busca ainda acha a mesma quantidade: ninguém novo apareceu no meio do caminho. */
+  | { faz: "conferir_quantos"; busca: Busca; quantos: number }
   | { faz: "avisar"; aviso: Registro }
   /** O lote só entra se nenhum outro com a mesma correlação entrou antes. */
   | { faz: "so_uma_vez"; correlacao: string };

@@ -5,12 +5,10 @@ import {
   type Busca,
   type Comando,
   EditadoPorOutro,
-  igual,
   JaFeito,
   type Registro,
   RegraViolada,
-  SEM_HISTORICO,
-  SO_DO_LOTE,
+  veioDeUmLote,
 } from "@mhbos/domain";
 import { getTableColumns, getTableName, is, Table } from "drizzle-orm";
 import * as esquema from "./schema.ts";
@@ -22,7 +20,7 @@ export type D1 = {
 };
 export type Preparado = { bind(...valores: unknown[]): Preparado };
 
-const LIMITE = 500;
+const TETO = 500;
 /** O D1 aceita até 2 MB por linha. O banco que roda aqui não barra, e por isso quem confere é o adaptador. */
 const LINHA_MAXIMA = 2_000_000;
 
@@ -61,50 +59,26 @@ function doBanco(tabela: string, linha: Registro): Registro {
   );
 }
 
-const DO_SISTEMA = ["id", "versao_registro", "criado_em", "criado_por_id"];
-
-/** O que o banco não aceita de ninguém, nem do próprio núcleo por engano: mudança sem o histórico exato dela. */
-function conferir(c: Comando): void {
-  if (c.faz === "criar") {
-    const h = c.historico;
-    if (SO_DO_LOTE.has(c.tabela)) throw new Error(`${c.tabela} não se cria direto`);
-    if (SEM_HISTORICO.has(c.tabela)) return;
-    if ((c.registro.versao_registro ?? 1) !== 1) throw new Error(`${c.tabela} nasce na versão 1`);
-    if (
-      h?.entidade !== c.tabela ||
-      h.entidade_id !== c.registro.id ||
-      h.acao !== "criar" ||
-      !igual(h.depois, c.registro)
-    ) {
-      throw new Error(`criar ${c.tabela} sem o histórico dele`);
-    }
+/** De quem é cada versão, e por qual coluna. */
+const DONO: Record<string, [dono: string, coluna: string]> = {
+  versao_modelo_processo: ["modelo_processo", "modelo_id"],
+  versao_modelo_etapa: ["modelo_etapa", "modelo_id"],
+  versao_bloco: ["bloco", "bloco_id"],
+};
+/** O filtro de quem vale hoje: a versão atual de um dono que não foi excluído, ou o uso feito por ela. */
+function daVersaoAtual(tabela: string): string {
+  const vale = (v: string, [dono, fk]: [string, string]): string =>
+    `EXISTS(SELECT 1 FROM ${dono} d WHERE d.id=${v}.${fk} AND d.versao_atual=${v}.numero AND d.excluido_em IS NULL)`;
+  if (tabela === "uso_peca") {
+    const usos = Object.entries(DONO).map(
+      ([v, dono]) =>
+        `(dona_entidade='${v}' AND EXISTS(SELECT 1 FROM ${v} v WHERE v.id=uso_peca.dona_id AND ${vale("v", dono)}))`,
+    );
+    return `(${usos.join(" OR ")})`;
   }
-  if (c.faz === "mudar") {
-    const h = c.historico;
-    const fixo = DO_SISTEMA.find((n) => n in c.campos);
-    if (fixo) throw new Error(`${fixo} não muda por aqui`);
-    const { alterado_em, alterado_por_id, ...mudou } = { ...c.campos, versao_registro: c.versao + 1 } as Registro;
-    const diferenca = (h?.diferenca ?? {}) as Record<string, { antes: unknown; depois: unknown }>;
-    const depois = Object.fromEntries(Object.entries(diferenca).map(([n, v]) => [n, v.depois]));
-    const certo =
-      h?.entidade === c.tabela &&
-      h.entidade_id === c.id &&
-      h.acao === (mudou.excluido_em ? "excluir" : "alterar") &&
-      h.momento === alterado_em &&
-      h.ator_id === alterado_por_id &&
-      diferenca.versao_registro?.antes === c.versao &&
-      igual(depois, mudou);
-    if (!certo) throw new Error(`mudar ${c.tabela} sem o histórico dele`);
-  }
-}
-
-/** A chave de um pedido só protege se ela mesma fica gravada, no histórico do próprio lote. */
-function conferirChave(comandos: readonly Comando[]): void {
-  const i = comandos.findIndex((c) => c.faz === "so_uma_vez");
-  const chave = comandos[i];
-  if (chave?.faz !== "so_uma_vez") return;
-  const grava = comandos.some((c) => "historico" in c && c.historico?.correlacao === chave.correlacao);
-  if (i !== 0 || !grava) throw new Error("a chave do pedido vem primeiro, e o lote tem de deixá-la no histórico");
+  const dono = DONO[tabela];
+  if (!dono) throw new Error(`${tabela} não tem versão atual`);
+  return vale(tabela, dono);
 }
 
 const grandeDemais = (): RegraViolada =>
@@ -148,7 +122,6 @@ export function criarBancoD1(db: D1): Banco {
   };
 
   const preparar = (c: Comando): Preparado[] => {
-    conferir(c);
     if (c.faz === "so_uma_vez") {
       // Falha de propósito, como a guarda, se a chave já está no histórico. Num lote, ninguém entra no meio.
       return [
@@ -156,7 +129,7 @@ export function criarBancoD1(db: D1): Banco {
           .prepare(
             "INSERT INTO evento_historico(id,momento,ator_id,origem,entidade,entidade_id,acao) SELECT '','','','ui',NULL,'','criar' WHERE EXISTS(SELECT 1 FROM evento_historico WHERE correlacao=?)",
           )
-          .bind(c.correlacao),
+          .bind(...caber([c.correlacao])),
       ];
     }
     if (c.faz === "criar") {
@@ -184,6 +157,16 @@ export function criarBancoD1(db: D1): Banco {
           .bind(c.id, c.versao),
       ];
     }
+    if (c.faz === "conferir_quantos") {
+      const { filtro, valores } = montarFiltro(c.busca);
+      return [
+        db
+          .prepare(
+            `INSERT INTO evento_historico(id,momento,ator_id,origem,entidade,entidade_id,acao) SELECT '','','','ui','',NULL,'alterar' WHERE (SELECT count(*) FROM ${c.busca.tabela} WHERE ${filtro})<>?`,
+          )
+          .bind(...caber([...valores, c.quantos])),
+      ];
+    }
     const nomes = Object.keys(c.campos);
     return [
       historicoComGuarda(c.tabela, c.id, c.versao, c.historico),
@@ -193,7 +176,7 @@ export function criarBancoD1(db: D1): Banco {
     ];
   };
 
-  const montarBusca = ({ tabela, onde, ordem, limite = LIMITE }: Busca): Preparado => {
+  const montarFiltro = ({ tabela, onde, atual }: Busca): { filtro: string; valores: unknown[] } => {
     colunasDe(tabela);
     const valores: unknown[] = [];
     const filtros = Object.entries(onde).map(([nome, v]) => {
@@ -209,14 +192,21 @@ export function criarBancoD1(db: D1): Banco {
       return `${nome}=?`;
     });
     if (!filtros.length) throw new Error(`a busca em ${tabela} não tem filtro`);
+    if (atual) filtros.push(daVersaoAtual(tabela));
+    return { filtro: filtros.join(" AND "), valores };
+  };
+
+  const montarBusca = (b: Busca): Preparado => {
+    const { tabela, ordem, limite, teto = TETO } = b;
+    const { filtro, valores } = montarFiltro(b);
     if (ordem) coluna(tabela, ordem.coluna);
     const emOrdem = ordem ? ` ORDER BY ${ordem.coluna}${ordem.desce ? " DESC" : ""}` : "";
     return db
-      .prepare(`SELECT * FROM ${tabela} WHERE ${filtros.join(" AND ")}${emOrdem} LIMIT ?`)
-      .bind(...caber([...valores, limite]));
+      .prepare(`SELECT * FROM ${tabela} WHERE ${filtro}${emOrdem} LIMIT ?`)
+      .bind(...caber([...valores, limite ?? teto + 1]));
   };
 
-  /** Qual registro mudou: o primeiro cuja versão gravada não é a que o lote esperava. */
+  /** Um registro do lote que mudou, lido agora. Se não der para apontar um com certeza, não aponta nenhum. */
   async function quemMudou(comandos: readonly Comando[]): Promise<EditadoPorOutro> {
     const esperados = new Map<string, { tabela: string; id: string; versao: number }>();
     // O que nasceu neste lote não estava no banco: a guarda dele não tem como falhar.
@@ -228,38 +218,48 @@ export function criarBancoD1(db: D1): Banco {
       }
     }
     const lista = [...esperados.values()];
+    if (!lista.length) return new EditadoPorOutro();
     let lidos: { results: unknown[] }[];
     try {
       lidos = await db.batch(lista.map(({ tabela, id }) => db.prepare(`SELECT * FROM ${tabela} WHERE id=?`).bind(id)));
     } catch {
       // O conflito é certo, e nada entrou. Só não deu para ver como o registro está agora.
-      return new EditadoPorOutro(lista[0]?.tabela ?? "", lista[0]?.id ?? "", undefined);
+      return new EditadoPorOutro();
     }
     const atual = lista.map((e, i) => {
       const linha = lidos[i]?.results[0] as Registro | undefined;
       return { ...e, linha: linha ? doBanco(e.tabela, linha) : null };
     });
-    const mudou = atual.find((e) => e.linha?.versao_registro !== e.versao) ?? atual[0];
-    return new EditadoPorOutro(mudou?.tabela ?? "", mudou?.id ?? "", mudou?.linha ?? null);
+    const mudou = atual.find((e) => e.linha?.versao_registro !== e.versao);
+    return mudou ? new EditadoPorOutro(mudou.tabela, mudou.id, mudou.linha) : new EditadoPorOutro();
   }
 
   return {
     async buscar(...buscas) {
       if (!buscas.length) return [] as never;
       const respostas = await db.batch(buscas.map(montarBusca));
-      return buscas.map((b, i) => (respostas[i]?.results ?? []).map((l) => doBanco(b.tabela, l as Registro))) as never;
+      return buscas.map((b, i) => {
+        const linhas = respostas[i]?.results ?? [];
+        // Cortar a lista em silêncio faria quem lê decidir errado.
+        const teto = b.teto ?? TETO;
+        if (b.limite === undefined && linhas.length > teto) {
+          throw new Error(`a busca em ${b.tabela} passou de ${teto} registros`);
+        }
+        return linhas.map((l) => doBanco(b.tabela, l as Registro));
+      }) as never;
     },
 
     async gravar(comandos) {
       if (!comandos.length) return;
-      conferirChave(comandos);
+      if (!veioDeUmLote(comandos)) throw new Error("o banco só grava o que um lote montou");
       try {
         await db.batch(comandos.flatMap(preparar));
       } catch (erro) {
         const mensagem = erro instanceof Error ? erro.message : String(erro);
         if (/NOT NULL constraint failed: evento_historico\.entidade_id/.test(mensagem)) throw await quemMudou(comandos);
-        if (/NOT NULL constraint failed: evento_historico\.entidade\b(?!_)/.test(mensagem)) {
-          throw new JaFeito(comandos.find((c) => c.faz === "so_uma_vez")?.correlacao ?? "");
+        const chave = comandos.find((c) => c.faz === "so_uma_vez");
+        if (chave && /NOT NULL constraint failed: evento_historico\.entidade\b(?!_)/.test(mensagem)) {
+          throw new JaFeito(chave.correlacao);
         }
         // O que cabe no comando pode não caber na linha inteira, com o que já estava lá.
         if (/SQLITE_TOOBIG|too big/i.test(mensagem)) throw grandeDemais();

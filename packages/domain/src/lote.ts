@@ -1,7 +1,7 @@
 // O lote: tudo o que um passo muda, junto. Entra inteiro, com o histórico e os avisos, ou não entra nada (MOTOR.md §6).
 import type { OrigemAcao, TipoEvento } from "@mhbos/contracts";
 import { EditadoPorOutro } from "./erros.ts";
-import type { Banco, Comando, GeradorDeId, Relogio } from "./portas.ts";
+import type { Banco, Busca, Comando, GeradorDeId, Relogio } from "./portas.ts";
 import { CONTROLE, formaDe, type Linha, PADROES, type Registro, type Tabela } from "./registros.ts";
 
 /** Quem faz e por onde. Vai para o histórico de cada mudança. */
@@ -18,6 +18,23 @@ export const SO_DO_LOTE: ReadonlySet<Tabela> = new Set<Tabela>(["evento_historic
 
 /** Uma cópia só do lote: mexer depois no valor original não muda o que vai ser gravado. */
 const copiar = <V>(v: V): V => (v && typeof v === "object" ? structuredClone(v) : v);
+
+/** Congela tudo o que há dentro: depois de pronto, um comando não muda mais. */
+function congelar<V>(v: V): V {
+  if (v && typeof v === "object" && !Object.isFrozen(v)) {
+    Object.freeze(v);
+    for (const x of Object.values(v)) congelar(x);
+  }
+  return v;
+}
+
+/** Os comandos que saíram de um lote, e de mais nenhum lugar. */
+const DE_UM_LOTE = new WeakSet<readonly Comando[]>();
+/**
+ * O banco só grava o que um lote montou, do jeito que ele montou. Comandos feitos à mão, copiados ou mexidos são recusados:
+ * é assim que nenhuma mudança entra sem o histórico dela, e nenhum histórico conta outra coisa.
+ */
+export const veioDeUmLote = (comandos: readonly Comando[]): boolean => DE_UM_LOTE.has(comandos);
 
 /** Dois valores iguais, sem olhar a ordem das chaves. */
 export function igual(a: unknown, b: unknown): boolean {
@@ -51,13 +68,15 @@ export class Lote {
     return this.#comandos.length === 0;
   }
 
-  /** Uma cópia do que vai ser gravado, na ordem. */
+  /** O que vai ser gravado, na ordem. É uma cópia fechada: ninguém mexe nela. */
   get comandos(): readonly Comando[] {
-    if (!this.#soUmaVez) return copiar(this.#comandos);
-    if (!this.#comandos.some((c) => "historico" in c && c.historico)) {
+    if (this.#soUmaVez && !this.#comandos.some((c) => "historico" in c && c.historico)) {
       throw new Error("para valer uma vez só, o lote precisa criar ou mudar algum registro");
     }
-    return [{ faz: "so_uma_vez", correlacao: this.correlacao }, ...copiar(this.#comandos)];
+    const chave: Comando[] = this.#soUmaVez ? [{ faz: "so_uma_vez", correlacao: this.correlacao }] : [];
+    const comandos = congelar([...chave, ...copiar(this.#comandos)]);
+    DE_UM_LOTE.add(comandos);
+    return comandos;
   }
 
   /**
@@ -114,6 +133,15 @@ export class Lote {
   conferir<T extends Tabela>(tabela: T, lido: Linha<T> & ComVersao): void {
     this.#conferirVersao(tabela, lido);
     this.#comandos.push({ faz: "conferir", tabela, id: lido.id, versao: lido.versao_registro });
+  }
+
+  /**
+   * Só deixa o lote entrar se esta busca ainda achar a mesma quantidade. Pega quem chegou ou saiu.
+   * Quem continua lá e mudou se pega com conferir: para garantir que o grupo é o mesmo, usam-se os dois.
+   */
+  conferirQuantos(busca: Busca, quantos: number): void {
+    if (busca.limite !== undefined) throw new Error("só se confere a quantidade de uma busca que lê tudo");
+    this.#comandos.push({ faz: "conferir_quantos", busca: copiar(busca), quantos });
   }
 
   /** Um aviso para quem ouve: o agente, os gatilhos e os lembretes. Só ids, datas, números e palavras do sistema. */

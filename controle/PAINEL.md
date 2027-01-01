@@ -1,8 +1,8 @@
 # Painel do mHBOS
 
 **Fase atual:** a 3, as regras em código. Começou em 01/01/2027, a pedido do usuário.
-**Próxima tarefa:** F3-04, conferir e publicar etapas e processos.
-**Atualizado em:** 01/01/2027, nas tarefas F3-02 e F3-03.
+**Próxima tarefa:** F3-05, um processo começa, anda e termina.
+**Atualizado em:** 01/01/2027, na tarefa F3-04.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -15,7 +15,7 @@ Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o ris
 | 0 | Fundação: repositório, conferência automática e publicação | 🟢 feita em 27/12/2026 |
 | 1 | Banco | 🟢 aprovada em 22/12/2026 |
 | 2 | Contratos | 🟢 aprovada em 22/12/2026 |
-| 3 | As regras, em código | 🟡 em andamento: 3 de 34 tarefas |
+| 3 | As regras, em código | 🟡 em andamento: 4 de 34 tarefas |
 | 4 | Telas | ⚪ a fazer |
 | 5 | Partes funcionando de ponta a ponta | ⚪ a fazer |
 | 6 | Colocar no ar | ⚪ a fazer |
@@ -33,13 +33,13 @@ São 34 tarefas, em 7 rodadas. Cada rodada termina quando o usuário aprova os c
 | [F3-02](tarefas/F3-02.md) | Bancada de testes e gabarito | 🟢 feita |
 | [F3-03](tarefas/F3-03.md) | Gravação segura | 🟢 feita |
 
-As três tarefas estão feitas. A rodada termina quando o usuário aprovar os cenários da gravação segura.
+🟢 Rodada encerrada: o usuário aprovou os 12 cenários da gravação segura em 01/01/2027.
 
 ### Rodada 2: Um processo anda sozinho
 
 | Nº | Tarefa | Situação |
 |---|---|---|
-| [F3-04](tarefas/F3-04.md) | Biblioteca: conferir e publicar etapas e processos | ⚪ a fazer |
+| [F3-04](tarefas/F3-04.md) | Biblioteca: conferir e publicar etapas e processos | 🟢 feita |
 | [F3-05](tarefas/F3-05.md) | Um processo começa, anda e termina | ⚪ a fazer |
 | [F3-06](tarefas/F3-06.md) | Pontos de ancoragem | ⚪ a fazer |
 | [F3-07](tarefas/F3-07.md) | Prazos e ajustes do processo | ⚪ a fazer |

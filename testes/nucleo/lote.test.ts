@@ -45,7 +45,12 @@ describe("o lote", () => {
     l.avisar("bloco_iniciado", "bloco_aplicado", "x", dados);
     l.criar("modelo_etapa", { nome: "A" });
     dados.rodada = 2;
-    for (const c of l.comandos) if (c.faz === "criar") c.registro.nome = "Z";
+    for (const c of l.comandos) {
+      expect(() => {
+        if (c.faz === "criar") c.registro.nome = "Z";
+        else throw new TypeError();
+      }).toThrow(TypeError);
+    }
     expect(l.comandos).toMatchObject([
       { aviso: { dados: { rodada: 1 }, criado_por_id: "pessoa" } },
       { registro: { nome: "A" }, historico: { depois: { nome: "A" }, ator_id: "pessoa" } },
