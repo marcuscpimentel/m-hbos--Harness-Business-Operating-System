@@ -82,7 +82,32 @@ def bloco_parado(n):
     b = n.aplicar_bloco("trava"); pessoa(n, "e"); n.ajustar_bloco(b, "descartar_ligacao", "a:pronto:b", "não precisa mais"); pessoa(n, "e", lugar="b"); pessoa(n, "e", lugar="a")
 
 
+def biblioteca(n):
+    """Publica, muda e tenta publicar processos montados errado. Cada recusa tem o seu motivo."""
+    def ruim(muda, base=POST):
+        x = copy.deepcopy(base); muda(x); recusa(lambda: n.publicar(x))
+    publicar(n, POST, COBRA); novo = copy.deepcopy(POST); novo["etapas"][0]["nome"] = "Escrever a legenda nova"; publicar(n, novo, AVALIA)
+    def e(x, i): return x["etapas"][i]
+    ruim(lambda x: e(x, 1).update(apelido=e(x, 0)["apelido"]))
+    ruim(lambda x: e(x, 0).update(apelido="recebe"))
+    ruim(lambda x: e(x, 0)["recebe"].update(a="{{recebe.nao_tem}}"))
+    ruim(lambda x: e(x, 0)["recebe"].update(a="texto com {{recebe.nao_tem}} no meio"))
+    ruim(lambda x: e(x, 0)["recebe"].update(a="{{%s.x}}" % e(x, 1)["apelido"]))
+    ruim(lambda x: e(x, 1).setdefault("recebe", {}).update(a="{{%s.nao_entrega}}" % e(x, 0)["apelido"]))
+    ruim(lambda x: e(x, 0)["recebe"].update(a="{{bloco.x}}"))
+    ruim(lambda x: e(x, 0).update(quem_vem_de="{{recebe.nao_tem}}"))
+    ruim(lambda x: e(x, 0).update(quem_vem_de="qualquer texto"))
+    ruim(lambda x: e(x, -1).update(recomeca_de="nao_existe"))
+    ruim(lambda x: x.update(entrega=[{"chave": "x", "tipo": "texto", "de": e(x, 0)["apelido"]}]))
+    ruim(lambda x: x.update(resultados=["sim", "nao"]))
+    ruim(lambda x: x.update(resultado_de=[e(x, 0)["apelido"], "nao_existe"]), AVALIA)
+    livre = copy.deepcopy(POST); livre["nome"] = "post_livre"; e(livre, 0)["funcoes"] = [{"funcao": "ultimos"}]; e(livre, 0)["skill"] = ["legenda"]
+    e(livre, 0)["conexoes"] = {"tabelas": [{"conexao": "itens", "acoes": ["ler", "criar"]}], "rag": [{"conexao": "busca", "acoes": ["buscar"], "opcional": True}]}
+    publicar(n, livre)
+
+
 CENARIOS = {
+    "biblioteca": ("Processos são publicados e mudados; os montados errado são recusados, cada um com o seu motivo", biblioteca),
     "processo_sozinho": ("Um processo roda sozinho, do começo ao fim, e deixa a entrega", processo_sozinho),
     "processo_recomeca": ("O ponto é reprovado e o trabalho recomeça da arte; depois da entrega, não reabre", processo_recomeca),
     "agente_falha": ("O agente falha, tenta de novo e, sem mais tentativas, a etapa passa para uma pessoa", agente_falha),

@@ -258,6 +258,30 @@ export function contratoDoBanco(nome: string, abrir: () => Promise<BancoDeTeste>
       expect(ordens).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
     });
 
+    test("dada uma busca que pesou na decisão, quando aparece mais um antes de gravar, então nada entra", async () => {
+      const busca = { tabela: "modelo_etapa", onde: { nome: ["A", "B"] } } as const;
+      await setor("A");
+      const l = lote();
+      l.conferirQuantos(busca, 1);
+      l.criar("modelo_etapa", { nome: "C" });
+      await setor("B");
+      await expect(gravar(b.banco, l)).rejects.toThrow(EditadoPorOutro);
+      expect(await quantos("modelo_etapa")).toBe(2);
+      const outro = lote();
+      outro.conferirQuantos(busca, 2);
+      outro.criar("modelo_etapa", { nome: "C" });
+      await gravar(b.banco, outro);
+      expect(await quantos("modelo_etapa")).toBe(3);
+    });
+
+    test("dada uma busca que passa do teto, quando ninguém pediu só os primeiros, então é erro, e não lista cortada", async () => {
+      for (const n of ["a", "b", "c"]) await setor(n);
+      const busca = { tabela: "modelo_etapa", onde: { excluido_em: null } } as const;
+      await expect(b.banco.buscar({ ...busca, teto: 2 })).rejects.toThrow("passou de 2 registros");
+      expect((await b.banco.buscar({ ...busca, teto: 3 }))[0]).toHaveLength(3);
+      expect((await b.banco.buscar({ ...busca, limite: 2 }))[0]).toHaveLength(2);
+    });
+
     test("dadas várias buscas, quando lê, então é uma ida só, e uma lista de 300 cabe", async () => {
       const l = lote();
       const todos = Array.from({ length: 300 }, (_, i) =>
@@ -533,17 +557,6 @@ export function contratoDoBanco(nome: string, abrir: () => Promise<BancoDeTeste>
       await b.ler("UPDATE configuracao SET valor='true'");
     });
 
-    test("dada a chave de um pedido sem o histórico dela, quando grava por fora do lote, então é recusada", async () => {
-      const l = lote();
-      l.avisar("bloco_iniciado", "bloco_aplicado", "x");
-      l.criar("modelo_etapa", { nome: "A" });
-      const chave: Comando = { faz: "so_uma_vez", correlacao: "pedido" };
-      await expect(b.banco.gravar([chave, ...l.comandos])).rejects.toThrow("a chave do pedido");
-      const minha: Comando = { faz: "so_uma_vez", correlacao: l.correlacao };
-      await expect(b.banco.gravar([...l.comandos, minha])).rejects.toThrow("a chave do pedido");
-      expect(await quantos("evento_sistema")).toBe(0);
-    });
-
     test("dado um conflito em que não dá para ler de novo, quando grava, então o erro ainda diz que nada entrou", async () => {
       const s = await setor("A");
       const outro = lote();
@@ -557,6 +570,8 @@ export function contratoDoBanco(nome: string, abrir: () => Promise<BancoDeTeste>
       expect(erro).toBeInstanceOf(EditadoPorOutro);
       expect((erro as Error).message).toContain("Nada foi gravado");
       expect((erro as Error).message).not.toContain("não existe mais");
+      // Sem ler, não dá para saber qual foi: não aponta nenhum.
+      expect((erro as EditadoPorOutro).erro.registro_atual).toEqual({});
     });
 
     test("dado um aviso ou uma busca grande demais, quando vai ao banco, então avisa antes", async () => {
@@ -567,42 +582,53 @@ export function contratoDoBanco(nome: string, abrir: () => Promise<BancoDeTeste>
       await expect(b.banco.buscar({ tabela: "modelo_etapa", onde: { id } })).rejects.toThrow("grande demais");
     });
 
-    test("dado um comando montado fora do lote, quando pula a versão, o id ou o histórico, então é recusado", async () => {
+    test("dados comandos que não saíram de um lote, ou que mudaram depois, quando grava, então são recusados", async () => {
       const s = await setor("A");
       const l = lote();
       l.mudar("modelo_etapa", s, { nome: "B" });
-      l.criar("modelo_etapa", { nome: "C" });
-      const [mudar, criar] = l.comandos as [Comando & { faz: "mudar" }, Comando & { faz: "criar" }];
-      const ruins: Comando[] = [
-        { ...mudar, campos: { ...mudar.campos, versao_registro: 1 } },
-        { ...mudar, campos: { ...mudar.campos, id: "outro" } },
-        { ...mudar, historico: { ...mudar.historico, entidade_id: "outro" } },
-        { ...criar, historico: null },
-        { ...criar, tabela: "evento_sistema" },
-        { ...mudar, historico: { ...mudar.historico, diferenca: null } },
-        { ...mudar, historico: { ...mudar.historico, acao: "excluir" } },
-        { ...mudar, campos: { ...mudar.campos, nome: "Z" } },
-        { ...mudar, versao: 2 },
-        {
-          ...criar,
-          registro: { ...criar.registro, versao_registro: 5 },
-          historico: { ...criar.historico, depois: { ...criar.registro, versao_registro: 5 } },
-        },
-        { ...criar, registro: { ...criar.registro, nome: "Z" } },
+      const comandos = l.comandos;
+      const [mudar] = comandos as [Comando & { faz: "mudar" }];
+      // O que já saiu do lote não muda mais: nem o valor, nem o histórico dele.
+      const antes = mudar.historico.diferenca as { nome: { antes: unknown } };
+      expect(() => Object.assign(antes.nome, { antes: "inventado" })).toThrow(TypeError);
+      expect(() => (comandos as Comando[]).pop()).toThrow(TypeError);
+      const chave: Comando = { faz: "so_uma_vez", correlacao: "pedido" };
+      const ruins: Comando[][] = [
+        [mudar],
+        [...comandos],
+        [chave, ...comandos],
+        structuredClone(comandos) as Comando[],
+        [{ ...mudar, historico: { ...mudar.historico, diferenca: null } }],
       ];
-      for (const ruim of ruins) await expect(b.banco.gravar([ruim])).rejects.toThrow();
+      for (const ruim of ruins) await expect(b.banco.gravar(ruim)).rejects.toThrow("só grava o que um lote montou");
       expect(await um("modelo_etapa", s.id)).toEqual(s);
-      expect(await quantos("modelo_etapa")).toBe(1);
+      await b.banco.gravar(comandos);
+      expect((await um("modelo_etapa", s.id)).nome).toBe("B");
+    });
+
+    test("dado um ator da instalação que só mudou de nome, quando fotografa, então aparece", async () => {
+      const antes = (await fotografar(b.ler)).linhas;
+      const [[agente]] = await b.banco.buscar({ tabela: "ator", onde: { id: "agente" } });
+      if (!agente) throw new Error("falta o agente");
+      const l = lote();
+      l.mudar("ator", agente, { nome: "Outro agente" });
+      await gravar(b.banco, l);
+      const depois = (await fotografar(b.ler)).linhas;
+      expect(depois.filter((x) => !antes.includes(x))).toEqual(["ator agente Outro agente | ativo=1"]);
+    });
+
+    test("dada uma busca com limite, quando serve de guarda, então é recusada: ela não diz quantos existem", () => {
+      const busca = { tabela: "modelo_etapa", onde: { excluido_em: null }, limite: 1 } as const;
+      expect(() => lote().conferirQuantos(busca, 1)).toThrow("lê tudo");
+    });
+
+    test("dada uma tabela, uma coluna ou um JSON que não se busca, quando lê, então é recusado antes de ir ao banco", async () => {
       await expect(
         b.banco.buscar({ tabela: "configuracao", onde: { valor: null } } as unknown as Busca),
       ).rejects.toThrow("não se busca pelo conteúdo");
-    });
-
-    test("dado um comando com uma tabela ou coluna que não existe, quando grava ou lê, então é recusado antes de ir ao banco", async () => {
-      const registro = { id: "x", "nome=1;--": 1 };
-      const historico = { entidade: "modelo_etapa", entidade_id: "x", acao: "criar", depois: registro };
-      const ruim = { faz: "criar", tabela: "modelo_etapa", registro, historico };
-      await expect(b.banco.gravar([ruim as unknown as Comando])).rejects.toThrow(/não tem a coluna/);
+      await expect(b.banco.buscar({ tabela: "modelo_etapa", onde: { "nome=1;--": 1 } } as Busca)).rejects.toThrow(
+        /não tem a coluna/,
+      );
       await expect(
         b.banco.buscar({ tabela: "setor; DROP TABLE etapa" as Tabela, onde: { id: "x" } } as Busca),
       ).rejects.toThrow(/não tem a tabela/);
