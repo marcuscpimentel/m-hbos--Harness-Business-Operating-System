@@ -1,0 +1,494 @@
+{
+ "titulo": "O ponto é reprovado e o trabalho recomeça da arte; depois da entrega, não reabre",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [
+    "falta instalar a função ficha_do_cliente"
+   ],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"post_estatico\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"funcao\" | peca_nome=\"ficha_do_cliente\"",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"cliente\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"contato\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo post_estatico v1 | definicao=\"marca 6bc92b31c8a300d9\" | modelo_id=\"modelo_processo post_estatico\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"arte\" | ordem=3 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"briefing\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"legenda\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"revisao\" | ordem=4 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_processo",
+   "com": [
+    [
+     "post_estatico",
+     {
+      "tema": "sono"
+     }
+    ],
+    {}
+   ],
+   "resposta": "processo post_estatico v1 (491f2b)",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"bloqueada\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / briefing | apelido=\"briefing\" | estado=\"pronta\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"bloqueada\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"processo post_estatico v1 (491f2b) / briefing\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"processo post_estatico v1 (491f2b)\" | tipo=\"processo_iniciado\" | vez=1",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"inativo\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | tentativas=0",
+     "processo_aplicado: processo post_estatico v1 (491f2b) | ancora=\"inicio\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"tema\":\"sono\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo post_estatico v1 (491f2b) / briefing",
+    "usa": "claude_medio",
+    "execucao": "processo post_estatico v1 (491f2b) / briefing / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / briefing | apelido=\"briefing\" | estado=\"pronta\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / briefing | apelido=\"briefing\" | estado=\"em_andamento\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / briefing\" | ferramenta=\"claude_medio\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / briefing",
+     {
+      "texto": "<texto>"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / briefing | apelido=\"briefing\" | estado=\"em_andamento\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"bloqueada\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / briefing\" | ferramenta=\"claude_medio\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / briefing | apelido=\"briefing\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"texto\":\"<texto>\"} | estado=\"concluida\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"pronta\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"processo post_estatico v1 (491f2b) / legenda\" | tipo=\"etapa_pronta\" | vez=1",
+     "execucao: processo post_estatico v1 (491f2b) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"texto\":\"<texto>\"} | etapa_id=\"processo post_estatico v1 (491f2b) / briefing\" | ferramenta=\"claude_medio\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":null,\"tema\":\"sono\"} | resultado=\"entregue\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo post_estatico v1 (491f2b) / legenda",
+    "usa": "padrao",
+    "execucao": "processo post_estatico v1 (491f2b) / legenda / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"pronta\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"em_andamento\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / legenda\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / legenda",
+     {
+      "legenda": "<legenda>"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"bloqueada\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | estado=\"em_andamento\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / legenda\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"pronta\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: processo post_estatico v1 (491f2b) / legenda | apelido=\"legenda\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"legenda\":\"<legenda>\"} | estado=\"concluida\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"processo post_estatico v1 (491f2b) / arte\" | tipo=\"etapa_pronta\" | vez=1",
+     "execucao: processo post_estatico v1 (491f2b) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"legenda\":\"<legenda>\"} | etapa_id=\"processo post_estatico v1 (491f2b) / legenda\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | resultado=\"entregue\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo post_estatico v1 (491f2b) / arte",
+    "usa": "padrao",
+    "execucao": "processo post_estatico v1 (491f2b) / arte / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"pronta\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"em_andamento\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / arte",
+     {
+      "arquivos": [
+       "a.png"
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"em_andamento\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"inativo\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"arquivos\":[\"a.png\"]} | estado=\"concluida\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"processo post_estatico v1 (491f2b) / revisao\" | tipo=\"ponto_aguardando_validacao\" | vez=1",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"arquivos\":[\"a.png\"]} | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | resultado=\"entregue\" | rodada=1",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"a.png\"]} | tentativas=0"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / revisao",
+     false,
+     null
+    ],
+    {
+     "recomeca_de": "arte",
+     "motivo": "trocar a foto"
+    }
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"arquivos\":[\"a.png\"]} | estado=\"concluida\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"a.png\"]} | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"pronta\" | motivo_reabertura=\"trocar a foto\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=2 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"processo post_estatico v1 (491f2b) / arte\" | tipo=\"etapa_pronta\" | vez=2",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"inativo\" | motivo_reprovacao=\"trocar a foto\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"a.png\"]} | tentativas=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo post_estatico v1 (491f2b) / arte",
+    "usa": "padrao",
+    "execucao": "processo post_estatico v1 (491f2b) / arte / execução da rodada 2"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"pronta\" | motivo_reabertura=\"trocar a foto\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=2 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"em_andamento\" | motivo_reabertura=\"trocar a foto\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=2 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 2 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=2"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / arte",
+     {
+      "arquivos": [
+       "nova.png"
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | estado=\"em_andamento\" | motivo_reabertura=\"trocar a foto\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=2 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 2 | ator_id=\"ator agente agente\" | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=2",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"inativo\" | motivo_reprovacao=\"trocar a foto\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"a.png\"]} | tentativas=1"
+    ],
+    "entrou": [
+     "etapa: processo post_estatico v1 (491f2b) / arte | apelido=\"arte\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"arquivos\":[\"nova.png\"]} | estado=\"concluida\" | motivo_reabertura=\"trocar a foto\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"processo post_estatico v1 (491f2b)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=2 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"processo post_estatico v1 (491f2b) / revisao\" | tipo=\"ponto_aguardando_validacao\" | vez=2",
+     "execucao: processo post_estatico v1 (491f2b) / arte / execução da rodada 2 | ator_id=\"ator agente agente\" | entregue={\"arquivos\":[\"nova.png\"]} | etapa_id=\"processo post_estatico v1 (491f2b) / arte\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | resultado=\"entregue\" | rodada=2",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | motivo_reprovacao=\"trocar a foto\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"nova.png\"]} | tentativas=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / revisao",
+     true,
+     null
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | motivo_reprovacao=\"trocar a foto\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"nova.png\"]} | tentativas=1",
+     "processo_aplicado: processo post_estatico v1 (491f2b) | ancora=\"inicio\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"tema\":\"sono\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ],
+    "entrou": [
+     "entrega: processo post_estatico v1 (491f2b) / peça principal v1 | itens={\"arquivos\":[\"nova.png\"]} | peca=\"principal\" | processo_id=\"processo post_estatico v1 (491f2b)\" | situacao=\"pronta\" | versao=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"processo post_estatico v1 (491f2b)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"processo post_estatico v1 (491f2b) / revisao\" | tipo=\"ponto_aprovado\" | vez=3",
+     "ponto_ancoragem: processo post_estatico v1 (491f2b) / revisao | apelido=\"revisao\" | entregue={\"arquivos\":[\"nova.png\"]} | estado=\"aprovado\" | liberado_em=\"2027-01-04T12:00:00.000Z\" | liberado_por_id=\"ator pessoa voce\" | motivo_reprovacao=\"trocar a foto\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"processo post_estatico v1 (491f2b)\" | recebido={\"arquivos\":[\"nova.png\"]} | tentativas=1",
+     "processo_aplicado: processo post_estatico v1 (491f2b) | ancora=\"inicio\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | recebe={\"tema\":\"sono\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "processo post_estatico v1 (491f2b) / revisao",
+     false
+    ],
+    {
+     "recomeca_de": "arte"
+    }
+   ],
+   "erro": "o processo já terminou; para mudar, comece outro processo",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  }
+ ]
+}

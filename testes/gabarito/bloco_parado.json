@@ -1,0 +1,331 @@
+{
+ "titulo": "Dois processos esperam um pelo outro: o bloco avisa que parou, e a pessoa descarta a ligação",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "z",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"z\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo z v1 | definicao=\"marca 57d9ec55f1c9c1ae\" | modelo_id=\"modelo_processo z\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo z v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "a",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"a\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo a v1 | definicao=\"marca 541c472bfac35605\" | modelo_id=\"modelo_processo a\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo a v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "b",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"b\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo b v1 | definicao=\"marca af212c7b8668ad5f\" | modelo_id=\"modelo_processo b\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo b v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "bloco",
+      "nome": "trava",
+      "recebe": [],
+      "comeca_em": "z",
+      "comeca_com": [
+       {
+        "tipo": "manual"
+       }
+      ],
+      "nos": [
+       {
+        "id": "z",
+        "processo": "z"
+       },
+       {
+        "id": "a",
+        "processo": "a"
+       },
+       {
+        "id": "b",
+        "processo": "b"
+       }
+      ],
+      "ligacoes": [
+       {
+        "de": "z",
+        "resultado": "pronto",
+        "para": "b",
+        "tipo": "termino_inicio",
+        "folga_dias": 0
+       },
+       {
+        "de": "b",
+        "resultado": "pronto",
+        "para": "a",
+        "tipo": "termino_inicio",
+        "folga_dias": 0
+       },
+       {
+        "de": "a",
+        "resultado": "pronto",
+        "para": "b",
+        "tipo": "termino_termino",
+        "folga_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco | nome=\"trava\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco trava v1\" | onde=\"a\" | opcional=0 | peca=\"processo\" | peca_nome=\"a\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco trava v1\" | onde=\"b\" | opcional=0 | peca=\"processo\" | peca_nome=\"b\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco trava v1\" | onde=\"z\" | opcional=0 | peca=\"processo\" | peca_nome=\"z\"",
+     "versao_bloco: bloco trava v1 | bloco_id=\"bloco trava\" | definicao=\"marca a6a63278410a3bd0\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "trava"
+    ],
+    {}
+   ],
+   "resposta": "bloco trava v1",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / z ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / z ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco trava v1 / z ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco trava v1\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / z ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: bloco trava v1 / z ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca 57d9ec55f1c9c1ae\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"z\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo z v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco trava v1 / z ramo 0 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / z ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / z ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco trava v1 / z ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca 57d9ec55f1c9c1ae\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"z\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo z v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | parado_desde=\"2027-01-04T12:00:00.000Z\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / b ramo 0 / e | apelido=\"e\" | espera_detalhe=\"espera a terminar\" | espera_por=\"bloco\" | estado=\"esperando\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / b ramo 0\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco trava v1 / z ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / z ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / z ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco trava v1\" | tipo=\"bloco_parado\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / b ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco trava v1 / z ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco trava v1 / z ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco trava v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco trava v1 / z ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"z:pronto:b\" | para_lugar=\"b\" | passa={} | processo_criado_id=\"bloco trava v1 / b ramo 0\" | ramo=\"0\"",
+     "processo_aplicado: bloco trava v1 / b ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca af212c7b8668ad5f\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"b\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo b v1\"",
+     "processo_aplicado: bloco trava v1 / z ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 57d9ec55f1c9c1ae\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"z\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo z v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "ajustar_bloco",
+   "com": [
+    [
+     "bloco trava v1",
+     "descartar_ligacao",
+     "a:pronto:b",
+     "não precisa mais"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | parado_desde=\"2027-01-04T12:00:00.000Z\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / b ramo 0 / e | apelido=\"e\" | espera_detalhe=\"espera a terminar\" | espera_por=\"bloco\" | estado=\"esperando\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / b ramo 0\" | quem=\"pessoa\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "ajuste | alvo=\"a:pronto:b\" | bloco_aplicado_id=\"bloco trava v1\" | justificativa=\"não precisa mais\" | operacao=\"descartar_ligacao\" | por_onde=\"editor\"",
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / b ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / b ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco trava v1 / b ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco trava v1 / b ramo 0 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco trava v1 / b ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / b ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco trava v1 / b ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca af212c7b8668ad5f\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"b\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo b v1\""
+    ],
+    "entrou": [
+     "etapa: bloco trava v1 / a ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / a ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco trava v1 / b ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / b ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco trava v1 / a ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / b ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / a ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco trava v1 / b ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco trava v1 / b ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco trava v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco trava v1 / b ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"b:pronto:a\" | para_lugar=\"a\" | passa={} | processo_criado_id=\"bloco trava v1 / a ramo 0\" | ramo=\"0\"",
+     "processo_aplicado: bloco trava v1 / a ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca 541c472bfac35605\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"a\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo a v1\"",
+     "processo_aplicado: bloco trava v1 / b ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca af212c7b8668ad5f\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"b\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo b v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco trava v1 / a ramo 0 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco trava v1 | congelado=\"marca f943968474b6f01f\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / a ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / a ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco trava v1 / a ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | congelado=\"marca 541c472bfac35605\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"a\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo a v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco trava v1 | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca f943968474b6f01f\" | estado=\"concluido\" | origem=\"manual\" | versao_bloco_id=\"bloco trava v1\"",
+     "etapa: bloco trava v1 / a ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco trava v1 / a ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco trava v1 / a ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco trava v1\" | tipo=\"bloco_concluido\" | vez=3",
+     "execucao: bloco trava v1 / a ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco trava v1 / a ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco trava v1 / a ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco trava v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 541c472bfac35605\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"a\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo a v1\""
+    ]
+   }
+  }
+ ]
+}

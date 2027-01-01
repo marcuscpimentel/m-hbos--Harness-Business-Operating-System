@@ -1,8 +1,8 @@
 # Painel do mHBOS
 
 **Fase atual:** a 3, as regras em código. Começou em 01/01/2027, a pedido do usuário.
-**Próxima tarefa:** F3-02, a bancada de testes.
-**Atualizado em:** 01/01/2027, na tarefa F3-01.
+**Próxima tarefa:** F3-04, conferir e publicar etapas e processos.
+**Atualizado em:** 01/01/2027, nas tarefas F3-02 e F3-03.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -15,7 +15,7 @@ Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o ris
 | 0 | Fundação: repositório, conferência automática e publicação | 🟢 feita em 27/12/2026 |
 | 1 | Banco | 🟢 aprovada em 22/12/2026 |
 | 2 | Contratos | 🟢 aprovada em 22/12/2026 |
-| 3 | As regras, em código | 🟡 em andamento: 1 de 34 tarefas |
+| 3 | As regras, em código | 🟡 em andamento: 3 de 34 tarefas |
 | 4 | Telas | ⚪ a fazer |
 | 5 | Partes funcionando de ponta a ponta | ⚪ a fazer |
 | 6 | Colocar no ar | ⚪ a fazer |
@@ -30,8 +30,10 @@ São 34 tarefas, em 7 rodadas. Cada rodada termina quando o usuário aprova os c
 | Nº | Tarefa | Situação |
 |---|---|---|
 | [F3-01](tarefas/F3-01.md) | Pesquisa das ferramentas e painel da fase 3 | 🟢 feita |
-| [F3-02](tarefas/F3-02.md) | Bancada de testes e gabarito | ⚪ a fazer |
-| [F3-03](tarefas/F3-03.md) | Gravação segura | ⚪ a fazer |
+| [F3-02](tarefas/F3-02.md) | Bancada de testes e gabarito | 🟢 feita |
+| [F3-03](tarefas/F3-03.md) | Gravação segura | 🟢 feita |
+
+As três tarefas estão feitas. A rodada termina quando o usuário aprovar os cenários da gravação segura.
 
 ### Rodada 2: Um processo anda sozinho
 

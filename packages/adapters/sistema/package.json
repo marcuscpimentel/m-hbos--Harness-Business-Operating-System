@@ -1,0 +1,13 @@
+{
+  "name": "@mhbos/adapter-sistema",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "O relógio e os identificadores de verdade.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mhbos/domain": "*"
+  }
+}

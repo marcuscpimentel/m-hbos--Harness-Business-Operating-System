@@ -1,0 +1,559 @@
+{
+ "titulo": "O site espera a foto e o texto, venha qual vier primeiro",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "ini",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"ini\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo ini v1 | definicao=\"marca d0dc47eea8241b59\" | modelo_id=\"modelo_processo ini\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo ini v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "foto",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"foto\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo foto v1 | definicao=\"marca 487295e7a68b1120\" | modelo_id=\"modelo_processo foto\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo foto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "texto",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "pessoa",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "duracao_dias": 0
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"texto\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo texto v1 | definicao=\"marca ed1c5df93362a771\" | modelo_id=\"modelo_processo texto\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo texto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "site",
+      "recebe": [
+       {
+        "chave": "f",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "x",
+        "tipo": "texto",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "m",
+        "nome": "m",
+        "quem": "pessoa",
+        "recebe": {
+         "f": "{{recebe.f}}",
+         "x": "{{recebe.x}}"
+        },
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"site\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo site v1 | definicao=\"marca 68d1b7575b6b743c\" | modelo_id=\"modelo_processo site\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"m\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo site v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "bloco",
+      "nome": "pagina",
+      "recebe": [],
+      "comeca_em": "ini",
+      "comeca_com": [
+       {
+        "tipo": "manual"
+       }
+      ],
+      "nos": [
+       {
+        "id": "ini",
+        "processo": "ini"
+       },
+       {
+        "id": "foto",
+        "processo": "foto"
+       },
+       {
+        "id": "texto",
+        "processo": "texto"
+       },
+       {
+        "id": "site",
+        "processo": "site",
+        "espera": "todos"
+       }
+      ],
+      "ligacoes": [
+       {
+        "de": "ini",
+        "resultado": "pronto",
+        "para": "foto",
+        "tipo": "termino_inicio",
+        "folga_dias": 0
+       },
+       {
+        "de": "ini",
+        "resultado": "pronto",
+        "para": "texto",
+        "tipo": "termino_inicio",
+        "folga_dias": 0
+       },
+       {
+        "de": "foto",
+        "resultado": "pronto",
+        "para": "site",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "f": "{{de.s}}"
+        }
+       },
+       {
+        "de": "texto",
+        "resultado": "pronto",
+        "para": "site",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "x": "{{de.s}}"
+        }
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco | nome=\"pagina\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco pagina v1\" | onde=\"foto\" | opcional=0 | peca=\"processo\" | peca_nome=\"foto\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco pagina v1\" | onde=\"ini\" | opcional=0 | peca=\"processo\" | peca_nome=\"ini\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco pagina v1\" | onde=\"site\" | opcional=0 | peca=\"processo\" | peca_nome=\"site\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco pagina v1\" | onde=\"texto\" | opcional=0 | peca=\"processo\" | peca_nome=\"texto\"",
+     "versao_bloco: bloco pagina v1 | bloco_id=\"bloco pagina\" | definicao=\"marca c4344740b84373a7\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "pagina"
+    ],
+    {}
+   ],
+   "resposta": "bloco pagina v1",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco pagina v1 | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 / ini ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 / ini ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco pagina v1\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / ini ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: bloco pagina v1 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 / ini ramo 0 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 / ini ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 / foto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 / ini ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 / texto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 / foto ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 / texto ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / ini ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / foto ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / texto ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco pagina v1 / ini ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco pagina v1 / ini ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / ini ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"ini:pronto:foto\" | para_lugar=\"foto\" | passa={} | processo_criado_id=\"bloco pagina v1 / foto ramo 0\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / ini ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"ini:pronto:texto\" | para_lugar=\"texto\" | passa={} | processo_criado_id=\"bloco pagina v1 / texto ramo 0\" | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\"",
+     "processo_aplicado: bloco pagina v1 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\"",
+     "processo_aplicado: bloco pagina v1 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 / texto ramo 0 / e",
+     {
+      "s": "texto primeiro em texto"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 / texto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 / texto ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"texto primeiro em texto\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / texto ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco pagina v1 / texto ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"texto primeiro em texto\"} | etapa_id=\"bloco pagina v1 / texto ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / texto ramo 0\" | estado=\"esperando_outros\" | item=0 | ligacao=\"texto:pronto:site\" | para_lugar=\"site\" | passa={\"x\":\"texto primeiro em texto\"} | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 / foto ramo 0 / e",
+     {
+      "s": "foto primeiro em texto"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 / foto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / texto ramo 0\" | estado=\"esperando_outros\" | item=0 | ligacao=\"texto:pronto:site\" | para_lugar=\"site\" | passa={\"x\":\"texto primeiro em texto\"} | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 / foto ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"foto primeiro em texto\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 / site ramo 0 (042154) / m | apelido=\"m\" | estado=\"pronta\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 / site ramo 0 (042154)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 / site ramo 0 (042154) / m\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / foto ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / site ramo 0 (042154)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco pagina v1 / foto ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"foto primeiro em texto\"} | etapa_id=\"bloco pagina v1 / foto ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / foto ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"foto:pronto:site\" | para_lugar=\"site\" | passa={\"f\":\"foto primeiro em texto\"} | processo_criado_id=\"bloco pagina v1 / site ramo 0 (042154)\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 / texto ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"texto:pronto:site\" | para_lugar=\"site\" | passa={\"x\":\"texto primeiro em texto\"} | processo_criado_id=\"bloco pagina v1 / site ramo 0 (042154)\" | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\"",
+     "processo_aplicado: bloco pagina v1 / site ramo 0 (042154) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 / site ramo 0 (042154) / m",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco pagina v1 | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 / site ramo 0 (042154) / m | apelido=\"m\" | estado=\"pronta\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 / site ramo 0 (042154)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 / site ramo 0 (042154) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco pagina v1 | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"concluido\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 / site ramo 0 (042154) / m | apelido=\"m\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 / site ramo 0 (042154)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 / site ramo 0 (042154)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco pagina v1\" | tipo=\"bloco_concluido\" | vez=2",
+     "execucao: bloco pagina v1 / site ramo 0 (042154) / m / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco pagina v1 / site ramo 0 (042154) / m\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco pagina v1 / site ramo 0 (042154) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em texto\",\"x\":\"texto primeiro em texto\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "pagina"
+    ],
+    {}
+   ],
+   "resposta": "bloco pagina v1 #2",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco pagina v1 #2 | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 #2 / ini ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 #2 / ini ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco pagina v1 #2\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / ini ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: bloco pagina v1 #2 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 #2 / ini ramo 0 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 #2 / ini ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 #2 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 #2 / foto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 #2 / ini ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / ini ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 #2 / texto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 #2 / foto ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 #2 / texto ramo 0 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / ini ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / foto ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / texto ramo 0\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco pagina v1 #2 / ini ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco pagina v1 #2 / ini ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / ini ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"ini:pronto:foto\" | para_lugar=\"foto\" | passa={} | processo_criado_id=\"bloco pagina v1 #2 / foto ramo 0\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / ini ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"ini:pronto:texto\" | para_lugar=\"texto\" | passa={} | processo_criado_id=\"bloco pagina v1 #2 / texto ramo 0\" | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 #2 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\"",
+     "processo_aplicado: bloco pagina v1 #2 / ini ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca d0dc47eea8241b59\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"ini\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo ini v1\"",
+     "processo_aplicado: bloco pagina v1 #2 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 #2 / foto ramo 0 / e",
+     {
+      "s": "foto primeiro em foto"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 #2 / foto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 #2 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 #2 / foto ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"foto primeiro em foto\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / foto ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: bloco pagina v1 #2 / foto ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"foto primeiro em foto\"} | etapa_id=\"bloco pagina v1 #2 / foto ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | estado=\"esperando_outros\" | item=0 | ligacao=\"foto:pronto:site\" | para_lugar=\"site\" | passa={\"f\":\"foto primeiro em foto\"} | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 #2 / foto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 487295e7a68b1120\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"foto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo foto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 #2 / texto ramo 0 / e",
+     {
+      "s": "texto primeiro em foto"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco pagina v1 #2 / texto ramo 0 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | estado=\"esperando_outros\" | item=0 | ligacao=\"foto:pronto:site\" | para_lugar=\"site\" | passa={\"f\":\"foto primeiro em foto\"} | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 #2 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ],
+    "entrou": [
+     "etapa: bloco pagina v1 #2 / site ramo 0 (691a11) / m | apelido=\"m\" | estado=\"pronta\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco pagina v1 #2 / texto ramo 0 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"texto primeiro em foto\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / texto ramo 0\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco pagina v1 #2 / site ramo 0 (691a11) / m\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / texto ramo 0\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco pagina v1 #2 / texto ramo 0 / e / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"texto primeiro em foto\"} | etapa_id=\"bloco pagina v1 #2 / texto ramo 0 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / foto ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"foto:pronto:site\" | para_lugar=\"site\" | passa={\"f\":\"foto primeiro em foto\"} | processo_criado_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | ramo=\"0\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco pagina v1 #2\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco pagina v1 #2 / texto ramo 0\" | estado=\"cumprida\" | item=0 | ligacao=\"texto:pronto:site\" | para_lugar=\"site\" | passa={\"x\":\"texto primeiro em foto\"} | processo_criado_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | ramo=\"0\"",
+     "processo_aplicado: bloco pagina v1 #2 / site ramo 0 (691a11) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\"",
+     "processo_aplicado: bloco pagina v1 #2 / texto ramo 0 | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca ed1c5df93362a771\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"texto\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo texto v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco pagina v1 #2 / site ramo 0 (691a11) / m",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco pagina v1 #2 | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"em_andamento\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 #2 / site ramo 0 (691a11) / m | apelido=\"m\" | estado=\"pronta\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco pagina v1 #2 / site ramo 0 (691a11) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco pagina v1 #2 | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 1e8be85e5b10c5e6\" | estado=\"concluido\" | origem=\"manual\" | versao_bloco_id=\"bloco pagina v1\"",
+     "etapa: bloco pagina v1 #2 / site ramo 0 (691a11) / m | apelido=\"m\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"m\" | posicao=1 | processo_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | quem=\"pessoa\" | recebido={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco pagina v1 #2 / site ramo 0 (691a11)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco pagina v1 #2\" | tipo=\"bloco_concluido\" | vez=2",
+     "execucao: bloco pagina v1 #2 / site ramo 0 (691a11) / m / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"bloco pagina v1 #2 / site ramo 0 (691a11) / m\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco pagina v1 #2 / site ramo 0 (691a11) | ancora=\"inicio\" | bloco_aplicado_id=\"bloco pagina v1 #2\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 68d1b7575b6b743c\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"site\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"f\":\"foto primeiro em foto\",\"x\":\"texto primeiro em foto\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo site v1\""
+    ]
+   }
+  }
+ ]
+}

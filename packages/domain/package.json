@@ -1,0 +1,13 @@
+{
+  "name": "@mhbos/domain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "As regras do sistema. Não conhece banco, nuvem nem nenhum negócio.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@mhbos/contracts": "*"
+  }
+}

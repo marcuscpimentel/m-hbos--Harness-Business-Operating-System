@@ -1,0 +1,209 @@
+{
+ "titulo": "O agente falha, tenta de novo e, sem mais tentativas, a etapa passa para uma pessoa",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "tenta",
+      "recebe": [],
+      "etapas": [
+       {
+        "apelido": "e",
+        "nome": "e",
+        "quem": "agente",
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "s",
+          "tipo": "texto"
+         }
+        ],
+        "tentativas": 2
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"tenta\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo tenta v1 | definicao=\"marca cbabf0630300a529\" | modelo_id=\"modelo_processo tenta\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"e\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo tenta v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_processo",
+   "com": [
+    [
+     "tenta"
+    ],
+    {}
+   ],
+   "resposta": "processo tenta v1",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"processo tenta v1 / e\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"processo tenta v1\" | tipo=\"processo_iniciado\" | vez=1",
+     "processo_aplicado: processo tenta v1 | ancora=\"inicio\" | congelado=\"marca cbabf0630300a529\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo tenta v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo tenta v1 / e",
+    "usa": "padrao",
+    "execucao": "processo tenta v1 / e / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"em_andamento\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=2 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo tenta v1 / e / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo tenta v1 / e",
+     {}
+    ],
+    {}
+   ],
+   "erro": "falta entregar s",
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "falhar",
+   "com": [
+    [
+     "processo tenta v1 / e",
+     "não abriu o arquivo"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"em_andamento\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=2 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: processo tenta v1 / e / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=1 | usa_skills=1",
+     "evento_sistema | entidade=\"etapa\" | entidade_id=\"processo tenta v1 / e\" | tipo=\"etapa_falhou\" | vez=2",
+     "execucao: processo tenta v1 / e / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | motivo_falha=\"não abriu o arquivo\" | recebido={} | resultado=\"falhou\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "processo tenta v1 / e",
+    "usa": "padrao",
+    "execucao": "processo tenta v1 / e / execução da rodada 1 #2"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=1 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"em_andamento\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=2 | tentativas_usadas=1 | usa_skills=1",
+     "execucao: processo tenta v1 / e / execução da rodada 1 #2 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "falhar",
+   "com": [
+    [
+     "processo tenta v1 / e",
+     "não abriu o arquivo"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"em_andamento\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"agente\" | recebido={} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=2 | tentativas_usadas=1 | usa_skills=1",
+     "execucao: processo tenta v1 / e / execução da rodada 1 #2 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=2 | usa_skills=1",
+     "evento_sistema | entidade=\"etapa\" | entidade_id=\"processo tenta v1 / e\" | tipo=\"etapa_falhou\" | vez=3",
+     "execucao: processo tenta v1 / e / execução da rodada 1 #2 | ator_id=\"ator agente agente\" | etapa_id=\"processo tenta v1 / e\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | motivo_falha=\"não abriu o arquivo\" | recebido={} | resultado=\"falhou\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "processo tenta v1 / e",
+     {
+      "s": "<s>"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | estado=\"pronta\" | motivo_falha=\"não abriu o arquivo\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=2 | usa_skills=1",
+     "processo_aplicado: processo tenta v1 | ancora=\"inicio\" | congelado=\"marca cbabf0630300a529\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo tenta v1\""
+    ],
+    "entrou": [
+     "etapa: processo tenta v1 / e | apelido=\"e\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"s\":\"<s>\"} | estado=\"concluida\" | nome=\"e\" | posicao=1 | processo_id=\"processo tenta v1\" | quem=\"pessoa\" | recebido={} | rodada=1 | tentativas=2 | tentativas_usadas=2 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"processo tenta v1\" | tipo=\"processo_concluido\" | vez=2",
+     "execucao: processo tenta v1 / e / execução da rodada 1 #3 | ator_id=\"ator pessoa voce\" | entregue={\"s\":\"<s>\"} | etapa_id=\"processo tenta v1 / e\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: processo tenta v1 | ancora=\"inicio\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca cbabf0630300a529\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | origem=\"manual\" | origem_ancora=\"manual\" | prazo_final=\"2027-01-04\" | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo tenta v1\""
+    ]
+   }
+  }
+ ]
+}

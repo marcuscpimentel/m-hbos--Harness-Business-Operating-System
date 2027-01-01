@@ -12,6 +12,7 @@
       "!controle",
       "!**/*.md",
       "!db/migrations",
+      "!testes/gabarito",
       "!packages/contracts/src",
       "!packages/adapters/d1/src/schema.ts"
     ]

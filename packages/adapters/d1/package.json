@@ -5,9 +5,12 @@
   "type": "module",
   "description": "O banco do motor no Cloudflare D1. Só aqui existe SQL e Drizzle.",
   "exports": {
+    ".": "./src/banco.ts",
     "./schema": "./src/schema.ts"
   },
   "dependencies": {
+    "@mhbos/contracts": "*",
+    "@mhbos/domain": "*",
     "drizzle-orm": "0.45.4"
   }
 }

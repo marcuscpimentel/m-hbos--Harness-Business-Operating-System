@@ -1,0 +1,966 @@
+{
+ "titulo": "O cliente pede uma mudança, nasce a segunda versão e é ela que se publica",
+ "passos": [
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "post_estatico",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "briefing",
+        "nome": "Escrever o briefing",
+        "quem": "agente",
+        "recebe": {
+         "tema": "{{recebe.tema}}",
+         "cliente": "{{recebe.cliente}}"
+        },
+        "conexoes": {
+         "tabelas": [
+          {
+           "conexao": "cliente",
+           "acoes": [
+            "ler"
+           ]
+          },
+          {
+           "conexao": "contato",
+           "acoes": [
+            "ler"
+           ]
+          }
+         ]
+        },
+        "funcoes": [
+         {
+          "funcao": "ficha_do_cliente",
+          "momento": "antes",
+          "parametros": {
+           "cliente": {
+            "do_processo": "{{recebe.cliente}}"
+           }
+          },
+          "obrigatoria": false,
+          "se_vazio": "seguir"
+         }
+        ],
+        "modelo": {
+         "lista": [
+          "claude_medio",
+          "codex"
+         ],
+         "se_acabar": "trocar_depois_esperar"
+        },
+        "entrega": [
+         {
+          "chave": "texto",
+          "tipo": "texto_longo"
+         }
+        ]
+       },
+       {
+        "apelido": "legenda",
+        "nome": "Escrever a legenda",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}"
+        },
+        "entrega": [
+         {
+          "chave": "legenda",
+          "tipo": "texto_longo"
+         }
+        ],
+        "compartilha": [
+         "legenda"
+        ]
+       },
+       {
+        "apelido": "arte",
+        "nome": "Montar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "briefing": "{{briefing.texto}}",
+         "legenda": "{{legenda.legenda}}",
+         "modelo": "arquivo-modelo-do-figma"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       },
+       {
+        "apelido": "revisao",
+        "nome": "Revisão interna",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {
+         "arquivos": "{{arte.arquivos}}"
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [
+    "falta instalar a função ficha_do_cliente"
+   ],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"post_estatico\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"funcao\" | peca_nome=\"ficha_do_cliente\"",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"cliente\"",
+     "uso_peca | acao=\"ler\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"briefing\" | opcional=0 | peca=\"tabela\" | peca_nome=\"contato\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo post_estatico v1\" | onde=\"arte\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo post_estatico v1 | definicao=\"marca 6bc92b31c8a300d9\" | modelo_id=\"modelo_processo post_estatico\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"arte\" | ordem=3 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"briefing\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"legenda\" | ordem=2 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo post_estatico v1\"",
+     "versao_processo_sequencia | apelido=\"revisao\" | ordem=4 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "avaliacao_do_cliente",
+      "setor": "Atendimento",
+      "recebe": [
+       {
+        "chave": "peca",
+        "tipo": "arquivo",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "enviar",
+        "nome": "Enviar ao cliente",
+        "quem": "pessoa",
+        "recebe": {
+         "peca": "{{recebe.peca}}"
+        },
+        "entrega": [
+         {
+          "chave": "enviado_em",
+          "tipo": "data"
+         }
+        ]
+       },
+       {
+        "apelido": "resposta",
+        "nome": "Registrar a resposta",
+        "quem": "pessoa",
+        "ponto": true,
+        "recebe": {},
+        "entrega": [
+         {
+          "chave": "resposta",
+          "tipo": "opcao"
+         },
+         {
+          "chave": "comentario",
+          "tipo": "texto_longo"
+         }
+        ]
+       }
+      ],
+      "entrega": [
+       {
+        "chave": "comentario",
+        "tipo": "texto_longo",
+        "de": "resposta"
+       }
+      ],
+      "resultados": [
+       "aprovado",
+       "mudanca_na_arte"
+      ],
+      "resultado_de": [
+       "resposta",
+       "resposta"
+      ],
+      "avalia": {
+       "aprova_quando": [
+        "aprovado"
+       ]
+      }
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"avaliacao_do_cliente\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo avaliacao_do_cliente v1 | definicao=\"marca 669f9abb4a508c7e\" | modelo_id=\"modelo_processo avaliacao_do_cliente\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"enviar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo avaliacao_do_cliente v1\"",
+     "versao_processo_sequencia | apelido=\"resposta\" | ordem=2 | tipo=\"ponto\" | versao_modelo_processo_id=\"processo avaliacao_do_cliente v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "alteracao_de_arte",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "pedido",
+        "tipo": "texto_longo",
+        "obrigatoria": true
+       },
+       {
+        "chave": "versao_anterior",
+        "tipo": "arquivo",
+        "obrigatoria": false
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "ajustar",
+        "nome": "Ajustar a arte no Figma",
+        "quem": "agente",
+        "recebe": {
+         "pedido": "{{recebe.pedido}}"
+        },
+        "conexoes": {
+         "arquivos": [
+          {
+           "conexao": "drive",
+           "acoes": [
+            "enviar"
+           ]
+          }
+         ],
+         "mcp": [
+          {
+           "conexao": "figma",
+           "acoes": [
+            "ler_arquivo",
+            "criar_quadro"
+           ]
+          }
+         ]
+        },
+        "entrega": [
+         {
+          "chave": "arquivos",
+          "tipo": "arquivo"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"alteracao_de_arte\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"criar_quadro\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo alteracao_de_arte v1\" | onde=\"ajustar\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "uso_peca | acao=\"enviar\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo alteracao_de_arte v1\" | onde=\"ajustar\" | opcional=0 | peca=\"conexao\" | peca_nome=\"drive\"",
+     "uso_peca | acao=\"ler_arquivo\" | dona_entidade=\"versao_modelo_processo\" | dona_id=\"processo alteracao_de_arte v1\" | onde=\"ajustar\" | opcional=0 | peca=\"conexao\" | peca_nome=\"figma\"",
+     "versao_modelo_processo: processo alteracao_de_arte v1 | definicao=\"marca 324303d0d38ac009\" | modelo_id=\"modelo_processo alteracao_de_arte\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"ajustar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo alteracao_de_arte v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "processo",
+      "nome": "publicar_post",
+      "setor": "Marketing",
+      "recebe": [
+       {
+        "chave": "arquivos",
+        "tipo": "arquivo",
+        "obrigatoria": true
+       },
+       {
+        "chave": "legenda",
+        "tipo": "texto_longo",
+        "obrigatoria": true
+       }
+      ],
+      "etapas": [
+       {
+        "apelido": "publicar",
+        "nome": "Publicar",
+        "quem": "pessoa",
+        "recebe": {
+         "arquivos": "{{recebe.arquivos}}",
+         "legenda": "{{recebe.legenda}}"
+        },
+        "entrega": [
+         {
+          "chave": "link",
+          "tipo": "link"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "modelo_processo | nome=\"publicar_post\" | situacao=\"ativo\" | versao_atual=1",
+     "versao_modelo_processo: processo publicar_post v1 | definicao=\"marca 266d3e8aa7261c66\" | modelo_id=\"modelo_processo publicar_post\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\"",
+     "versao_processo_sequencia | apelido=\"publicar\" | ordem=1 | tipo=\"etapa\" | versao_modelo_processo_id=\"processo publicar_post v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "publicar",
+   "com": [
+    [
+     {
+      "peca": "bloco",
+      "nome": "post_para_cliente",
+      "recebe": [
+       {
+        "chave": "tema",
+        "tipo": "texto",
+        "obrigatoria": true
+       },
+       {
+        "chave": "cliente",
+        "tipo": "referencia",
+        "obrigatoria": true
+       }
+      ],
+      "comeca_em": "criar",
+      "comeca_com": [
+       {
+        "tipo": "manual"
+       }
+      ],
+      "compartilhado": [
+       {
+        "chave": "legenda",
+        "tipo": "texto_longo",
+        "grava": [
+         "criar"
+        ],
+        "le": [
+         "publicar"
+        ]
+       }
+      ],
+      "nos": [
+       {
+        "id": "criar",
+        "processo": "post_estatico"
+       },
+       {
+        "id": "avaliar",
+        "processo": "avaliacao_do_cliente",
+        "avalia": "criar"
+       },
+       {
+        "id": "alterar",
+        "processo": "alteracao_de_arte",
+        "versao_de": "criar"
+       },
+       {
+        "id": "publicar",
+        "processo": "publicar_post"
+       }
+      ],
+      "ligacoes": [
+       {
+        "de": "criar",
+        "resultado": "pronto",
+        "para": "avaliar",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "peca": "{{de.arquivos}}"
+        }
+       },
+       {
+        "de": "avaliar",
+        "resultado": "mudanca_na_arte",
+        "para": "alterar",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "pedido": "{{de.comentario}}"
+        }
+       },
+       {
+        "de": "alterar",
+        "resultado": "pronto",
+        "para": "avaliar",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "peca": "{{de.arquivos}}"
+        }
+       },
+       {
+        "de": "avaliar",
+        "resultado": "aprovado",
+        "para": "publicar",
+        "tipo": "termino_inicio",
+        "folga_dias": 0,
+        "passa": {
+         "arquivos": "{{aprovada.criar.arquivos}}",
+         "legenda": "{{bloco.legenda}}"
+        }
+       }
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": [],
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco | nome=\"post_para_cliente\" | situacao=\"ativo\" | versao_atual=1",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco post_para_cliente v1\" | onde=\"alterar\" | opcional=0 | peca=\"processo\" | peca_nome=\"alteracao_de_arte\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco post_para_cliente v1\" | onde=\"avaliar\" | opcional=0 | peca=\"processo\" | peca_nome=\"avaliacao_do_cliente\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco post_para_cliente v1\" | onde=\"criar\" | opcional=0 | peca=\"processo\" | peca_nome=\"post_estatico\"",
+     "uso_peca | acao=\"\" | dona_entidade=\"versao_bloco\" | dona_id=\"bloco post_para_cliente v1\" | onde=\"publicar\" | opcional=0 | peca=\"processo\" | peca_nome=\"publicar_post\"",
+     "versao_bloco: bloco post_para_cliente v1 | bloco_id=\"bloco post_para_cliente\" | definicao=\"marca 26eaa244c319224a\" | numero=1 | publicada_em=\"2027-01-04T12:00:00.000Z\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "aplicar_bloco",
+   "com": [
+    [
+     "post_para_cliente",
+     {
+      "tema": "sono",
+      "cliente": {
+       "tabela": "cliente",
+       "id": "c1"
+      }
+     }
+    ],
+    {
+     "assunto_entidade": "cliente",
+     "assunto_id": "c1"
+    }
+   ],
+   "resposta": "bloco post_para_cliente v1 (b4beaa)",
+   "mudou": {
+    "saiu": [],
+    "entrou": [
+     "bloco_aplicado: bloco post_para_cliente v1 (b4beaa) | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | congelado=\"marca 64050385847006df\" | estado=\"em_andamento\" | origem=\"manual\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | versao_bloco_id=\"bloco post_para_cliente v1\"",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"bloqueada\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing | apelido=\"briefing\" | estado=\"pronta\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"bloqueada\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa)\" | tipo=\"bloco_iniciado\" | vez=1",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | tipo=\"processo_iniciado\" | vez=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao | apelido=\"revisao\" | estado=\"inativo\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"criar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing",
+    "usa": "claude_medio",
+    "execucao": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing | apelido=\"briefing\" | estado=\"pronta\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing | apelido=\"briefing\" | estado=\"em_andamento\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing\" | ferramenta=\"claude_medio\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing",
+     {
+      "texto": "<texto>"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing | apelido=\"briefing\" | estado=\"em_andamento\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"bloqueada\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing\" | ferramenta=\"claude_medio\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing | apelido=\"briefing\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"texto\":\"<texto>\"} | estado=\"concluida\" | modelos={\"lista\":[\"claude_medio\",\"codex\"],\"se_acabar\":\"trocar_depois_esperar\"} | nome=\"Escrever o briefing\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"pronta\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda\" | tipo=\"etapa_pronta\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"texto\":\"<texto>\"} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / briefing\" | ferramenta=\"claude_medio\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"claude_medio\" | recebido={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | resultado=\"entregue\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda",
+    "usa": "padrao",
+    "execucao": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"pronta\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"em_andamento\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda",
+     {
+      "legenda": "<legenda>"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"bloqueada\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | estado=\"em_andamento\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | rodada=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"pronta\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda | apelido=\"legenda\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"legenda\":\"<legenda>\"} | estado=\"concluida\" | nome=\"Escrever a legenda\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte\" | tipo=\"etapa_pronta\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"legenda\":\"<legenda>\"} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / legenda\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\"} | resultado=\"entregue\" | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte",
+    "usa": "padrao",
+    "execucao": "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"pronta\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"em_andamento\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte",
+     {
+      "arquivos": [
+       "v1.png"
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | estado=\"em_andamento\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao | apelido=\"revisao\" | estado=\"inativo\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte | apelido=\"arte\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"arquivos\":[\"v1.png\"]} | estado=\"concluida\" | nome=\"Montar a arte no Figma\" | posicao=3 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | quem=\"agente\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao\" | tipo=\"ponto_aguardando_validacao\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"arquivos\":[\"v1.png\"]} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / arte\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"briefing\":\"<texto>\",\"legenda\":\"<legenda>\",\"modelo\":\"arquivo-modelo-do-figma\"} | resultado=\"entregue\" | rodada=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | recebido={\"arquivos\":[\"v1.png\"]} | tentativas=0"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao",
+     true,
+     null
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao | apelido=\"revisao\" | estado=\"aguardando_validacao\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | recebido={\"arquivos\":[\"v1.png\"]} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"criar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ],
+    "entrou": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1 | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | itens={\"arquivos\":[\"v1.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | ramo=\"0\" | situacao=\"pronta\" | versao=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar | apelido=\"enviar\" | estado=\"pronta\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v1.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao\" | tipo=\"ponto_aprovado\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | tipo=\"processo_iniciado\" | vez=1",
+     "informacao_compartilhada | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | chave=\"legenda\" | gravada_por_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | ramo=\"0\" | valor=\"<legenda>\"",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | estado=\"cumprida\" | item=0 | ligacao=\"criar:pronto:avaliar\" | para_lugar=\"avaliar\" | passa={\"peca\":[\"v1.png\"]} | processo_criado_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | ramo=\"0\"",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta | apelido=\"resposta\" | estado=\"inativo\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | tentativas=0",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / revisao | apelido=\"revisao\" | entregue={\"arquivos\":[\"v1.png\"]} | estado=\"aprovado\" | liberado_em=\"2027-01-04T12:00:00.000Z\" | liberado_por_id=\"ator pessoa voce\" | nome=\"Revisão interna\" | posicao=4 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | recebido={\"arquivos\":[\"v1.png\"]} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v1.png\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\"",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 6bc92b31c8a300d9\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"criar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo post_estatico v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar",
+     {
+      "enviado_em": "2027-01-04"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar | apelido=\"enviar\" | estado=\"pronta\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v1.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta | apelido=\"resposta\" | estado=\"inativo\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar | apelido=\"enviar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"enviado_em\":\"2027-01-04\"} | estado=\"concluida\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v1.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta\" | tipo=\"ponto_aguardando_validacao\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"enviado_em\":\"2027-01-04\"} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / enviar\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"peca\":[\"v1.png\"]} | resultado=\"entregue\" | rodada=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta | apelido=\"resposta\" | estado=\"aguardando_validacao\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | recebido={} | tentativas=0"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta",
+     true,
+     {
+      "resposta": "mudanca_na_arte",
+      "comentario": "aumentar o título"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1 | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | itens={\"arquivos\":[\"v1.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | ramo=\"0\" | situacao=\"pronta\" | versao=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta | apelido=\"resposta\" | estado=\"aguardando_validacao\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | recebido={} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v1.png\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\""
+    ],
+    "entrou": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1 | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | decidida_por_processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | itens={\"arquivos\":[\"v1.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa)\" | ramo=\"0\" | situacao=\"mudanca_pedida\" | versao=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar | apelido=\"ajustar\" | estado=\"pronta\" | nome=\"Ajustar a arte no Figma\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | quem=\"agente\" | recebido={\"pedido\":\"aumentar o título\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"agente\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"mudanca_na_arte\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta\" | tipo=\"ponto_aprovado\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | tipo=\"processo_iniciado\" | vez=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | estado=\"cumprida\" | item=0 | ligacao=\"avaliar:mudanca_na_arte:alterar\" | para_lugar=\"alterar\" | passa={\"pedido\":\"aumentar o título\"} | processo_criado_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | ramo=\"0\"",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) / resposta | apelido=\"resposta\" | entregue={\"comentario\":\"aumentar o título\",\"resposta\":\"mudanca_na_arte\"} | estado=\"aprovado\" | liberado_em=\"2027-01-04T12:00:00.000Z\" | liberado_por_id=\"ator pessoa voce\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49)\" | recebido={} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 324303d0d38ac009\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"alterar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"pedido\":\"aumentar o título\",\"versao_anterior\":null} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo alteracao_de_arte v1\"",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (29eb49) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v1.png\"]} | resultado=\"mudanca_na_arte\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": {
+    "id": "bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar",
+    "usa": "padrao",
+    "execucao": "bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar / execução da rodada 1"
+   },
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar | apelido=\"ajustar\" | estado=\"pronta\" | nome=\"Ajustar a arte no Figma\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | quem=\"agente\" | recebido={\"pedido\":\"aumentar o título\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar | apelido=\"ajustar\" | estado=\"em_andamento\" | nome=\"Ajustar a arte no Figma\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | quem=\"agente\" | recebido={\"pedido\":\"aumentar o título\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"pedido\":\"aumentar o título\"} | rodada=1"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar",
+     {
+      "arquivos": [
+       "v2.png"
+      ]
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar | apelido=\"ajustar\" | estado=\"em_andamento\" | nome=\"Ajustar a arte no Figma\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | quem=\"agente\" | recebido={\"pedido\":\"aumentar o título\"} | reservada_ate=\"2027-01-04T12:15:00.000Z\" | reservada_por_id=\"ator agente agente\" | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar / execução da rodada 1 | ator_id=\"ator agente agente\" | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar\" | ferramenta=\"padrao\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"pedido\":\"aumentar o título\"} | rodada=1",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 324303d0d38ac009\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"alterar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"pedido\":\"aumentar o título\",\"versao_anterior\":null} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo alteracao_de_arte v1\""
+    ],
+    "entrou": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / peça criar v2 | anterior_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | itens={\"arquivos\":[\"v2.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | ramo=\"0\" | situacao=\"pronta\" | versao=2",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar | apelido=\"ajustar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"arquivos\":[\"v2.png\"]} | estado=\"concluida\" | nome=\"Ajustar a arte no Figma\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | quem=\"agente\" | recebido={\"pedido\":\"aumentar o título\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar | apelido=\"enviar\" | estado=\"pronta\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v2.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | tipo=\"processo_iniciado\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar / execução da rodada 1 | ator_id=\"ator agente agente\" | entregue={\"arquivos\":[\"v2.png\"]} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / ajustar\" | ferramenta=\"padrao\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | modelo=\"padrao\" | recebido={\"pedido\":\"aumentar o título\"} | resultado=\"entregue\" | rodada=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | estado=\"cumprida\" | item=0 | ligacao=\"alterar:pronto:avaliar\" | para_lugar=\"avaliar\" | passa={\"peca\":[\"v2.png\"]} | processo_criado_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | ramo=\"0\"",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta | apelido=\"resposta\" | estado=\"inativo\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 324303d0d38ac009\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"alterar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"pedido\":\"aumentar o título\",\"versao_anterior\":null} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo alteracao_de_arte v1\"",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v2.png\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar",
+     {
+      "enviado_em": "2027-01-04"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar | apelido=\"enviar\" | estado=\"pronta\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v2.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta | apelido=\"resposta\" | estado=\"inativo\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | tentativas=0"
+    ],
+    "entrou": [
+     "etapa: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar | apelido=\"enviar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"enviado_em\":\"2027-01-04\"} | estado=\"concluida\" | nome=\"Enviar ao cliente\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | quem=\"pessoa\" | recebido={\"peca\":[\"v2.png\"]} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta\" | tipo=\"ponto_aguardando_validacao\" | vez=1",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"enviado_em\":\"2027-01-04\"} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / enviar\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"peca\":[\"v2.png\"]} | resultado=\"entregue\" | rodada=1",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta | apelido=\"resposta\" | estado=\"aguardando_validacao\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | recebido={} | tentativas=0"
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "decidir",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta",
+     true,
+     {
+      "resposta": "aprovado",
+      "comentario": "aumentar o título"
+     }
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / peça criar v2 | anterior_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | itens={\"arquivos\":[\"v2.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | ramo=\"0\" | situacao=\"pronta\" | versao=2",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta | apelido=\"resposta\" | estado=\"aguardando_validacao\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | recebido={} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v2.png\"]} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\""
+    ],
+    "entrou": [
+     "entrega: bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6) / peça criar v2 | anterior_id=\"bloco post_para_cliente v1 (b4beaa) / criar ramo 0 (b4beaa) / peça criar v1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | decidida_por_processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | itens={\"arquivos\":[\"v2.png\"]} | peca=\"criar\" | processo_id=\"bloco post_para_cliente v1 (b4beaa) / alterar ramo 0 (2d04f6)\" | ramo=\"0\" | situacao=\"aprovada\" | versao=2",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar | apelido=\"publicar\" | estado=\"pronta\" | nome=\"Publicar\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | quem=\"pessoa\" | recebido={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"quem\":\"pessoa\"} | entidade=\"etapa\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar\" | tipo=\"etapa_pronta\" | vez=1",
+     "evento_sistema | dados={\"resultado\":\"aprovado\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"ponto_ancoragem\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta\" | tipo=\"ponto_aprovado\" | vez=2",
+     "evento_sistema | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | tipo=\"processo_iniciado\" | vez=1",
+     "ligacao_aplicada | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | comeca_em=\"2027-01-04\" | de_processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | estado=\"cumprida\" | item=0 | ligacao=\"avaliar:aprovado:publicar\" | para_lugar=\"publicar\" | passa={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | processo_criado_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | ramo=\"0\"",
+     "ponto_ancoragem: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) / resposta | apelido=\"resposta\" | entregue={\"comentario\":\"aumentar o título\",\"resposta\":\"aprovado\"} | estado=\"aprovado\" | liberado_em=\"2027-01-04T12:00:00.000Z\" | liberado_por_id=\"ator pessoa voce\" | nome=\"Registrar a resposta\" | posicao=2 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0)\" | recebido={} | tentativas=0",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / avaliar ramo 0 (6240e0) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 669f9abb4a508c7e\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"avaliar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"peca\":[\"v2.png\"]} | resultado=\"aprovado\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo avaliacao_do_cliente v1\"",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 266d3e8aa7261c66\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"publicar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo publicar_post v1\""
+    ]
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "assumir",
+   "com": [
+    [],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [],
+    "entrou": []
+   }
+  },
+  {
+   "dia": "2027-01-04",
+   "pedido": "entregar",
+   "com": [
+    [
+     "bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar",
+     {
+      "link": "https://exemplo.com/a"
+     },
+     "voce"
+    ],
+    {}
+   ],
+   "resposta": null,
+   "mudou": {
+    "saiu": [
+     "bloco_aplicado: bloco post_para_cliente v1 (b4beaa) | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | congelado=\"marca 64050385847006df\" | estado=\"em_andamento\" | origem=\"manual\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | versao_bloco_id=\"bloco post_para_cliente v1\"",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar | apelido=\"publicar\" | estado=\"pronta\" | nome=\"Publicar\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | quem=\"pessoa\" | recebido={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | congelado=\"marca 266d3e8aa7261c66\" | direcao=\"para_frente\" | estado=\"em_andamento\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"publicar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo publicar_post v1\""
+    ],
+    "entrou": [
+     "bloco_aplicado: bloco post_para_cliente v1 (b4beaa) | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 64050385847006df\" | estado=\"concluido\" | origem=\"manual\" | recebe={\"cliente\":{\"id\":\"c1\",\"tabela\":\"cliente\"},\"tema\":\"sono\"} | versao_bloco_id=\"bloco post_para_cliente v1\"",
+     "etapa: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar | apelido=\"publicar\" | concluida_em=\"2027-01-04T12:00:00.000Z\" | entregue={\"link\":\"https://exemplo.com/a\"} | estado=\"concluida\" | nome=\"Publicar\" | posicao=1 | processo_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | quem=\"pessoa\" | recebido={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | rodada=1 | tentativas=1 | tentativas_usadas=0 | usa_skills=1",
+     "evento_sistema | dados={\"resultado\":\"pronto\"} | entidade=\"processo_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9)\" | tipo=\"processo_concluido\" | vez=2",
+     "evento_sistema | entidade=\"bloco_aplicado\" | entidade_id=\"bloco post_para_cliente v1 (b4beaa)\" | tipo=\"bloco_concluido\" | vez=2",
+     "execucao: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar / execução da rodada 1 | ator_id=\"ator pessoa voce\" | entregue={\"link\":\"https://exemplo.com/a\"} | etapa_id=\"bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) / publicar\" | fim=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04T12:00:00.000Z\" | recebido={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | resultado=\"entregue\" | rodada=1",
+     "processo_aplicado: bloco post_para_cliente v1 (b4beaa) / publicar ramo 0 (9f67e9) | ancora=\"inicio\" | assunto_entidade=\"cliente\" | assunto_id=\"c1\" | bloco_aplicado_id=\"bloco post_para_cliente v1 (b4beaa)\" | concluido_em=\"2027-01-04T12:00:00.000Z\" | congelado=\"marca 266d3e8aa7261c66\" | direcao=\"para_frente\" | estado=\"concluido\" | iniciado_em=\"2027-01-04T12:00:00.000Z\" | inicio=\"2027-01-04\" | lugar=\"publicar\" | origem=\"bloco\" | origem_ancora=\"bloco\" | prazo_final=\"2027-01-04\" | ramo=\"0\" | recebe={\"arquivos\":[\"v2.png\"],\"legenda\":\"<legenda>\"} | resultado=\"pronto\" | tipo_prazo=\"flexivel\" | versao_modelo_id=\"processo publicar_post v1\""
+    ]
+   }
+  }
+ ]
+}
