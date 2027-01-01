@@ -1,7 +1,8 @@
 # Painel do mHBOS
 
-**Fase atual:** a fase 0 terminou. A próxima é a 3, e só começa quando o usuário mandar.
-**Atualizado em:** 27/12/2026, na tarefa F0-13.
+**Fase atual:** a 3, as regras em código. Começou em 01/01/2027, a pedido do usuário.
+**Próxima tarefa:** F3-02, a bancada de testes.
+**Atualizado em:** 01/01/2027, na tarefa F3-01.
 
 Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o risco, o que pode dar errado e o resultado.
 
@@ -14,11 +15,97 @@ Mostra em que pé está cada tarefa. Cada uma tem uma ficha, com o que é, o ris
 | 0 | Fundação: repositório, conferência automática e publicação | 🟢 feita em 27/12/2026 |
 | 1 | Banco | 🟢 aprovada em 22/12/2026 |
 | 2 | Contratos | 🟢 aprovada em 22/12/2026 |
-| 3 | As regras, em código | ⚪ a fazer |
+| 3 | As regras, em código | 🟡 em andamento: 1 de 34 tarefas |
 | 4 | Telas | ⚪ a fazer |
 | 5 | Partes funcionando de ponta a ponta | ⚪ a fazer |
 | 6 | Colocar no ar | ⚪ a fazer |
 | 7 | Casos reais | ⚪ a fazer |
+
+## Fase 3
+
+São 34 tarefas, em 7 rodadas. Cada rodada termina quando o usuário aprova os cenários dela, escritos em português ("dado… quando… então…"). A fase termina com a aprovação da última.
+
+### Rodada 1: Preparação
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-01](tarefas/F3-01.md) | Pesquisa das ferramentas e painel da fase 3 | 🟢 feita |
+| [F3-02](tarefas/F3-02.md) | Bancada de testes e gabarito | ⚪ a fazer |
+| [F3-03](tarefas/F3-03.md) | Gravação segura | ⚪ a fazer |
+
+### Rodada 2: Um processo anda sozinho
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-04](tarefas/F3-04.md) | Biblioteca: conferir e publicar etapas e processos | ⚪ a fazer |
+| [F3-05](tarefas/F3-05.md) | Um processo começa, anda e termina | ⚪ a fazer |
+| [F3-06](tarefas/F3-06.md) | Pontos de ancoragem | ⚪ a fazer |
+| [F3-07](tarefas/F3-07.md) | Prazos e ajustes do processo | ⚪ a fazer |
+
+### Rodada 3: Blocos
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-08](tarefas/F3-08.md) | Conferir e publicar um bloco | ⚪ a fazer |
+| [F3-09](tarefas/F3-09.md) | Ligações entre processos | ⚪ a fazer |
+| [F3-10](tarefas/F3-10.md) | Vários itens ao mesmo tempo e encontros | ⚪ a fazer |
+| [F3-11](tarefas/F3-11.md) | Versões da peça e bloco parado | ⚪ a fazer |
+| [F3-12](tarefas/F3-12.md) | Quedas em blocos sorteados | ⚪ a fazer |
+
+### Rodada 4: Agente e automação
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-13](tarefas/F3-13.md) | Quem pode o quê, e as configurações | ⚪ a fazer |
+| [F3-14](tarefas/F3-14.md) | Fila do agente | ⚪ a fazer |
+| [F3-15](tarefas/F3-15.md) | Fim do limite de uso | ⚪ a fazer |
+| [F3-16](tarefas/F3-16.md) | Sugestões e aprendizados | ⚪ a fazer |
+| [F3-17](tarefas/F3-17.md) | O que a etapa grava ao terminar, e os testes do ponto | ⚪ a fazer |
+| [F3-18](tarefas/F3-18.md) | Relógio, rotinas e gatilhos | ⚪ a fazer |
+| [F3-19](tarefas/F3-19.md) | Lembretes e pontos em aberto | ⚪ a fazer |
+
+### Rodada 5: Dados da empresa
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-20](tarefas/F3-20.md) | Criar tabelas sem programar | ⚪ a fazer |
+| [F3-21](tarefas/F3-21.md) | Registros e consultas | ⚪ a fazer |
+| [F3-22](tarefas/F3-22.md) | Funções | ⚪ a fazer |
+| [F3-23](tarefas/F3-23.md) | Conexões e porteiro | ⚪ a fazer |
+| [F3-24](tarefas/F3-24.md) | Os 11 esquemas essenciais | ⚪ a fazer |
+
+### Rodada 6: Context e centralizador
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-25](tarefas/F3-25.md) | Context de cada assunto | ⚪ a fazer |
+| [F3-26](tarefas/F3-26.md) | Centralizador | ⚪ a fazer |
+| [F3-27](tarefas/F3-27.md) | Receitas e serviços que se repetem | ⚪ a fazer |
+| [F3-28](tarefas/F3-28.md) | Prazos do centralizador | ⚪ a fazer |
+| [F3-29](tarefas/F3-29.md) | Ligação entre assuntos e regras especiais | ⚪ a fazer |
+| [F3-30](tarefas/F3-30.md) | Avisos de problema, fechamento e quedas | ⚪ a fazer |
+
+### Rodada 7: Fechamento
+
+| Nº | Tarefa | Situação |
+|---|---|---|
+| [F3-31](tarefas/F3-31.md) | Pacotes: exportar e instalar | ⚪ a fazer |
+| [F3-32](tarefas/F3-32.md) | Atualizar sem perder o que a empresa mudou | ⚪ a fazer |
+| [F3-33](tarefas/F3-33.md) | Resumo do dia e pendências | ⚪ a fazer |
+| [F3-34](tarefas/F3-34.md) | Prova final da fase 3 | ⚪ a fazer |
+
+### Como a fase 3 anda
+
+- **Uma tarefa por vez, salva no GitHub antes da próxima.** Se algo cair, perde-se no máximo a tarefa da vez.
+- **Cada tarefa roda também os testes de todas as anteriores.**
+- **A ficha diz onde parou.** Uma conversa nova lê este painel e a ficha da próxima tarefa, e continua dali.
+
+### Decisões da fase 3
+
+| Assunto | Decisão |
+|---|---|
+| Divisão | 34 tarefas em 7 rodadas, aprovada pelo usuário em 01/01/2027 |
+| Aprovação dos cenários | Por rodada, e não toda no fim. Aprovada pelo usuário em 01/01/2027 |
 
 ## Fase 0
 
